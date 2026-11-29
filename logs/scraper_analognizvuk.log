@@ -1,8 +1,8 @@
 === IZVJEŠTAJ RADA: scraper_analognizvuk.py ===
-Vrijeme pokretanja (UTC): 28.11.2026. 09:33:53
+Vrijeme pokretanja (UTC): 29.11.2026. 09:35:39
 ----------------------------------------
 🚀 ANALOGNI ZVUK: Pokrećem WooCommerce Store API v1 + Regex +Plus Fix...
 📦 Učitano 1639 postojećih ploča iz baze.
 🎉 Gotovo! Ukupno u CSV-u: 1639 ploča s čistim ocjenama.
 ----------------------------------------
-Vrijeme završetka (UTC): 28.11.2026. 09:33:55 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.11.2026. 09:35:41 | Kod izlaza: 0

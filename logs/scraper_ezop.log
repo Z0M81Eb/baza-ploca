@@ -1,9 +1,53 @@
 === IZVJEŠTAJ RADA: scraper_ezop.py ===
-Vrijeme pokretanja (UTC): 28.11.2026. 09:33:53
+Vrijeme pokretanja (UTC): 29.11.2026. 09:35:38
 ----------------------------------------
 📦 Učitano 9624 postojećih zapisa iz CSV-a.
 ⚡ Zagrijavam direktnu konekciju prema Ezop serveru (116.202.174.206)...
+
+⚠️ Palim Tor tunel prema Origin IP-u...
+Selecting previously unselected package libevent-2.1-7t64:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214389 files and directories currently installed.)
+Preparing to unpack .../libevent-2.1-7t64_2.1.12-stable-10ubuntu0.2_amd64v3.deb ...
+Unpacking libevent-2.1-7t64:amd64 (2.1.12-stable-10ubuntu0.2) ...
+Selecting previously unselected package libtorsocks:amd64.
+Preparing to unpack .../libtorsocks_2.5.0-6_amd64v3.deb ...
+Unpacking libtorsocks:amd64 (2.5.0-6) ...
+Selecting previously unselected package tor.
+Preparing to unpack .../tor_0.4.9.11-0ubuntu0.26.04.1_amd64v3.deb ...
+Unpacking tor (0.4.9.11-0ubuntu0.26.04.1) ...
+Selecting previously unselected package torsocks.
+Preparing to unpack .../torsocks_2.5.0-6_all.deb ...
+Unpacking torsocks (2.5.0-6) ...
+Selecting previously unselected package tor-geoipdb.
+Preparing to unpack .../tor-geoipdb_0.4.9.11-0ubuntu0.26.04.1_all.deb ...
+Unpacking tor-geoipdb (0.4.9.11-0ubuntu0.26.04.1) ...
+Setting up libevent-2.1-7t64:amd64 (2.1.12-stable-10ubuntu0.2) ...
+Setting up tor (0.4.9.11-0ubuntu0.26.04.1) ...
+Something or somebody made /var/lib/tor disappear.
+Creating one for you again.
+Something or somebody made /var/log/tor disappear.
+Creating one for you again.
+Created symlink '/etc/systemd/system/multi-user.target.wants/tor.service' → '/usr/lib/systemd/system/tor.service'.
+Setting up libtorsocks:amd64 (2.5.0-6) ...
+Setting up tor-geoipdb (0.4.9.11-0ubuntu0.26.04.1) ...
+Setting up torsocks (2.5.0-6) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
 📄 Dohvaćam 1. stranicu i ukupan broj stranica arhive...
 ❌ Neuspješno dohvaćanje 1. stranice arhive. Prekidam.
 ----------------------------------------
-Vrijeme završetka (UTC): 28.11.2026. 09:33:54 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.11.2026. 09:36:08 | Kod izlaza: 0

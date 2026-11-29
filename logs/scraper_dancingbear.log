@@ -1,18 +1,18 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 28.11.2026. 09:33:57
+Vrijeme pokretanja (UTC): 29.11.2026. 09:35:37
 ----------------------------------------
 Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
 DANCING BEAR: Pokrećem napredni API Sweep s 'Mirror' logikom...
-Učitano 7799 postojećih ploča iz memorije.
+Učitano 7800 postojećih ploča iz memorije.
 
 === POKREĆEM SKENIRANJE ===
 Preuzimam API paket 1... -> Pronađeno vinila: 12
-Preuzimam API paket 2... -> Pronađeno vinila: 3
+Preuzimam API paket 2... -> Pronađeno vinila: 2
 Preuzimam API paket 3... -> Pronađeno vinila: 10
 Preuzimam API paket 4... -> Pronađeno vinila: 0
 Preuzimam API paket 5... -> Pronađeno vinila: 0
 Preuzimam API paket 6... -> Pronađeno vinila: 3
-Preuzimam API paket 7... -> Pronađeno vinila: 11
+Preuzimam API paket 7... -> Pronađeno vinila: 10
 Preuzimam API paket 8... -> Pronađeno vinila: 8
 Preuzimam API paket 9... -> Pronađeno vinila: 13
 Preuzimam API paket 10... -> Pronađeno vinila: 6
@@ -28,8 +28,8 @@ Preuzimam API paket 19... -> Pronađeno vinila: 18
 Preuzimam API paket 20... -> Pronađeno vinila: 13
 Preuzimam API paket 21... -> Pronađeno vinila: 4
 Preuzimam API paket 22... -> Pronađeno vinila: 8
-Preuzimam API paket 23... -> Pronađeno vinila: 18
-Preuzimam API paket 24... -> Pronađeno vinila: 12
+Preuzimam API paket 23... -> Pronađeno vinila: 17
+Preuzimam API paket 24... -> Pronađeno vinila: 11
 Preuzimam API paket 25... -> Pronađeno vinila: 7
 Preuzimam API paket 26... -> Pronađeno vinila: 19
 Preuzimam API paket 27... -> Pronađeno vinila: 17
@@ -40,4 +40,4 @@ Preuzimam API paket 31...  [GREŠKA: 429] Ponovni pokušaj...  [GREŠKA: 429] Po
 UPOZORENJE: Prekid na stranici 31. Preskačem brisanje starih ploča radi sigurnosti.
 Završeno! Baza je ažurna i sadrži 7800 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 28.11.2026. 09:34:53 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.11.2026. 09:36:35 | Kod izlaza: 0
