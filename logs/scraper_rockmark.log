@@ -1,13 +1,12 @@
 === IZVJEŠTAJ RADA: scraper_rockmark.py ===
-Vrijeme pokretanja (UTC): 30.11.2026. 10:44:38
+Vrijeme pokretanja (UTC): 01.12.2026. 18:14:36
 ----------------------------------------
-📦 Učitano 32 postojećih zapisa iz rockmark_ploce.csv.
+📦 Učitano 31 postojećih zapisa iz rockmark_ploce.csv.
 
 🚀 Pokrećem API dohvat Rockmark kataloga (Kat. ID: 777)...
-📂 API JAVLJA: Ukupno 61 artikala (CD/DVD/LP mješavina) kroz 1 stranica.
-   ⚡ Stranica 1/1 obrađena za 2.5s | Odvojeno vinila: 31
+   ⚠️ Mrežna greška na stranici 1: HTTPSConnectionPool(host='www.rockmark.hr', port=443): Read timed out. (read timeout=20)
 
-🧹 Sinkronizacija završena! Uklonjeno 1 rasprodanih artikala iz stare baze.
-🎉 GOTOVO za 3.5s! U bazi je 31 Rockmark ploča (Sa slikom: 31).
+⚠️ Oprez: Vraćen vrlo mali broj artikala (0). Preskačem brisanje stare baze.
+🎉 GOTOVO za 23.2s! U bazi je 31 Rockmark ploča (Sa slikom: 31).
 ----------------------------------------
-Vrijeme završetka (UTC): 30.11.2026. 10:44:42 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.12.2026. 18:15:00 | Kod izlaza: 0
