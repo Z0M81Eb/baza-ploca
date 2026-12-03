@@ -1,13 +1,13 @@
 === IZVJEŠTAJ RADA: scraper_menart.py ===
-Vrijeme pokretanja (UTC): 01.12.2026. 18:14:33
+Vrijeme pokretanja (UTC): 02.12.2026. 23:30:45
 ----------------------------------------
-📦 Učitano 6398 postojećih ploča iz memorije.
+📦 Učitano 6372 postojećih ploča iz memorije.
 
 🚀 Pokrećem HTML skeniranje Menart vinilnih arhiva...
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp/ (LP)
 📄 Stranica 1... 
-🖼️ Primjer uhvaćene slike: https://menartshop.hr/app/uploads/2026/11/855e6a99-40b9-475d-a147-b0b5c12f1947-200x300-png.webp -> Pronađeno 48 vinila (Sa slikom: 48/48).
+🖼️ Primjer uhvaćene slike: https://menartshop.hr/app/uploads/2026/11/855e6a99-40b9-475d-a147-b0b5c12f1947-200x300-png.webp -> Pronađeno 47 vinila (Sa slikom: 47/47).
 📄 Stranica 2... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 3... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 4... -> Pronađeno 36 vinila (Sa slikom: 36/36).
@@ -181,13 +181,12 @@ Vrijeme pokretanja (UTC): 01.12.2026. 18:14:33
 📄 Stranica 172... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 173... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 174... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 175... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 176... -> Pronađeno 18 vinila (Sa slikom: 18/18).
+📄 Stranica 175... -> Pronađeno 21 vinila (Sa slikom: 21/21).
+📄 Stranica 176... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 177... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 178... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 179... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 180... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 181... -> 0 na zalihi na ovoj stranici.
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp-cd/ (LP+CD)
 📄 Stranica 1... -> Pronađeno 36 vinila (Sa slikom: 36/36).
@@ -202,7 +201,7 @@ Vrijeme pokretanja (UTC): 01.12.2026. 18:14:33
 📄 Stranica 1... -> Pronađeno 4 vinila (Sa slikom: 4/4).
 📄 Stranica 2... -> Kraj arhive (404).
 
-🧹 Analiza završena. Obrisano 40 rasprodanih ploča.
-🎉 GOTOVO! U bazi je ukupno 6372 ploča (od toga sa slikom: 6372).
+🧹 Analiza završena. Obrisano 36 rasprodanih ploča.
+🎉 GOTOVO! U bazi je ukupno 6339 ploča (od toga sa slikom: 6339).
 ----------------------------------------
-Vrijeme završetka (UTC): 01.12.2026. 18:20:28 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.12.2026. 23:35:51 | Kod izlaza: 0
