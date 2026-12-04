@@ -1,7 +1,7 @@
 === IZVJEŠTAJ RADA: scraper_sareni.py ===
-Vrijeme pokretanja (UTC): 02.12.2026. 23:30:57
+Vrijeme pokretanja (UTC): 04.12.2026. 02:39:02
 ----------------------------------------
-📦 Učitano 177 postojećih zapisa iz sareni_ploce.csv.
+📦 Učitano 175 postojećih zapisa iz sareni_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Šarenom Dućanu...
   ✅ Pronađena kategorija: Ploče (NAŠA IZDANJA) (ID: 61)
   ✅ Pronađena kategorija: Ploče 2 (STRANA IZDANJA) (ID: 338)
@@ -12,15 +12,15 @@ Vrijeme pokretanja (UTC): 02.12.2026. 23:30:57
 📂 KATEGORIJA: Ploče (NAŠA IZDANJA) -> Ukupno: 24 artikala kroz 1 stranica.
    ⚡ Stranica 1/1 obrađena za 0.9s (+21 dostupnih).
 📂 KATEGORIJA: Ploče 2 (STRANA IZDANJA) -> Ukupno: 42 artikala kroz 1 stranica.
-   ⚡ Stranica 1/1 obrađena za 1.0s (+12 dostupnih).
+   ⚡ Stranica 1/1 obrađena za 0.6s (+12 dostupnih).
 📂 KATEGORIJA: Ploče 3 (EX YU i HR izdanja) -> Ukupno: 88 artikala kroz 1 stranica.
-   ⚡ Stranica 1/1 obrađena za 1.0s (+35 dostupnih).
+   ⚡ Stranica 1/1 obrađena za 0.9s (+35 dostupnih).
 📂 KATEGORIJA: Ploče 4 (BLUES / JAZZ) -> Ukupno: 271 artikala kroz 3 stranica.
-   ⚡ Stranica 1/3 obrađena za 1.2s (+62 dostupnih).
-   ⚡ Stranica 2/3 obrađena za 1.0s (+35 dostupnih).
-   ⚡ Stranica 3/3 obrađena za 0.9s (+10 dostupnih).
+   ⚡ Stranica 1/3 obrađena za 1.0s (+62 dostupnih).
+   ⚡ Stranica 2/3 obrađena za 0.8s (+35 dostupnih).
+   ⚡ Stranica 3/3 obrađena za 0.8s (+10 dostupnih).
 
-🧹 Sinkronizacija završena! Uklonjeno 2 rasprodanih artikala.
-🎉 GOTOVO za 12.9s! U bazi je 175 dostupnih ploča (Sa slikom: 175).
+🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
+🎉 GOTOVO za 12.0s! U bazi je 175 dostupnih ploča (Sa slikom: 175).
 ----------------------------------------
-Vrijeme završetka (UTC): 02.12.2026. 23:31:10 | Kod izlaza: 0
+Vrijeme završetka (UTC): 04.12.2026. 02:39:14 | Kod izlaza: 0
