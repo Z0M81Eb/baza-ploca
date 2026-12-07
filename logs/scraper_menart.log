@@ -1,7 +1,7 @@
 === IZVJEŠTAJ RADA: scraper_menart.py ===
-Vrijeme pokretanja (UTC): 06.12.2026. 09:36:42
+Vrijeme pokretanja (UTC): 07.12.2026. 10:40:14
 ----------------------------------------
-📦 Učitano 6277 postojećih ploča iz memorije.
+📦 Učitano 6238 postojećih ploča iz memorije.
 
 🚀 Pokrećem HTML skeniranje Menart vinilnih arhiva...
 
@@ -178,12 +178,15 @@ Vrijeme pokretanja (UTC): 06.12.2026. 09:36:42
 📄 Stranica 169... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 170... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 171... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 172... -> Pronađeno 28 vinila (Sa slikom: 28/28).
-📄 Stranica 173... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 174... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 175... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 172... -> Pronađeno 36 vinila (Sa slikom: 36/36).
+📄 Stranica 173... -> Pronađeno 36 vinila (Sa slikom: 36/36).
+📄 Stranica 174... -> Pronađeno 36 vinila (Sa slikom: 36/36).
+📄 Stranica 175... -> Pronađeno 20 vinila (Sa slikom: 20/20).
 📄 Stranica 176... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 177... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 178... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 179... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 180... -> 0 na zalihi na ovoj stranici.
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp-cd/ (LP+CD)
 📄 Stranica 1... -> Pronađeno 36 vinila (Sa slikom: 36/36).
@@ -198,7 +201,7 @@ Vrijeme pokretanja (UTC): 06.12.2026. 09:36:42
 📄 Stranica 1... -> Pronađeno 4 vinila (Sa slikom: 4/4).
 📄 Stranica 2... -> Kraj arhive (404).
 
-🧹 Analiza završena. Obrisano 41 rasprodanih ploča.
-🎉 GOTOVO! U bazi je ukupno 6238 ploča (od toga sa slikom: 6238).
+🧹 Analiza završena. Obrisano 26 rasprodanih ploča.
+🎉 GOTOVO! U bazi je ukupno 6338 ploča (od toga sa slikom: 6338).
 ----------------------------------------
-Vrijeme završetka (UTC): 06.12.2026. 09:41:44 | Kod izlaza: 0
+Vrijeme završetka (UTC): 07.12.2026. 10:45:48 | Kod izlaza: 0

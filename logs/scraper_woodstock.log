@@ -1,27 +1,27 @@
 === IZVJEŠTAJ RADA: scraper_woodstock.py ===
-Vrijeme pokretanja (UTC): 06.12.2026. 09:37:09
+Vrijeme pokretanja (UTC): 07.12.2026. 10:40:32
 ----------------------------------------
 
 📂 Analiziram kategoriju: 'Gramofonske ploče' -> https://www.woodstock-trgovina.hr/hr/gramofonske-ploce/p-2
-   ⚡ Stranice 01-08 | +96 ploča (1.0s) | Ukupno: 96
+   ⚡ Stranice 01-08 | +96 ploča (1.5s) | Ukupno: 96
    ⚡ Stranice 09-16 | +96 ploča (0.5s) | Ukupno: 192
-   ⚡ Stranice 17-24 | +96 ploča (0.5s) | Ukupno: 288
+   ⚡ Stranice 17-24 | +96 ploča (0.6s) | Ukupno: 288
    ⚡ Stranice 25-32 | +96 ploča (0.5s) | Ukupno: 384
    ⚡ Stranice 33-40 | +96 ploča (0.5s) | Ukupno: 480
    ⚡ Stranice 41-48 | +96 ploča (0.5s) | Ukupno: 576
-   ⚡ Stranice 49-56 | +96 ploča (0.6s) | Ukupno: 672
-   ⚡ Stranice 57-64 | +96 ploča (0.5s) | Ukupno: 768
-   ⚡ Stranice 65-72 | +96 ploča (0.6s) | Ukupno: 864
-   ⚡ Stranice 73-80 | +96 ploča (0.6s) | Ukupno: 960
+   ⚡ Stranice 49-56 | +96 ploča (0.4s) | Ukupno: 672
+   ⚡ Stranice 57-64 | +96 ploča (0.6s) | Ukupno: 768
+   ⚡ Stranice 65-72 | +96 ploča (0.9s) | Ukupno: 864
+   ⚡ Stranice 73-80 | +96 ploča (0.5s) | Ukupno: 960
    ⚡ Stranice 81-88 | +96 ploča (0.5s) | Ukupno: 1056
    ⚡ Stranice 89-96 | +96 ploča (0.5s) | Ukupno: 1152
-   ⚡ Stranice 97-104 | +95 ploča (0.6s) | Ukupno: 1247
-   ⚡ Stranice 105-112 | +0 ploča (0.5s) | Ukupno: 1247
+   ⚡ Stranice 97-104 | +95 ploča (0.5s) | Ukupno: 1247
+   ⚡ Stranice 105-112 | +0 ploča (0.7s) | Ukupno: 1247
 
 📂 Analiziram kategoriju: 'Ex-YU izdanja' -> https://www.woodstock-trgovina.hr/hr/ex-yu-izdanja/p-7
    ⚡ Stranice 01-08 | +0 ploča (0.5s) | Ukupno: 1247
 
-🧹 Sinkronizacija završena! Uklonjeno 9 prodanih artikala.
-🎉 GOTOVO za 8.6s! U bazi je 1247 Woodstock ploča.
+🧹 Sinkronizacija završena! Uklonjeno 0 prodanih artikala.
+🎉 GOTOVO za 9.1s! U bazi je 1247 Woodstock ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 06.12.2026. 09:37:19 | Kod izlaza: 0
+Vrijeme završetka (UTC): 07.12.2026. 10:40:42 | Kod izlaza: 0
