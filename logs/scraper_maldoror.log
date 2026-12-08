@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_maldoror.py ===
-Vrijeme pokretanja (UTC): 07.12.2026. 10:40:12
+Vrijeme pokretanja (UTC): 08.12.2026. 12:31:55
 ----------------------------------------
 📦 Učitano 2333 postojećih zapisa iz maldoror_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Maldororu...
@@ -8,38 +8,38 @@ Vrijeme pokretanja (UTC): 07.12.2026. 10:40:12
   ✅ Pronađena vinil kategorija: POP ROCK PLOČE (ID: 9996)
 
 🚀 Pokrećem WooCommerce API dohvat ploča po kategorijama...
-📂 KATEGORIJA ID 4028 -> Ukupno: 1590 artikala kroz 16 stranica.
-   ⚡ Stranica 1/16 obrađena za 1.2s (+100 dostupnih).
+📂 KATEGORIJA ID 4028 -> Ukupno: 1587 artikala kroz 16 stranica.
+   ⚡ Stranica 1/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 2/16 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 3/16 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 3/16 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 4/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 5/16 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 6/16 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 6/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 7/16 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 8/16 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 9/16 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 8/16 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 9/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 10/16 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 11/16 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 12/16 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 13/16 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 11/16 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 12/16 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 13/16 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 14/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 15/16 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 16/16 obrađena za 1.2s (+90 dostupnih).
-📂 KATEGORIJA ID 9994 -> Ukupno: 998 artikala kroz 10 stranica.
-   ⚡ Stranica 1/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 16/16 obrađena za 1.3s (+87 dostupnih).
+📂 KATEGORIJA ID 9994 -> Ukupno: 997 artikala kroz 10 stranica.
+   ⚡ Stranica 1/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 2/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 3/10 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 4/10 obrađena za 1.2s (+99 dostupnih).
-   ⚡ Stranica 5/10 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 6/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 5/10 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 6/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 7/10 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 8/10 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 9/10 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 10/10 obrađena za 1.2s (+98 dostupnih).
+   ⚡ Stranica 8/10 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 9/10 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 10/10 obrađena za 1.2s (+97 dostupnih).
 📂 KATEGORIJA ID 9996 -> Ukupno: 1010 artikala kroz 11 stranica.
    ⚡ Stranica 1/11 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 2/11 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 3/11 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 3/11 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 4/11 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 5/11 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 6/11 obrađena za 1.2s (+100 dostupnih).
@@ -49,7 +49,7 @@ Vrijeme pokretanja (UTC): 07.12.2026. 10:40:12
    ⚡ Stranica 10/11 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 11/11 obrađena za 0.9s (+10 dostupnih).
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 84.1s! U bazi je 2333 dostupnih Maldoror ploča (Sa slikom: 2333).
+🧹 Sinkronizacija završena! Uklonjeno 3 rasprodanih artikala.
+🎉 GOTOVO za 85.1s! U bazi je 2330 dostupnih Maldoror ploča (Sa slikom: 2330).
 ----------------------------------------
-Vrijeme završetka (UTC): 07.12.2026. 10:41:36 | Kod izlaza: 0
+Vrijeme završetka (UTC): 08.12.2026. 12:33:21 | Kod izlaza: 0

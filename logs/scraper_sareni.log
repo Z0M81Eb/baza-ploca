@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_sareni.py ===
-Vrijeme pokretanja (UTC): 07.12.2026. 10:40:35
+Vrijeme pokretanja (UTC): 08.12.2026. 12:32:16
 ----------------------------------------
 📦 Učitano 172 postojećih zapisa iz sareni_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Šarenom Dućanu...
@@ -10,7 +10,7 @@ Vrijeme pokretanja (UTC): 07.12.2026. 10:40:35
 
 🚀 Pokrećem WooCommerce API dohvat ploča po kategorijama...
 📂 KATEGORIJA: Ploče (NAŠA IZDANJA) -> Ukupno: 24 artikala kroz 1 stranica.
-   ⚡ Stranica 1/1 obrađena za 0.8s (+21 dostupnih).
+   ⚡ Stranica 1/1 obrađena za 0.6s (+21 dostupnih).
 📂 KATEGORIJA: Ploče 2 (STRANA IZDANJA) -> Ukupno: 42 artikala kroz 1 stranica.
    ⚡ Stranica 1/1 obrađena za 0.7s (+12 dostupnih).
 📂 KATEGORIJA: Ploče 3 (EX YU i HR izdanja) -> Ukupno: 88 artikala kroz 1 stranica.
@@ -21,6 +21,6 @@ Vrijeme pokretanja (UTC): 07.12.2026. 10:40:35
    ⚡ Stranica 3/3 obrađena za 0.7s (+10 dostupnih).
 
 🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 11.8s! U bazi je 172 dostupnih ploča (Sa slikom: 172).
+🎉 GOTOVO za 11.6s! U bazi je 172 dostupnih ploča (Sa slikom: 172).
 ----------------------------------------
-Vrijeme završetka (UTC): 07.12.2026. 10:40:47 | Kod izlaza: 0
+Vrijeme završetka (UTC): 08.12.2026. 12:32:28 | Kod izlaza: 0
