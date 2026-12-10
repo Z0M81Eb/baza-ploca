@@ -1,24 +1,24 @@
 === IZVJEŠTAJ RADA: scraper_dallas.py ===
-Vrijeme pokretanja (UTC): 09.12.2026. 13:52:53
+Vrijeme pokretanja (UTC): 10.12.2026. 16:05:28
 ----------------------------------------
 📦 Učitano 716 postojećih zapisa iz dallas_ploce.csv.
 
 📂 Analiziram Dallas vinil katalog...
    ✅ Stranica 1/60: +12 artikala.
-   ⚡ Stranice 02-06/60 (5/5 OK) za 1.4s | +60 novih | Ukupno: 72
-   ⚡ Stranice 07-11/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 132
-   ⚡ Stranice 12-16/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 192
-   ⚡ Stranice 17-21/60 (5/5 OK) za 1.4s | +60 novih | Ukupno: 252
-   ⚡ Stranice 22-26/60 (5/5 OK) za 1.3s | +60 novih | Ukupno: 312
-   ⚡ Stranice 27-31/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 372
-   ⚡ Stranice 32-36/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 432
-   ⚡ Stranice 37-41/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 492
-   ⚡ Stranice 42-46/60 (5/5 OK) za 1.8s | +60 novih | Ukupno: 552
-   ⚡ Stranice 47-51/60 (5/5 OK) za 1.4s | +60 novih | Ukupno: 612
-   ⚡ Stranice 52-56/60 (5/5 OK) za 1.1s | +60 novih | Ukupno: 672
-   ⚡ Stranice 57-60/60 (4/4 OK) za 0.9s | +44 novih | Ukupno: 716
+   ⚡ Stranice 02-06/60 (5/5 OK) za 2.6s | +60 novih | Ukupno: 72
+   ⚡ Stranice 07-11/60 (5/5 OK) za 2.0s | +60 novih | Ukupno: 132
+   ⚡ Stranice 12-16/60 (5/5 OK) za 1.8s | +60 novih | Ukupno: 192
+   ⚡ Stranice 17-21/60 (5/5 OK) za 1.9s | +60 novih | Ukupno: 252
+   ⚡ Stranice 22-26/60 (5/5 OK) za 1.8s | +60 novih | Ukupno: 312
+   ⚡ Stranice 27-31/60 (5/5 OK) za 1.7s | +60 novih | Ukupno: 372
+   ⚡ Stranice 32-36/60 (5/5 OK) za 1.7s | +60 novih | Ukupno: 432
+   ⚡ Stranice 37-41/60 (5/5 OK) za 1.8s | +60 novih | Ukupno: 492
+   ⚡ Stranice 42-46/60 (5/5 OK) za 1.7s | +60 novih | Ukupno: 552
+   ⚡ Stranice 47-51/60 (5/5 OK) za 1.9s | +60 novih | Ukupno: 612
+   ⚡ Stranice 52-56/60 (5/5 OK) za 1.7s | +60 novih | Ukupno: 672
+   ⚡ Stranice 57-60/60 (4/4 OK) za 1.4s | +44 novih | Ukupno: 716
 
 🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 15.7s! U bazi je 716 dostupnih Dallas ploča (Sa slikom: 716).
+🎉 GOTOVO za 23.1s! U bazi je 716 dostupnih Dallas ploča (Sa slikom: 716).
 ----------------------------------------
-Vrijeme završetka (UTC): 09.12.2026. 13:53:09 | Kod izlaza: 0
+Vrijeme završetka (UTC): 10.12.2026. 16:05:52 | Kod izlaza: 0

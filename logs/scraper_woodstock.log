@@ -1,29 +1,29 @@
 === IZVJEŠTAJ RADA: scraper_woodstock.py ===
-Vrijeme pokretanja (UTC): 09.12.2026. 13:53:20
+Vrijeme pokretanja (UTC): 10.12.2026. 16:05:55
 ----------------------------------------
 
 📂 Analiziram kategoriju: 'Gramofonske ploče' -> https://www.woodstock-trgovina.hr/hr/gramofonske-ploce/p-2
-   ⚡ Stranice 01-08 | +96 ploča (1.6s) | Ukupno: 96
+   ⚡ Stranice 01-08 | +96 ploča (1.5s) | Ukupno: 96
    ⚡ Stranice 09-16 | +96 ploča (0.7s) | Ukupno: 192
-   ⚡ Stranice 17-24 | +96 ploča (0.8s) | Ukupno: 288
-   ⚡ Stranice 25-32 | +96 ploča (0.7s) | Ukupno: 384
-   ⚡ Stranice 33-40 | +96 ploča (0.8s) | Ukupno: 480
-   ⚡ Stranice 41-48 | +96 ploča (0.9s) | Ukupno: 576
+   ⚡ Stranice 17-24 | +96 ploča (0.7s) | Ukupno: 288
+   ⚡ Stranice 25-32 | +96 ploča (0.6s) | Ukupno: 384
+   ⚡ Stranice 33-40 | +96 ploča (0.6s) | Ukupno: 480
+   ⚡ Stranice 41-48 | +96 ploča (0.6s) | Ukupno: 576
    ⚡ Stranice 49-56 | +96 ploča (0.8s) | Ukupno: 672
    ⚡ Stranice 57-64 | +96 ploča (0.7s) | Ukupno: 768
-   ⚡ Stranice 65-72 | +96 ploča (0.7s) | Ukupno: 864
+   ⚡ Stranice 65-72 | +96 ploča (0.6s) | Ukupno: 864
    ⚡ Stranice 73-80 | +96 ploča (0.7s) | Ukupno: 960
-   ⚡ Stranice 81-88 | +96 ploča (0.6s) | Ukupno: 1056
-   ⚡ Stranice 89-96 | +96 ploča (0.8s) | Ukupno: 1152
-   ⚡ Stranice 97-104 | +96 ploča (0.7s) | Ukupno: 1248
+   ⚡ Stranice 81-88 | +96 ploča (0.7s) | Ukupno: 1056
+   ⚡ Stranice 89-96 | +96 ploča (0.6s) | Ukupno: 1152
+   ⚡ Stranice 97-104 | +96 ploča (0.6s) | Ukupno: 1248
    ⚡ Stranice 105-112 | +96 ploča (0.8s) | Ukupno: 1344
-   ⚡ Stranice 113-120 | +4 ploča (0.6s) | Ukupno: 1348
-   ⚡ Stranice 121-128 | +0 ploča (0.7s) | Ukupno: 1348
+   ⚡ Stranice 113-120 | +32 ploča (1.2s) | Ukupno: 1376
+   ⚡ Stranice 121-128 | +0 ploča (0.6s) | Ukupno: 1376
 
 📂 Analiziram kategoriju: 'Ex-YU izdanja' -> https://www.woodstock-trgovina.hr/hr/ex-yu-izdanja/p-7
-   ⚡ Stranice 01-08 | +0 ploča (0.6s) | Ukupno: 1348
+   ⚡ Stranice 01-08 | +0 ploča (0.5s) | Ukupno: 1376
 
-🧹 Sinkronizacija završena! Uklonjeno 18 prodanih artikala.
-🎉 GOTOVO za 13.4s! U bazi je 1348 Woodstock ploča.
+🧹 Sinkronizacija završena! Uklonjeno 13 prodanih artikala.
+🎉 GOTOVO za 12.5s! U bazi je 1376 Woodstock ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 09.12.2026. 13:53:34 | Kod izlaza: 0
+Vrijeme završetka (UTC): 10.12.2026. 16:06:08 | Kod izlaza: 0
