@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_crorec.py ===
-Vrijeme pokretanja (UTC): 10.12.2026. 16:05:29
+Vrijeme pokretanja (UTC): 11.12.2026. 17:18:09
 ----------------------------------------
 📦 Učitano 181 postojećih zapisa iz crorec_ploce.csv.
 🔎 Pretražujem API za kategoriju 'Vinil' na Croatia Recordsu...
@@ -7,10 +7,10 @@ Vrijeme pokretanja (UTC): 10.12.2026. 16:05:29
 
 🚀 Pokrećem WooCommerce API dohvat vinila...
 📂 API JAVLJA: Ukupno 181 artikala kroz 2 stranica.
-   ⚡ Stranica 1/2 obrađena za 1.0s (+100 dostupnih).
+   ⚡ Stranica 1/2 obrađena za 0.9s (+100 dostupnih).
    ⚡ Stranica 2/2 obrađena za 0.7s (+81 dostupnih).
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala iz stare baze.
-🎉 GOTOVO za 4.7s! U bazi je 181 dostupnih ploča iz CroReca (Sa slikom: 180).
+🧹 Sinkronizacija završena! Uklonjeno 1 rasprodanih artikala iz stare baze.
+🎉 GOTOVO za 4.4s! U bazi je 181 dostupnih ploča iz CroReca (Sa slikom: 180).
 ----------------------------------------
-Vrijeme završetka (UTC): 10.12.2026. 16:05:34 | Kod izlaza: 0
+Vrijeme završetka (UTC): 11.12.2026. 17:18:13 | Kod izlaza: 0
