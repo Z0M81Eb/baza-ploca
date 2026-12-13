@@ -1,9 +1,9 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 12.12.2026. 16:11:50
+Vrijeme pokretanja (UTC): 13.12.2026. 15:10:31
 ----------------------------------------
 Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
 DANCING BEAR: Pokrećem napredni API Sweep s 'Mirror' logikom...
-Učitano 8074 postojećih ploča iz memorije.
+Učitano 8090 postojećih ploča iz memorije.
 
 === POKREĆEM SKENIRANJE ===
 Preuzimam API paket 1... -> Pronađeno vinila: 16
@@ -31,7 +31,7 @@ Preuzimam API paket 22... -> Pronađeno vinila: 0
 Preuzimam API paket 23... -> Pronađeno vinila: 16
 Preuzimam API paket 24... -> Pronađeno vinila: 25
 Preuzimam API paket 25... -> Pronađeno vinila: 16
-Preuzimam API paket 26... -> Pronađeno vinila: 21
+Preuzimam API paket 26... -> Pronađeno vinila: 20
 Preuzimam API paket 27... -> Pronađeno vinila: 13
 Preuzimam API paket 28... -> Pronađeno vinila: 4
 Preuzimam API paket 29... -> Pronađeno vinila: 8
@@ -40,4 +40,4 @@ Preuzimam API paket 31...  [GREŠKA: 429] Ponovni pokušaj...  [GREŠKA: 429] Po
 UPOZORENJE: Prekid na stranici 31. Preskačem brisanje starih ploča radi sigurnosti.
 Završeno! Baza je ažurna i sadrži 8090 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 12.12.2026. 16:12:45 | Kod izlaza: 0
+Vrijeme završetka (UTC): 13.12.2026. 15:11:24 | Kod izlaza: 0

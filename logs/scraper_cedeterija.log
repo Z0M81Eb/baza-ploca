@@ -1,8 +1,8 @@
 === IZVJEŠTAJ RADA: scraper_cedeterija.py ===
-Vrijeme pokretanja (UTC): 12.12.2026. 16:11:46
+Vrijeme pokretanja (UTC): 13.12.2026. 15:10:30
 ----------------------------------------
 📦 Učitano 5291 postojećih zapisa iz cedeterija_ploce.csv.
 📄 Dohvaćam 1. stranicu Cedeterija LP kataloga (čista paginacija)...
 ❌ Neuspješno dohvaćanje 1. stranice. Prekidam kako ne bih obrisao postojeću bazu.
 ----------------------------------------
-Vrijeme završetka (UTC): 12.12.2026. 16:12:24 | Kod izlaza: 0
+Vrijeme završetka (UTC): 13.12.2026. 15:11:10 | Kod izlaza: 0
