@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_freebird.py ===
-Vrijeme pokretanja (UTC): 15.12.2026. 20:57:18
+Vrijeme pokretanja (UTC): 16.12.2026. 12:57:11
 ----------------------------------------
 🔎 Automatski otkrivam aktivne vinil kategorije...
 
@@ -38,6 +38,6 @@ Vrijeme pokretanja (UTC): 15.12.2026. 20:57:18
 📂 Analiziram: '5"'
 
 📂 Analiziram: 'MINI LP'
-🎉 GOTOVO! U bazi je 12741 čistih Freebird vinila.
+🎉 GOTOVO! U bazi je 12779 čistih Freebird vinila.
 ----------------------------------------
-Vrijeme završetka (UTC): 15.12.2026. 21:02:45 | Kod izlaza: 0
+Vrijeme završetka (UTC): 16.12.2026. 13:03:46 | Kod izlaza: 0
