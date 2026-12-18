@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_karma.py ===
-Vrijeme pokretanja (UTC): 17.12.2026. 07:52:36
+Vrijeme pokretanja (UTC): 18.12.2026. 07:27:31
 ----------------------------------------
 Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
 KARMA VINIL: Pokrećem redovito skeniranje, osvježavanje i čišćenje baze...
@@ -69,10 +69,10 @@ Skeniram stranicu 62... -> Pronađeno/ažurirano ploča: 64
 Skeniram stranicu 63... -> Pronađeno/ažurirano ploča: 64
 Skeniram stranicu 64... -> Pronađeno/ažurirano ploča: 64
 Skeniram stranicu 65... -> Pronađeno/ažurirano ploča: 64
-Skeniram stranicu 66... -> Pronađeno/ažurirano ploča: 59
+Skeniram stranicu 66... -> Pronađeno/ažurirano ploča: 49
 Skeniram stranicu 67... -> Nema više proizvoda. Kraj arhive.
 
-Analiza završena. Obrisano 0 prodanih ploča koje više ne postoje na webshopu.
-Završeno! Baza je ažurna i sadrži 4219 ploča.
+Analiza završena. Obrisano 10 prodanih ploča koje više ne postoje na webshopu.
+Završeno! Baza je ažurna i sadrži 4209 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 17.12.2026. 07:56:06 | Kod izlaza: 0
+Vrijeme završetka (UTC): 18.12.2026. 07:30:45 | Kod izlaza: 0
