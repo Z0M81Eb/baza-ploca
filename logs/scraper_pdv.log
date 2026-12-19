@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_pdv.py ===
-Vrijeme pokretanja (UTC): 18.12.2026. 07:27:31
+Vrijeme pokretanja (UTC): 19.12.2026. 07:09:38
 ----------------------------------------
 📦 Učitano 155 postojećih zapisa iz pdv_ploce.csv.
 
@@ -7,6 +7,6 @@ Vrijeme pokretanja (UTC): 18.12.2026. 07:27:31
    ❌ Stranica 1 vratila grešku 429. Prekidam.
 
 ⚠️ Oprez: Zadržavam staru bazu jer je povučen sumnjivo mali broj ploča (0).
-🎉 GOTOVO za 0.9s! Ukupno pročitano 0 shop artikala. U bazi je pohranjeno 155 dostupnih PDV vinila (Sa slikom: 155).
+🎉 GOTOVO za 0.6s! Ukupno pročitano 0 shop artikala. U bazi je pohranjeno 155 dostupnih PDV vinila (Sa slikom: 155).
 ----------------------------------------
-Vrijeme završetka (UTC): 18.12.2026. 07:27:32 | Kod izlaza: 0
+Vrijeme završetka (UTC): 19.12.2026. 07:09:39 | Kod izlaza: 0
