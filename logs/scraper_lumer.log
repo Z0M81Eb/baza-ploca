@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_lumer.py ===
-Vrijeme pokretanja (UTC): 19.12.2026. 07:09:38
+Vrijeme pokretanja (UTC): 20.12.2026. 07:17:34
 ----------------------------------------
 🚀 POKREĆEM LUMER SHOP SCRAPER (API + HTML Auto-Discovery)...
 📦 Učitano 11 postojećih ploča.
@@ -30,4 +30,4 @@ API Stranica 21 -> Preuzeto ploča: 0
 🧹 Sinkronizacija prodanih ploča uspješna (Obrisano: 0 starih).
 🎉 GOTOVO! Ukupno u CSV-u: 11 Lumer ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 19.12.2026. 07:10:39 | Kod izlaza: 0
+Vrijeme završetka (UTC): 20.12.2026. 07:18:27 | Kod izlaza: 0
