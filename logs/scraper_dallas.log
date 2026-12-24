@@ -1,9 +1,9 @@
 === IZVJEŠTAJ RADA: scraper_dallas.py ===
-Vrijeme pokretanja (UTC): 23.12.2026. 07:59:04
+Vrijeme pokretanja (UTC): 24.12.2026. 07:59:27
 ----------------------------------------
 📦 Učitano 720 postojećih zapisa iz dallas_ploce.csv.
 
 📂 Analiziram Dallas vinil katalog...
    ❌ Nema pronađenih artikala na prvoj stranici. Prekidam.
 ----------------------------------------
-Vrijeme završetka (UTC): 23.12.2026. 07:59:19 | Kod izlaza: 0
+Vrijeme završetka (UTC): 24.12.2026. 07:59:42 | Kod izlaza: 0

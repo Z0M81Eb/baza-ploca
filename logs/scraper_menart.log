@@ -1,13 +1,13 @@
 === IZVJEŠTAJ RADA: scraper_menart.py ===
-Vrijeme pokretanja (UTC): 23.12.2026. 07:59:04
+Vrijeme pokretanja (UTC): 24.12.2026. 07:59:27
 ----------------------------------------
-📦 Učitano 6178 postojećih ploča iz memorije.
+📦 Učitano 6149 postojećih ploča iz memorije.
 
 🚀 Pokrećem HTML skeniranje Menart vinilnih arhiva...
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp/ (LP)
 📄 Stranica 1... 
-🖼️ Primjer uhvaćene slike: https://menartshop.hr/app/uploads/2026/09/52f25490-4da3-44e9-8ae5-8c8d0ff01abb-200x300-png.webp -> Pronađeno 47 vinila (Sa slikom: 47/47).
+🖼️ Primjer uhvaćene slike: https://menartshop.hr/app/uploads/2026/12/659adaa2-a83d-4fc9-a6d8-44180eafe4d2-200x300-png.webp -> Pronađeno 47 vinila (Sa slikom: 47/47).
 📄 Stranica 2... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 3... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 4... -> Pronađeno 36 vinila (Sa slikom: 36/36).
@@ -173,15 +173,12 @@ Vrijeme pokretanja (UTC): 23.12.2026. 07:59:04
 📄 Stranica 164... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 165... -> Pronađeno 36 vinila (Sa slikom: 36/36).
 📄 Stranica 166... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 167... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 168... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 169... -> Pronađeno 36 vinila (Sa slikom: 36/36).
-📄 Stranica 170... -> Pronađeno 16 vinila (Sa slikom: 16/16).
+📄 Stranica 167... -> Pronađeno 16 vinila (Sa slikom: 16/16).
+📄 Stranica 168... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 169... -> 0 na zalihi na ovoj stranici.
+📄 Stranica 170... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 171... -> 0 na zalihi na ovoj stranici.
 📄 Stranica 172... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 173... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 174... -> 0 na zalihi na ovoj stranici.
-📄 Stranica 175... -> 0 na zalihi na ovoj stranici.
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp-cd/ (LP+CD)
 📄 Stranica 1... -> Pronađeno 36 vinila (Sa slikom: 36/36).
@@ -196,7 +193,7 @@ Vrijeme pokretanja (UTC): 23.12.2026. 07:59:04
 📄 Stranica 1... -> Pronađeno 4 vinila (Sa slikom: 4/4).
 📄 Stranica 2... -> Kraj arhive (404).
 
-🧹 Analiza završena. Obrisano 104 rasprodanih ploča.
-🎉 GOTOVO! U bazi je ukupno 6149 ploča (od toga sa slikom: 6149).
+🧹 Analiza završena. Obrisano 116 rasprodanih ploča.
+🎉 GOTOVO! U bazi je ukupno 6042 ploča (od toga sa slikom: 6042).
 ----------------------------------------
-Vrijeme završetka (UTC): 23.12.2026. 08:04:36 | Kod izlaza: 0
+Vrijeme završetka (UTC): 24.12.2026. 08:04:31 | Kod izlaza: 0
