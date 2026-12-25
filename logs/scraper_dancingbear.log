@@ -1,13 +1,13 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 24.12.2026. 07:59:26
+Vrijeme pokretanja (UTC): 25.12.2026. 08:16:59
 ----------------------------------------
 Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
 DANCING BEAR: Pokrećem napredni API Sweep s 'Mirror' logikom...
 Učitano 8164 postojećih ploča iz memorije.
 
 === POKREĆEM SKENIRANJE ===
-Preuzimam API paket 1...  [GREŠKA: 403] Ponovni pokušaj...  [GREŠKA: 403] Ponovni pokušaj...  [GREŠKA: 403] Ponovni pokušaj... 
+Preuzimam API paket 1...  [GREŠKA MREŽE] Ponovni pokušaj...  [GREŠKA MREŽE] Ponovni pokušaj...  [GREŠKA MREŽE] Ponovni pokušaj... 
 UPOZORENJE: Prekid na stranici 1. Preskačem brisanje starih ploča radi sigurnosti.
 Završeno! Baza je ažurna i sadrži 8164 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 24.12.2026. 07:59:43 | Kod izlaza: 0
+Vrijeme završetka (UTC): 25.12.2026. 08:17:16 | Kod izlaza: 0
