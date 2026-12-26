@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_menart.py ===
-Vrijeme pokretanja (UTC): 25.12.2026. 08:16:48
+Vrijeme pokretanja (UTC): 26.12.2026. 07:56:12
 ----------------------------------------
 📦 Učitano 6042 postojećih ploča iz memorije.
 
@@ -28,4 +28,4 @@ Vrijeme pokretanja (UTC): 25.12.2026. 08:16:48
 ⚠️ Pronađeno ukupno 0 ploča. Zadržavam postojeće u bazi.
 🎉 GOTOVO! U bazi je ukupno 6042 ploča (od toga sa slikom: 6042).
 ----------------------------------------
-Vrijeme završetka (UTC): 25.12.2026. 08:17:03 | Kod izlaza: 0
+Vrijeme završetka (UTC): 26.12.2026. 07:56:26 | Kod izlaza: 0

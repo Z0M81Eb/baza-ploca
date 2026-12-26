@@ -1,49 +1,49 @@
 === IZVJEŠTAJ RADA: scraper_backstage.py ===
-Vrijeme pokretanja (UTC): 25.12.2026. 08:16:48
+Vrijeme pokretanja (UTC): 26.12.2026. 07:56:11
 ----------------------------------------
-📦 Učitano 3341 postojećih zapisa iz backstage_ploce.csv.
+📦 Učitano 3335 postojećih zapisa iz backstage_ploce.csv.
 🔎 Tražim ID WooCommerce kategorije za gramofonske ploče...
 ✅ Pronađena kategorija: GRAMOFONSKE PLOČE (ID: 81)
 
 🚀 Pokrećem WooCommerce API dohvat ploča...
-📊 API javlja: 3500 artikala kroz 35 stranica.
-   ⚡ Stranica 1/35 obrađena za 3.1s (+96 dostupnih).
-   ⚡ Stranica 2/35 obrađena za 2.2s (+97 dostupnih).
-   ⚡ Stranica 3/35 obrađena za 2.2s (+97 dostupnih).
-   ⚡ Stranica 4/35 obrađena za 2.0s (+99 dostupnih).
-   ⚡ Stranica 5/35 obrađena za 2.3s (+98 dostupnih).
-   ⚡ Stranica 6/35 obrađena za 3.0s (+98 dostupnih).
-   ⚡ Stranica 7/35 obrađena za 2.4s (+90 dostupnih).
-   ⚡ Stranica 8/35 obrađena za 2.0s (+92 dostupnih).
-   ⚡ Stranica 9/35 obrađena za 1.7s (+93 dostupnih).
-   ⚡ Stranica 10/35 obrađena za 1.8s (+94 dostupnih).
+📊 API javlja: 3499 artikala kroz 35 stranica.
+   ⚡ Stranica 1/35 obrađena za 2.3s (+96 dostupnih).
+   ⚡ Stranica 2/35 obrađena za 1.7s (+97 dostupnih).
+   ⚡ Stranica 3/35 obrađena za 1.6s (+97 dostupnih).
+   ⚡ Stranica 4/35 obrađena za 1.6s (+99 dostupnih).
+   ⚡ Stranica 5/35 obrađena za 1.9s (+98 dostupnih).
+   ⚡ Stranica 6/35 obrađena za 1.7s (+98 dostupnih).
+   ⚡ Stranica 7/35 obrađena za 1.5s (+90 dostupnih).
+   ⚡ Stranica 8/35 obrađena za 2.3s (+92 dostupnih).
+   ⚡ Stranica 9/35 obrađena za 1.9s (+93 dostupnih).
+   ⚡ Stranica 10/35 obrađena za 1.6s (+94 dostupnih).
    ⚡ Stranica 11/35 obrađena za 1.7s (+93 dostupnih).
-   ⚡ Stranica 12/35 obrađena za 2.0s (+94 dostupnih).
-   ⚡ Stranica 13/35 obrađena za 1.8s (+94 dostupnih).
-   ⚡ Stranica 14/35 obrađena za 1.8s (+93 dostupnih).
-   ⚡ Stranica 15/35 obrađena za 2.4s (+94 dostupnih).
-   ⚡ Stranica 16/35 obrađena za 1.9s (+91 dostupnih).
-   ⚡ Stranica 17/35 obrađena za 2.1s (+95 dostupnih).
-   ⚡ Stranica 18/35 obrađena za 1.9s (+91 dostupnih).
-   ⚡ Stranica 19/35 obrađena za 1.8s (+95 dostupnih).
-   ⚡ Stranica 20/35 obrađena za 1.9s (+95 dostupnih).
-   ⚡ Stranica 21/35 obrađena za 2.2s (+96 dostupnih).
-   ⚡ Stranica 22/35 obrađena za 1.6s (+98 dostupnih).
-   ⚡ Stranica 23/35 obrađena za 1.6s (+98 dostupnih).
-   ⚡ Stranica 24/35 obrađena za 1.7s (+92 dostupnih).
-   ⚡ Stranica 25/35 obrađena za 1.7s (+91 dostupnih).
-   ⚡ Stranica 26/35 obrađena za 1.8s (+99 dostupnih).
-   ⚡ Stranica 27/35 obrađena za 2.2s (+97 dostupnih).
-   ⚡ Stranica 28/35 obrađena za 2.0s (+98 dostupnih).
-   ⚡ Stranica 29/35 obrađena za 2.0s (+99 dostupnih).
-   ⚡ Stranica 30/35 obrađena za 2.0s (+96 dostupnih).
-   ⚡ Stranica 31/35 obrađena za 1.9s (+99 dostupnih).
-   ⚡ Stranica 32/35 obrađena za 2.1s (+98 dostupnih).
-   ⚡ Stranica 33/35 obrađena za 2.3s (+98 dostupnih).
-   ⚡ Stranica 34/35 obrađena za 2.1s (+96 dostupnih).
-   ⚡ Stranica 35/35 obrađena za 2.3s (+91 dostupnih).
+   ⚡ Stranica 12/35 obrađena za 1.5s (+94 dostupnih).
+   ⚡ Stranica 13/35 obrađena za 1.6s (+94 dostupnih).
+   ⚡ Stranica 14/35 obrađena za 1.5s (+93 dostupnih).
+   ⚡ Stranica 15/35 obrađena za 1.6s (+94 dostupnih).
+   ⚡ Stranica 16/35 obrađena za 1.5s (+91 dostupnih).
+   ⚡ Stranica 17/35 obrađena za 1.5s (+95 dostupnih).
+   ⚡ Stranica 18/35 obrađena za 1.5s (+91 dostupnih).
+   ⚡ Stranica 19/35 obrađena za 1.6s (+95 dostupnih).
+   ⚡ Stranica 20/35 obrađena za 1.7s (+95 dostupnih).
+   ⚡ Stranica 21/35 obrađena za 1.6s (+96 dostupnih).
+   ⚡ Stranica 22/35 obrađena za 1.4s (+98 dostupnih).
+   ⚡ Stranica 23/35 obrađena za 1.5s (+98 dostupnih).
+   ⚡ Stranica 24/35 obrađena za 1.6s (+91 dostupnih).
+   ⚡ Stranica 25/35 obrađena za 1.6s (+92 dostupnih).
+   ⚡ Stranica 26/35 obrađena za 1.5s (+99 dostupnih).
+   ⚡ Stranica 27/35 obrađena za 1.7s (+97 dostupnih).
+   ⚡ Stranica 28/35 obrađena za 1.7s (+98 dostupnih).
+   ⚡ Stranica 29/35 obrađena za 1.5s (+98 dostupnih).
+   ⚡ Stranica 30/35 obrađena za 1.8s (+96 dostupnih).
+   ⚡ Stranica 31/35 obrađena za 1.8s (+99 dostupnih).
+   ⚡ Stranica 32/35 obrađena za 1.7s (+98 dostupnih).
+   ⚡ Stranica 33/35 obrađena za 1.6s (+98 dostupnih).
+   ⚡ Stranica 34/35 obrađena za 1.5s (+96 dostupnih).
+   ⚡ Stranica 35/35 obrađena za 1.6s (+90 dostupnih).
 
-🧹 Sinkronizacija završena! Uklonjeno 6 rasprodanih artikala.
-🎉 GOTOVO za 73.5s! U bazi je 3335 dostupnih ploča (Sa slikom: 3335).
+🧹 Sinkronizacija završena! Uklonjeno 2 rasprodanih artikala.
+🎉 GOTOVO za 59.5s! U bazi je 3333 dostupnih ploča (Sa slikom: 3333).
 ----------------------------------------
-Vrijeme završetka (UTC): 25.12.2026. 08:18:01 | Kod izlaza: 0
+Vrijeme završetka (UTC): 26.12.2026. 07:57:10 | Kod izlaza: 0
