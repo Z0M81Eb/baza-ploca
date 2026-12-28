@@ -148,7 +148,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Master Action"
-          git add *.csv logs/*.log 2>/dev/null || true
+          git add *.csv logs/*.log logs/*.json 2>/dev/null || true
 
           if ! git diff --staged --quiet; then
             git commit -m "Master Sync: Automatsko ažuriranje kataloga, slika i logova"
