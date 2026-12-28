@@ -1,0 +1,56 @@
+name: Discogs Cover Enrichment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_csv:
+        description: 'Upiši ALL za sve trgovine (round-robin) ili naziv CSV-a (npr. roxy_ploce.csv)'
+        required: true
+        default: 'roxy_ploce.csv'
+      max_queries:
+        description: 'Maksimalan broj Discogs API upita (preporuka 1500-2500)'
+        required: true
+        default: '2000'
+
+concurrency:
+  group: master-scraper
+  cancel-in-progress: false
+
+jobs:
+  enrich_covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repozitorija
+        uses: actions/checkout@v4
+
+      - name: Postavljanje Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalacija biblioteka
+        run: pip install requests
+
+      - name: Pokretanje Discogs Bota 2.0 (Cross-CSV + Discogs API)
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          TARGET_CSV: ${{ github.event.inputs.target_csv }}
+          MAX_UPITI: ${{ github.event.inputs.max_queries }}
+        run: |
+          mkdir -p logs
+          python -u discogs_bot.py 2>&1 | tee logs/discogs_bot.log
+
+      - name: Spremanje ažuriranih slika na GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Discogs Bot"
+          git add *.csv logs/discogs_not_found.json logs/discogs_bot.log 2>/dev/null || true
+
+          if ! git diff --staged --quiet; then
+            git commit -m "Discogs Bot: Dopuna omota (${{ github.event.inputs.target_csv }})"
+            git pull --rebase origin main
+            git push
+          else
+            echo "Nema promjena za spremanje."
+          fi
