@@ -75,7 +75,7 @@ def izvuci_autora_i_stanje(atributi):
         if not terms:
             continue
             
-        vrijednost = terms[0].get("name", "").strip()
+        vrijednost = html.unescape(terms[0].get("name", "")).strip()
         
         # Izvlačenje izvođača (autora)
         if tax == "pa_autor" or ime == "autor" or ime == "izvođač":

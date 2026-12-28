@@ -1,6 +1,4 @@
-import cloudscraper
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+import requests
 import urllib3
 import csv
 import os
@@ -11,205 +9,73 @@ import html
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SITE_URL = "https://www.dirtyoldempire.com"
-BASE_VINYL_URL = "https://www.dirtyoldempire.com/kategorija-proizvoda/vinyl-2/vinil/"
+API_PRODUCTS_URL = f"{SITE_URL}/wp-json/wc/store/v1/products"
+API_CATEGORIES_URL = f"{SITE_URL}/wp-json/wc/store/v1/products/categories"
 CSV_FILENAME = "dirtyold_ploce.csv"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Referer": f"{SITE_URL}/",
+    "Connection": "keep-alive",
+}
 
 
 def kreiraj_sesiju():
-    s = cloudscraper.create_scraper(
-        browser={"browser": "chrome", "platform": "windows", "desktop": True}
-    )
-    s.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Referer": SITE_URL + "/",
-        "Connection": "keep-alive"
-    })
+    s = requests.Session()
+    s.headers.update(HEADERS)
     return s
 
 
-def sigurni_get_utf8(sesija, url, max_pokusaja=6, timeout=60):
+def sigurni_api_get(sesija, url, params=None, max_pokusaja=7, timeout=30):
     for pokusaj in range(1, max_pokusaja + 1):
         try:
-            r = sesija.get(url, timeout=timeout)
-
-            # Ako je stranica izvan opsega paginacije, WooCommerce vraća 404
-            if r.status_code == 404:
-                return "STATUS_404", sesija
-
-            if r.status_code == 200 and len(r.content) > 5000:
-                tekst = r.content.decode("utf-8", errors="replace")
-                if "li class=\"product" in tekst or "woocommerce-pagination" in tekst:
-                    return tekst, sesija
-
-            print(
-                f"   ⚠️ Pokušaj {pokusaj}/{max_pokusaja} za {url} vratio HTTP {r.status_code} "
-                f"(duljina: {len(r.content)}B). Čekam {2 * pokusaj}s...",
-                flush=True
-            )
-            time.sleep(2 * pokusaj)
-            sesija = kreiraj_sesiju()
-
+            r = sesija.get(url, params=params, timeout=timeout)
+            if r.status_code == 200:
+                return r
+            if r.status_code == 400:
+                return r
+            if r.status_code == 429:
+                ra = r.headers.get("Retry-After", "")
+                wait = int(ra) if ra.isdigit() else min(15 * pokusaj, 90)
+                print(f"   ⏳ HTTP 429 (pokušaj {pokusaj}/{max_pokusaja}) — čekam {wait}s...", flush=True)
+                time.sleep(wait)
+                continue
+            print(f"   ⚠️ HTTP {r.status_code} (pokušaj {pokusaj}/{max_pokusaja}) — čekam {4 * pokusaj}s...", flush=True)
+            time.sleep(4 * pokusaj)
         except Exception as e:
-            print(f"   ⚠️ Mrežna greška ({pokusaj}/{max_pokusaja}) na {url}: {e}. Čekam {2 * pokusaj}s...", flush=True)
-            time.sleep(2 * pokusaj)
-            sesija = kreiraj_sesiju()
-
-    return None, sesija
+            print(f"   ⚠️ Mrežna greška ({pokusaj}/{max_pokusaja}): {e} — čekam {4 * pokusaj}s...", flush=True)
+            time.sleep(4 * pokusaj)
+    return None
 
 
 def normaliziraj_link(href):
     if not href:
         return ""
-    puni = urljoin(SITE_URL, html.unescape(str(href)).strip())
-    return puni.split("?")[0].rstrip("/") + "/"
+    return str(href).strip().split("?")[0].rstrip("/") + "/"
 
 
-def izvuci_najbolju_sliku(img_el):
-    if not img_el:
-        return ""
-
-    srcset = html.unescape(img_el.get("srcset", "")).strip()
-    if srcset:
-        kandidati = []
-        for dio in srcset.split(","):
-            dijelovi = dio.strip().split(" ")
-            if dijelovi:
-                url_s = urljoin(SITE_URL, dijelovi[0].strip())
-                sirina = 0
-                if len(dijelovi) > 1 and dijelovi[1].endswith("w") and dijelovi[1][:-1].isdigit():
-                    sirina = int(dijelovi[1][:-1])
-                if "placeholder" not in url_s.lower():
-                    kandidati.append((sirina, url_s))
-        if kandidati:
-            for sirina, url_s in sorted(kandidati, key=lambda x: x[0]):
-                if sirina >= 600:
-                    return url_s.replace(" ", "%20")
-            return kandidati[-1][1].replace(" ", "%20")
-
-    for attr in ["data-large_image", "data-src", "src"]:
-        val = html.unescape(img_el.get(attr, "")).strip()
-        if val and "placeholder" not in val.lower() and not val.startswith("data:image"):
-            return urljoin(SITE_URL, val).replace(" ", "%20")
-
-    return ""
-
-
-def izvuci_cijenu(kartica):
-    price_span = kartica.select_one("span.price")
-    if not price_span:
-        return "0.00"
-
-    ins_el = price_span.select_one("ins .woocommerce-Price-amount, ins bdi")
-    target_el = ins_el if ins_el else price_span.select_one(".woocommerce-Price-amount, bdi")
-    if not target_el:
-        target_el = price_span
-
-    tekst = target_el.get_text(" ", strip=True)
-    tekst = tekst.replace(".", "").replace(",", ".") if "," in tekst and "." in tekst else tekst.replace(",", ".")
-    m = re.search(r"(\d+(?:\.\d{1,2})?)", tekst)
-    if m:
+def otkrij_id_kategorije_vinila(sesija):
+    r = sigurni_api_get(sesija, API_CATEGORIES_URL, params={"per_page": 100})
+    if r is not None and r.status_code == 200:
         try:
-            val = float(m.group(1))
-            if val > 0:
-                return f"{val:.2f}"
+            for kat in r.json():
+                if kat.get("slug", "").lower() == "vinil":
+                    print(f"✅ Pronađena kategorija: {kat.get('name')} (ID: {kat.get('id')}, count: {kat.get('count')})", flush=True)
+                    return kat["id"]
         except Exception:
             pass
-    return "0.00"
+    return 420
 
 
-def odredi_tip_artikla(klase_kartice, naslov):
-    klase_str = " ".join(klase_kartice).lower()
+def odredi_tip_artikla(kategorije_slugs, naslov):
+    if any(s in kategorije_slugs for s in ["single", "7-box-set"]):
+        return 'Singl 7"'
     naslov_low = naslov.lower()
-
-    if "product_cat-single" in klase_str or "product_cat-7-box-set" in klase_str:
+    if any(oznaka in naslov_low for oznaka in [' 7"', ' 7″', " 7''", " 7′"]):
         return 'Singl 7"'
-
-    if any(oznaka in naslov_low for oznaka in [' 7"', ' 7″', " 7''", ' 7′']):
-        return 'Singl 7"'
-
     return "LP"
-
-
-def izvuci_max_stranicu(soup):
-    # Prvo gledamo točan broj rezultata iz "Prikazujemo 1–1000 od XXXX rezultata"
-    res_count = soup.select_one(".woocommerce-result-count")
-    if res_count:
-        tekst = res_count.get_text(" ", strip=True)
-        m_ukupno = re.search(r"od\s+(\d+)\s+rezultat", tekst, flags=re.IGNORECASE)
-        if m_ukupno:
-            ukupno = int(m_ukupno.group(1))
-            if ukupno > 0:
-                return (ukupno + 999) // 1000
-
-    max_str = 1
-    for a in soup.select(".woocommerce-pagination a.page-numbers, ul.page-numbers a[href]"):
-        tekst = a.get_text(strip=True)
-        if tekst.isdigit():
-            max_str = max(max_str, int(tekst))
-        m = re.search(r"/page/(\d+)/?", a.get("href", ""))
-        if m:
-            max_str = max(max_str, int(m.group(1)))
-    return max_str
-
-
-def parsiraj_stranicu(html_tekst):
-    soup = BeautifulSoup(html_tekst, "lxml")
-    dostupne_stavke = []
-
-    kartice = soup.select("li.product")
-    vidjeni_na_stranici = set()
-
-    for k in kartice:
-        klase = k.get("class", [])
-        klase_low = [c.lower() for c in klase]
-
-        if any(z in klase_low for z in ["product_cat-pribor-accessories", "product_cat-slipmat"]):
-            continue
-
-        if "outofstock" in klase_low or "instock" not in klase_low:
-            continue
-        if not k.select_one("a.add_to_cart_button"):
-            continue
-
-        a_link = k.select_one("a.woocommerce-LoopProduct-link, a[href*='/proizvod/']")
-        if not a_link:
-            continue
-
-        link = normaliziraj_link(a_link.get("href", ""))
-        if not link or link in vidjeni_na_stranici:
-            continue
-
-        title_el = k.select_one("h2.woocommerce-loop-product__title, .woocommerce-loop-product__title, h2")
-        if not title_el:
-            continue
-
-        naslov = re.sub(r"\s+", " ", html.unescape(title_el.get_text(" ", strip=True))).strip()
-        if not naslov:
-            continue
-
-        cijena = izvuci_cijenu(k)
-        if cijena == "0.00":
-            continue
-
-        img_el = k.select_one("img")
-        slika_url = izvuci_najbolju_sliku(img_el)
-
-        tip_artikla = odredi_tip_artikla(klase_low, naslov)
-        stanje = "Rabljeni" if any(r in naslov.lower() for r in ["second hand", "used", "rabljeno"]) else "Novo"
-
-        vidjeni_na_stranici.add(link)
-        dostupne_stavke.append((link, [naslov, cijena, link, slika_url, stanje, stanje, tip_artikla]))
-
-    max_str = izvuci_max_stranicu(soup)
-    return dostupne_stavke, len(kartice), max_str
-
-
-def sastavi_url_stranice(page):
-    if page <= 1:
-        return BASE_VINYL_URL
-    return f"{BASE_VINYL_URL.rstrip('/')}/page/{page}/"
 
 
 def scrape_dirtyold():
@@ -229,92 +95,87 @@ def scrape_dirtyold():
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
     sesija = kreiraj_sesiju()
-    print(f"🔎 Dohvaćam 1. stranicu Dirty Old Shop vinil kataloga ({BASE_VINYL_URL})...", flush=True)
+    kat_id = otkrij_id_kategorije_vinila(sesija)
 
-    t0 = time.time()
-    html_1, sesija = sigurni_get_utf8(sesija, sastavi_url_stranice(1))
-    if not html_1 or html_1 == "STATUS_404":
-        print("❌ Neuspješno dohvaćanje 1. stranice. Prekidam rad.", flush=True)
-        return
+    print(f"🚀 Pokrećem WooCommerce Store API dohvat za Dirty Old Shop (Kat. ID: {kat_id})...", flush=True)
 
-    stavke1, br_kartica1, max_pages = parsiraj_stranicu(html_1)
-    if br_kartica1 == 0:
-        print("❌ Na 1. stranici nisu pronađene kartice proizvoda. Prekidam rad.", flush=True)
-        return
-
-    for link, red in stavke1:
-        sve_ploce[link] = red
-        aktivni_linkovi.add(link)
-
-    print(
-        f"✅ Stranica 1/{max_pages} obrađena za {time.time() - t0:.1f}s: "
-        f"{br_kartica1} kartica ({len(stavke1)} dostupnih na zalihi).",
-        flush=True
-    )
-
+    page = 1
+    ukupno_stranica = 1
     neuspjele_stranice = []
 
-    # Slijedno dohvaćanje preostalih stranica (bez paralelnog udara na bazu od po 1000 artikala)
-    for page in range(2, max_pages + 1):
-        time.sleep(1.2)
+    while page <= ukupno_stranica:
         t_p = time.time()
-        url_p = sastavi_url_stranice(page)
-        html_p, sesija = sigurni_get_utf8(sesija, url_p)
-
-        if html_p == "STATUS_404":
-            print(f"   ℹ️ Stranica {page}/{max_pages} vratila 404 (kraj kataloga).", flush=True)
-            break
-
-        if not html_p:
-            print(f"   ❌ Stranica {page}/{max_pages} nije uspjela u prvom krugu!", flush=True)
+        params = {
+            "category": str(kat_id),
+            "stock_status": "instock",
+            "per_page": 100,
+            "page": page,
+        }
+        r = sigurni_api_get(sesija, API_PRODUCTS_URL, params=params)
+        if r is None:
+            print(f"   ❌ Stranica {page}/{ukupno_stranica} nije uspjela.", flush=True)
             neuspjele_stranice.append(page)
+            page += 1
             continue
 
-        stavke, br_kartica, _ = parsiraj_stranicu(html_p)
+        if r.status_code == 400:
+            break
+
+        if page == 1 and "X-WP-TotalPages" in r.headers:
+            ukupno_stranica = max(1, int(r.headers["X-WP-TotalPages"]))
+            print(f"📊 API javlja: {r.headers.get('X-WP-Total', '?')} dostupnih vinila kroz {ukupno_stranica} stranica.", flush=True)
+
+        proizvodi = r.json()
+        if not proizvodi:
+            break
+
         novih = 0
-        for link, red in stavke:
+        for p in proizvodi:
+            if not p.get("is_in_stock", False) or not p.get("is_purchasable", True):
+                continue
+
+            kat_slugs = [k.get("slug", "").lower() for k in p.get("categories", [])]
+            if any(z in kat_slugs for z in ["pribor-accessories", "slipmat"]):
+                continue
+
+            link = normaliziraj_link(p.get("permalink", ""))
+            if not link:
+                continue
+
+            naslov = re.sub(r"\s+", " ", html.unescape(p.get("name", ""))).strip()
+            if not naslov:
+                continue
+
+            prices = p.get("prices", {})
+            raw_price = prices.get("price", "0")
+            minor_unit = int(prices.get("currency_minor_unit", 2))
+            try:
+                val = float(raw_price) / (10 ** minor_unit)
+                if val <= 0:
+                    continue
+                cijena = f"{val:.2f}"
+            except Exception:
+                continue
+
+            slike = p.get("images", [])
+            slika_url = slike[0].get("src", "").replace(" ", "%20") if slike else ""
+
+            tip_artikla = odredi_tip_artikla(kat_slugs, naslov)
+            stanje = "Rabljeni" if any(r_kw in naslov.lower() for r_kw in ["second hand", "used", "rabljeno"]) else "Novo"
+
             if link not in aktivni_linkovi:
                 novih += 1
-            sve_ploce[link] = red
+            sve_ploce[link] = [naslov, cijena, link, slika_url, stanje, stanje, tip_artikla]
             aktivni_linkovi.add(link)
 
         print(
-            f"   ⚡ Stranica {page}/{max_pages} ({time.time() - t_p:.1f}s): "
-            f"{br_kartica} kartica -> +{novih} dostupnih | Ukupno aktivnih: {len(aktivni_linkovi)}",
-            flush=True
+            f"   ⚡ Stranica {page}/{ukupno_stranica} ({time.time() - t_p:.1f}s): "
+            f"+{novih} dostupnih | Ukupno aktivnih: {len(aktivni_linkovi)}",
+            flush=True,
         )
+        page += 1
+        time.sleep(0.5)
 
-    # Popravni krug za eventualno neuspjele stranice
-    if neuspjele_stranice:
-        print(f"\n🔄 Ponavljam dohvat za neuspjele stranice: {neuspjele_stranice} nakon 5s pauze...", flush=True)
-        time.sleep(5)
-        sesija = kreiraj_sesiju()
-        jos_uvijek_neuspjele = []
-
-        for page in neuspjele_stranice:
-            t_p = time.time()
-            html_p, sesija = sigurni_get_utf8(sesija, sastavi_url_stranice(page), max_pokusaja=6, timeout=60)
-            if html_p and html_p != "STATUS_404":
-                stavke, br_kartica, _ = parsiraj_stranicu(html_p)
-                novih = 0
-                for link, red in stavke:
-                    if link not in aktivni_linkovi:
-                        novih += 1
-                    sve_ploce[link] = red
-                    aktivni_linkovi.add(link)
-                print(
-                    f"   ✅ [Popravni] Stranica {page}/{max_pages} ({time.time() - t_p:.1f}s): "
-                    f"{br_kartica} kartica -> +{novih} dostupnih | Ukupno aktivnih: {len(aktivni_linkovi)}",
-                    flush=True
-                )
-            elif html_p == "STATUS_404":
-                print(f"   ℹ️ [Popravni] Stranica {page} ne postoji (404).", flush=True)
-            else:
-                jos_uvijek_neuspjele.append(page)
-
-        neuspjele_stranice = jos_uvijek_neuspjele
-
-    # Sinkronizacija: brišemo rasprodane SAMO ako nijedna stranica nije pala!
     if not neuspjele_stranice and len(aktivni_linkovi) > 1000:
         pocetni_broj = len(sve_ploce)
         sve_ploce = {k: v for k, v in sve_ploce.items() if k in aktivni_linkovi}
@@ -322,9 +183,9 @@ def scrape_dirtyold():
         print(f"\n🧹 Sinkronizacija završena! Uklonjeno {obrisano} rasprodanih artikala.", flush=True)
     else:
         print(
-            f"\n⚠️ Oprez: Neke stranice nisu učitane ({neuspjele_stranice}). "
+            f"\n⚠️ Oprez: Neuspjele stranice ({neuspjele_stranice}) ili premalo artikala ({len(aktivni_linkovi)}). "
             f"Zadržavam postojeće artikle u bazi bez brisanja.",
-            flush=True
+            flush=True,
         )
 
     if sve_ploce:
@@ -336,7 +197,7 @@ def scrape_dirtyold():
         print(
             f"🎉 GOTOVO za {time.time() - t_start:.1f}s! "
             f"U bazi je {len(sve_ploce)} dostupnih Dirty Old Shop vinila (Sa slikom: {ukupno_slika}).",
-            flush=True
+            flush=True,
         )
 
 

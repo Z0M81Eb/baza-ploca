@@ -1,4 +1,3 @@
-from curl_cffi import requests as cffi_requests
 import cloudscraper
 from requests.adapters import HTTPAdapter
 from urllib3.util.ssl_ import create_urllib3_context
@@ -16,75 +15,143 @@ import html
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SITE_URL = "https://analogni-zvuk.hr"
+BASE_CATEGORY_URL = "https://analogni-zvuk.hr/product-category/gramofonske-ploce/"
 CSV_FILENAME = "analognizvuk_ploce.csv"
-BROJ_NITI = 6
+BROJ_NITI = 5
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Referer": "https://analogni-zvuk.hr/"
+    "Referer": "https://analogni-zvuk.hr/",
 }
 
 _thread_local = threading.local()
+
 
 class LegacyTlsAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
         ctx = create_urllib3_context()
         try:
-            ctx.set_ciphers('DEFAULT@SECLEVEL=1')
+            ctx.set_ciphers("DEFAULT@SECLEVEL=1")
         except Exception:
             pass
-        kwargs['ssl_context'] = ctx
+        kwargs["ssl_context"] = ctx
         return super(LegacyTlsAdapter, self).init_poolmanager(*args, **kwargs)
 
-def dohvati_klijente():
-    cffi_s = getattr(_thread_local, "cffi", None)
-    cloud_s = getattr(_thread_local, "cloud", None)
-    if cffi_s is None:
-        cffi_s = cffi_requests.Session(impersonate="chrome120", verify=False)
-        cffi_s.headers.update(HEADERS)
-        _thread_local.cffi = cffi_s
-    if cloud_s is None:
-        cloud_s = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'desktop': True})
-        cloud_s.mount('https://', LegacyTlsAdapter())
-        cloud_s.headers.update(HEADERS)
-        _thread_local.cloud = cloud_s
-    return cffi_s, cloud_s
 
-def dohvati_url(url, timeout=25):
-    cffi_s, cloud_s = dohvati_klijente()
-    for s in (cffi_s, cloud_s):
+def kreiraj_sesiju():
+    s = cloudscraper.create_scraper()
+    s.mount("https://", LegacyTlsAdapter())
+    return s
+
+
+def dohvati_sesiju():
+    s = getattr(_thread_local, "session", None)
+    if s is None:
+        s = kreiraj_sesiju()
+        _thread_local.session = s
+    return s
+
+
+def dohvati_url(url, timeout=25, max_pokusaja=4):
+    for pokusaj in range(1, max_pokusaja + 1):
         try:
+            s = dohvati_sesiju()
             r = s.get(url, timeout=timeout)
-            if r.status_code in [200, 400, 404]:
+            if r.status_code in (200, 404):
                 return r
+            if r.status_code == 429:
+                wait = int(r.headers.get("Retry-After", 10 * pokusaj))
+                time.sleep(min(wait, 60))
+                continue
         except Exception:
-            continue
+            _thread_local.session = kreiraj_sesiju()
+        time.sleep(1.5 * pokusaj)
     return None
+
 
 def normaliziraj_link_proizvoda(href):
     if not href:
         return ""
     puni = urljoin(SITE_URL, href.strip())
-    return puni.split('?')[0].rstrip('/') + '/'
+    return puni.split("?")[0].rstrip("/") + "/"
+
 
 def ocisti_url_slike(raw_url):
     if not raw_url:
         return ""
     val = html.unescape(str(raw_url)).strip()
-    if val.startswith('//'):
-        val = 'https:' + val
-    elif val.startswith('/'):
+    if val.startswith("//"):
+        val = "https:" + val
+    elif val.startswith("/"):
         val = urljoin(SITE_URL, val)
-    return val.replace(' ', '%20') if val.startswith('http') else ""
+    if not val.startswith("http"):
+        return ""
+    val = re.sub(r"-\d+x\d+\.(jpg|jpeg|png|webp|gif)$", r".\1", val, flags=re.IGNORECASE)
+    return val.replace(" ", "%20")
+
+
+def izvuci_najbolju_sliku(img_el):
+    if not img_el:
+        return ""
+    srcset = html.unescape(img_el.get("data-srcset", "") or img_el.get("srcset", "")).strip()
+    if srcset:
+        kandidati = []
+        for dio in srcset.split(","):
+            dijelovi = dio.strip().split()
+            if dijelovi:
+                url_s = ocisti_url_slike(dijelovi[0])
+                sirina = 0
+                if len(dijelovi) > 1 and dijelovi[1].endswith("w") and dijelovi[1][:-1].isdigit():
+                    sirina = int(dijelovi[1][:-1])
+                if url_s and "placeholder" not in url_s.lower():
+                    kandidati.append((sirina, url_s))
+        if kandidati:
+            kandidati.sort(key=lambda x: x[0])
+            return kandidati[-1][1]
+
+    for attr in ["data-lazy-src", "data-src", "src"]:
+        val = ocisti_url_slike(img_el.get(attr, ""))
+        if val and "placeholder" not in val.lower():
+            return val
+    return ""
+
+
+def izvuci_cijenu(kartica):
+    price_el = kartica.select_one("span.price, .price-wrapper .price")
+    if not price_el:
+        return "0.00"
+
+    # Preferiraj akcijsku cijenu (<ins>), inače prvu ne-precrtanu cijenu (ignoriramo <del> i 30-dnevnu baznu cijenu)
+    ins_el = price_el.select_one("ins .woocommerce-Price-amount, ins bdi")
+    if ins_el:
+        tekst = ins_el.get_text(" ", strip=True)
+    else:
+        amounts = [
+            el.get_text(" ", strip=True)
+            for el in price_el.select(".woocommerce-Price-amount, bdi")
+            if not el.find_parent("del")
+        ]
+        tekst = amounts[0] if amounts else price_el.get_text(" ", strip=True)
+
+    tekst = tekst.replace("\xa0", " ").replace(".", "").replace(",", ".")
+    m = re.search(r"(\d{1,4}\.\d{2})", tekst)
+    if m:
+        try:
+            val = float(m.group(1))
+            if val > 0:
+                return f"{val:.2f}"
+        except Exception:
+            pass
+    return "0.00"
+
 
 def standardiziraj_ocjenu(sirovo):
     if not sirovo:
         return ""
     s = str(sirovo).strip().upper()
-    
-    # Ignoriraj generičke riječi koje nisu ocjena
+
     if s in ["RABLJENO", "USED", "SECOND HAND", "VINIL", "LP"]:
         return ""
     if "NOVO" in s or "SEALED" in s or "UNPLAYED" in s:
@@ -98,8 +165,7 @@ def standardiziraj_ocjenu(sirovo):
     if "EXCELLENT" in s:
         return "EX"
 
-    # ISPRAVLJEN REGEX: Koristimo (?<![A-Z]) i (?![A-Z0-9]) umjesto \b kako ne bi odrezao znak '+' ili '-'!
-    m = re.search(r'(?<![A-Z])(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)(?![A-Z0-9])', s)
+    m = re.search(r"(?<![A-Z])(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)(?![A-Z0-9])", s)
     if m:
         ocjena = m.group(1)
         return "NM" if ocjena == "M-" else ocjena
@@ -108,69 +174,97 @@ def standardiziraj_ocjenu(sirovo):
         return "M"
     return ""
 
+
 def izvuci_ocjene_iz_teksta(sirovi_html_ili_tekst):
     if not sirovi_html_ili_tekst:
         return "", ""
-        
-    # Pretvaramo HTML opis u čisti tekst
+
     cisti_tekst = BeautifulSoup(str(sirovi_html_ili_tekst), "lxml").get_text(" ", strip=True)
-    
     medij = ""
     omot = ""
 
-    # 1. Primarni uzorak s Analognog Zvuka (npr. ".Stanje omota: VG+ Stanje ploče: VG+")
-    m_ploca = re.search(r'Stanje\s+plo[čc][ae]\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo|New|Sealed)(?![A-Za-z0-9])', cisti_tekst, re.I)
+    # 1. Eksplicitne oznake "Stanje ploče: VG+ Stanje omota: VG+"
+    m_ploca = re.search(
+        r"Stanje\s+plo[čc][ae]\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo|New|Sealed)(?![A-Za-z0-9])",
+        cisti_tekst,
+        re.I,
+    )
     if m_ploca:
         medij = standardiziraj_ocjenu(m_ploca.group(1))
 
-    m_omot = re.search(r'Stanje\s+omota\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo|New|Sealed)(?![A-Za-z0-9])', cisti_tekst, re.I)
+    m_omot = re.search(
+        r"Stanje\s+omota\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo|New|Sealed)(?![A-Za-z0-9])",
+        cisti_tekst,
+        re.I,
+    )
     if m_omot:
         omot = standardiziraj_ocjenu(m_omot.group(1))
 
-    # 2. Sekundarni uzorak ako piše skraćeno (npr. "Ploča: VG+, Omot: VG")
+    # 2. Skraćeni format "Ploča: VG+, Omot: VG"
     if not medij:
-        m_k_ploca = re.search(r'plo[čc][ae]\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo)(?![A-Za-z0-9])', cisti_tekst, re.I)
+        m_k_ploca = re.search(
+            r"plo[čc][ae]\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo)(?![A-Za-z0-9])",
+            cisti_tekst,
+            re.I,
+        )
         if m_k_ploca:
             medij = standardiziraj_ocjenu(m_k_ploca.group(1))
 
     if not omot:
-        m_k_omot = re.search(r'omot[a]?\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo)(?![A-Za-z0-9])', cisti_tekst, re.I)
+        m_k_omot = re.search(
+            r"omot[a]?\s*:?\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|Novo)(?![A-Za-z0-9])",
+            cisti_tekst,
+            re.I,
+        )
         if m_k_omot:
             omot = standardiziraj_ocjenu(m_k_omot.group(1))
 
-    # 3. Provjera za potpuno nove ploče
-    if not medij and re.search(r'\b(nova ploča|tvornički zapakirano|sealed|unplayed)\b', cisti_tekst, re.I):
+    # 3. Kosa crta format (npr. "LP VG+/VG+ 2013. Season Of Mist")
+    if not medij or not omot:
+        m_slash = re.search(
+            r"(?<![A-Za-z])(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)\s*/\s*(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)(?![A-Za-z0-9])",
+            cisti_tekst,
+        )
+        if m_slash:
+            if not medij:
+                medij = standardiziraj_ocjenu(m_slash.group(1))
+            if not omot:
+                omot = standardiziraj_ocjenu(m_slash.group(2))
+
+    # 4. Nove ploče
+    if not medij and re.search(r"\b(nova ploča|tvornički zapakirano|sealed|unplayed)\b", cisti_tekst, re.I):
         medij = "Novo"
         omot = "Novo"
 
     return medij, omot
 
+
 def izvuci_stanje_i_sliku_iz_htmla(product_url):
     img_url = ""
     medij = ""
     omot = ""
-    
-    r = dohvati_url(product_url, timeout=20)
+
+    r = dohvati_url(product_url, timeout=20, max_pokusaja=3)
     if not r or r.status_code != 200:
         return img_url, "VG+", "VG+"
 
     try:
-        soup = BeautifulSoup(r.text, 'lxml')
-        
-        og = soup.find('meta', property='og:image') or soup.find('meta', attrs={'name': 'twitter:image'})
-        if og and og.get('content'):
-            img_url = ocisti_url_slike(og['content'])
+        soup = BeautifulSoup(r.text, "lxml")
 
-        # Prvo provjeri točan tab s opisom koji je Scout pronašao
-        opis_panel = soup.select_one('.woocommerce-Tabs-panel--description, .product-short-description, .summary')
+        og = soup.find("meta", property="og:image") or soup.find("meta", attrs={"name": "twitter:image"})
+        if og and og.get("content"):
+            img_url = ocisti_url_slike(og["content"])
+
+        opis_panel = soup.select_one(".woocommerce-Tabs-panel--description, .product-short-description, .summary")
         if opis_panel:
             medij, omot = izvuci_ocjene_iz_teksta(opis_panel.get_text(" ", strip=True))
-            
-        # Ako nije u panelu, pretraži cijeli tekst stranice
+
         if not medij or not omot:
             m2, o2 = izvuci_ocjene_iz_teksta(soup.get_text(" ", strip=True))
-            if not medij: medij = m2
-            if not omot: omot = o2
+            if not medij:
+                medij = m2
+            if not omot:
+                omot = o2
     except Exception:
         pass
 
@@ -181,64 +275,83 @@ def izvuci_stanje_i_sliku_iz_htmla(product_url):
 
     return img_url, medij, omot
 
-def obradi_jedan_api_item(item):
-    title = html.unescape(item.get('name', '')).strip()
-    link = normaliziraj_link_proizvoda(item.get('permalink', ''))
-    
-    try:
-        minor = item.get('prices', {}).get('currency_minor_unit', 2)
-        price = f"{float(item.get('prices', {}).get('price', '0')) / (10 ** minor):.2f}"
-    except Exception:
-        price = "0.00"
 
-    images = item.get('images', [])
-    img_url = ocisti_url_slike(images[0].get('src', '')) if images else ""
+def parsiraj_stranicu_kataloga(html_tekst):
+    soup = BeautifulSoup(html_tekst, "lxml")
+    stavke = []
+    kartice = soup.select("div.product, li.product")
+    vidjeni = set()
 
-    # 1. Pokušaj izvući ocjene direktno iz 'description' i 'short_description' polja koja vraća API!
-    api_opis = f"{item.get('description', '')} {item.get('short_description', '')}"
-    medij, omot = izvuci_ocjene_iz_teksta(api_opis)
+    for k in kartice:
+        klase = [c.lower() for c in (k.get("class") or [])]
+        if "outofstock" in klase or ("instock" not in klase and "purchasable" not in klase):
+            continue
 
-    # 2. Provjeri i atribute u API-ju (ako slučajno piše 'Novo' ili prava ocjena umjesto 'Rabljeno')
-    for attr in item.get('attributes', []):
-        aname = attr.get('name', '').lower()
-        tval = attr.get('terms', [])[0].get('name', '') if attr.get('terms') else ''
-        ocjena = standardiziraj_ocjenu(tval)
-        if ocjena:
-            if not medij and ('ploč' in aname or 'ploc' in aname or 'medij' in aname or 'stanj' in aname):
-                medij = ocjena
-            if not omot and ('omot' in aname or ocjena == "Novo"):
-                omot = ocjena
+        a_link = k.select_one('.name a[href], a[href*="/proizvod/"]')
+        if not a_link or not a_link.get("href"):
+            continue
 
-    # 3. Ako ni u API opisu ni u atributima nema ocjene (ili fali slika), otvori HTML stranicu proizvoda
-    if not medij or not omot or not img_url:
-        deep_img, deep_medij, deep_omot = izvuci_stanje_i_sliku_iz_htmla(link)
-        if not img_url:
-            img_url = deep_img
-        if not medij:
-            medij = deep_medij
-        if not omot:
-            omot = deep_omot
+        link = normaliziraj_link_proizvoda(a_link["href"])
+        if not link or link in vidjeni:
+            continue
 
-    # Određivanje tipa artikla iz API atributa 'Format' ili naslova
-    tip_artikla = "LP"
-    for attr in item.get('attributes', []):
-        if attr.get('name', '').lower() == 'format' and attr.get('terms'):
-            fmt = attr['terms'][0].get('name', '').upper()
-            if '7' in fmt or 'SINGL' in fmt:
-                tip_artikla = 'Singl 7"'
-    if any(k in title.lower() for k in ['7"', 'singl']):
-        tip_artikla = 'Singl 7"'
+        title_el = k.select_one(".woocommerce-loop-product__title, .name a, h2, h3")
+        naslov = re.sub(r"\s+", " ", html.unescape(title_el.get_text(" ", strip=True))).strip() if title_el else ""
+        if not naslov:
+            continue
 
-    return link, [title, price, link, img_url, medij, omot, tip_artikla]
+        cijena = izvuci_cijenu(k)
+        if cijena == "0.00":
+            continue
+
+        img_url = izvuci_najbolju_sliku(k.select_one("img"))
+
+        tip_artikla = "LP"
+        if "product_cat-7" in klase or any(s in naslov.lower() for s in ['7"', "singl"]):
+            tip_artikla = 'Singl 7"'
+
+        vidjeni.add(link)
+        stavke.append((link, naslov, cijena, img_url, tip_artikla))
+
+    max_str = 1
+    for el in soup.select(".page-numbers a, a.page-number, span.page-number"):
+        t = el.get_text(strip=True)
+        if t.isdigit():
+            max_str = max(max_str, int(t))
+        href = el.get("href", "") if el.name == "a" else ""
+        m = re.search(r"/page/(\d+)/?", href)
+        if m:
+            max_str = max(max_str, int(m.group(1)))
+
+    return stavke, len(kartice), max_str
+
+
+def obradi_stranicu_kataloga(page):
+    url = BASE_CATEGORY_URL if page == 1 else f"{BASE_CATEGORY_URL}page/{page}/"
+    r = dohvati_url(url, timeout=25)
+    if r is None:
+        return page, False, [], 0, 1
+    if r.status_code == 404:
+        return page, True, [], 0, 1
+    stavke, br_kartica, max_str = parsiraj_stranicu_kataloga(r.text)
+    return page, True, stavke, br_kartica, max_str
+
+
+def dopuni_ocjenu_stavke(stavka):
+    link, naslov, cijena, img_url, tip_artikla = stavka
+    deep_img, medij, omot = izvuci_stanje_i_sliku_iz_htmla(link)
+    final_img = img_url or deep_img
+    return link, [naslov, cijena, link, final_img, medij, omot, tip_artikla]
+
 
 def scrape_analogni():
-    print("🚀 ANALOGNI ZVUK: Pokrećem WooCommerce Store API v1 + Regex +Plus Fix...", flush=True)
+    t_start = time.time()
+    print("🚀 ANALOGNI ZVUK: Pokrećem HTML katalog skeniranje + pametno keširanje ocjena...", flush=True)
     sve_ploce = {}
     vidjeni_linkovi = set()
-    uspjesno_skenirano = False
 
     if os.path.exists(CSV_FILENAME):
-        with open(CSV_FILENAME, 'r', encoding='utf-8') as f:
+        with open(CSV_FILENAME, "r", encoding="utf-8") as f:
             reader = csv.reader(f)
             next(reader, None)
             for row in reader:
@@ -248,69 +361,65 @@ def scrape_analogni():
                     sve_ploce[norm_k] = row
         print(f"📦 Učitano {len(sve_ploce)} postojećih ploča iz baze.", flush=True)
 
-    dohvati_url("https://analogni-zvuk.hr/", timeout=20)
-    
-    page = 1
-    api_radi = False
-    kandidati_za_obradu = []
+    _, ok1, stavke1, br_kartica1, max_pages = obradi_stranicu_kataloga(1)
+    if not ok1 or br_kartica1 == 0:
+        print("❌ Neuspješno dohvaćanje 1. stranice kataloga. Prekidam bez izmjene baze.", flush=True)
+        return
 
-    while True:
-        # Koristimo v1 API putanju koju je Scout potvrdio
-        api_url = f"https://analogni-zvuk.hr/wp-json/wc/store/v1/products?page={page}&per_page=100"
-        res = dohvati_url(api_url, timeout=30)
+    print(f"✅ Stranica 1/{max_pages}: pronađeno {len(stavke1)} dostupnih ploča.", flush=True)
+    svi_kandidati = list(stavke1)
+    neuspjelih_stranica = 0
 
-        if res is None or res.status_code != 200 or not res.text.strip().startswith('['):
-            break
-        try:
-            data = res.json()
-            if not data:
-                uspjesno_skenirano = True
-                break
-        except Exception:
-            break
+    with ThreadPoolExecutor(max_workers=BROJ_NITI) as executor:
+        if max_pages > 1:
+            for i in range(2, max_pages + 1, BROJ_NITI * 2):
+                blok = list(range(i, min(i + BROJ_NITI * 2, max_pages + 1)))
+                t_b = time.time()
+                rezultati = list(executor.map(obradi_stranicu_kataloga, blok))
+                dodano_b = 0
+                for page, ok, stavke, _, _ in rezultati:
+                    if not ok:
+                        neuspjelih_stranica += 1
+                        continue
+                    svi_kandidati.extend(stavke)
+                    dodano_b += len(stavke)
+                print(
+                    f"   ⚡ Stranice {blok[0]:03d}-{blok[-1]:03d}/{max_pages} ({time.time() - t_b:.1f}s): "
+                    f"+{dodano_b} dostupnih | Ukupno: {len(svi_kandidati)}",
+                    flush=True,
+                )
 
-        api_radi = True
-        for item in data:
-            if not item.get('is_in_stock', False):
-                continue
-            kategorije_slugs = " ".join([k.get('slug', '').lower() for k in item.get('categories', [])])
-            if any(zab in kategorije_slugs for zab in ['cd', 'kaset', 'oprema']):
-                if not any(d in kategorije_slugs for d in ['ploc', 'vinil', 'lp', 'singl']):
-                    continue
-            
-            try:
-                p_val = float(item.get('prices', {}).get('price', '0'))
-                if p_val <= 0:
-                    continue
-            except Exception:
-                continue
+        # Za postojeće ploče zadržavamo već provjerene ocjene; otvaramo proizvod samo za nove ili nepotpune
+        za_dubinsku_provjeru = []
+        for link, naslov, cijena, img_url, tip_artikla in svi_kandidati:
+            vidjeni_linkovi.add(link)
+            stari = sve_ploce.get(link)
+            if stari and len(stari) >= 7 and stari[4] and stari[5] and (img_url or stari[3]):
+                sve_ploce[link] = [naslov, cijena, link, img_url or stari[3], stari[4], stari[5], tip_artikla]
+            else:
+                za_dubinsku_provjeru.append((link, naslov, cijena, img_url, tip_artikla))
 
-            kandidati_za_obradu.append(item)
-
-        print(f"📡 API Stranica {page} učitana (Ukupno kandidata na zalihi: {len(kandidati_za_obradu)})", flush=True)
-        page += 1
-        time.sleep(0.3)
-
-    if api_radi and kandidati_za_obradu:
-        print(f"\n🔎 Izvlačim točne ocjene (VG+, VG, NM) za {len(kandidati_za_obradu)} ploča...", flush=True)
-        with ThreadPoolExecutor(max_workers=BROJ_NITI) as executor:
-            for idx, (link, red) in enumerate(executor.map(obradi_jedan_api_item, kandidati_za_obradu), 1):
+        if za_dubinsku_provjeru:
+            print(f"\n🔎 Izvlačim ocjene (VG+/VG/NM) za {len(za_dubinsku_provjeru)} novih/neocijenjenih ploča...", flush=True)
+            for idx, (link, red) in enumerate(executor.map(dopuni_ocjenu_stavke, za_dubinsku_provjeru), 1):
                 sve_ploce[link] = red
-                vidjeni_linkovi.add(link)
-                if idx % 100 == 0 or idx == len(kandidati_za_obradu):
-                    print(f"   ⚡ Obrađeno {idx}/{len(kandidati_za_obradu)} ploča (Zadnja: {red[4]}/{red[5]})...", flush=True)
+                if idx % 50 == 0 or idx == len(za_dubinsku_provjeru):
+                    print(f"   ⚡ Ocijenjeno {idx}/{len(za_dubinsku_provjeru)} (Zadnja: {red[4]}/{red[5]})", flush=True)
 
-    if uspjesno_skenirano and len(vidjeni_linkovi) > 20:
+    if neuspjelih_stranica == 0 and len(vidjeni_linkovi) > 100:
         pocetni = len(sve_ploce)
         sve_ploce = {k: v for k, v in sve_ploce.items() if k in vidjeni_linkovi}
         print(f"\n🧹 Sinkronizacija prodanih ploča završena (Obrisano: {pocetni - len(sve_ploce)}).", flush=True)
+    else:
+        print(f"\n⚠️ Zabilježeno {neuspjelih_stranica} neuspjelih stranica — zadržavam postojeće zapise radi sigurnosti.", flush=True)
 
     if sve_ploce:
-        with open(CSV_FILENAME, 'w', newline='', encoding='utf-8') as f:
+        with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(['Naslov', 'Cijena', 'URL_Proizvoda', 'URL_Slike', 'Stanje_Medija', 'Stanje_Omota', 'Tip_Artikla'])
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
             writer.writerows(sve_ploce.values())
-        print(f"🎉 Gotovo! Ukupno u CSV-u: {len(sve_ploce)} ploča s čistim ocjenama.", flush=True)
+        print(f"🎉 Gotovo za {time.time() - t_start:.1f}s! Ukupno u CSV-u: {len(sve_ploce)} ploča s čistim ocjenama.", flush=True)
+
 
 if __name__ == "__main__":
     scrape_analogni()

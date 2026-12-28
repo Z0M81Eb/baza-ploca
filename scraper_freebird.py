@@ -98,15 +98,28 @@ def izvuci_stanja_iz_opisa(opis_tekst):
     omot = "VG+"
     if not opis_tekst:
         return medij, omot
-        
-    m_rec = re.search(r'Condition records:\s*([A-Za-z0-9\+\-]+)', opis_tekst, re.I)
+
+    grade_pat = r'(SEALED|MINT|NM|M-|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)'
+
+    m_rec = re.search(rf'Condition records:\s*{grade_pat}', opis_tekst, re.I)
     if m_rec:
-        medij = m_rec.group(1).strip()
-        
-    m_slv = re.search(r'Condition sleeve:\s*([A-Za-z0-9\+\-]+)', opis_tekst, re.I)
+        medij = m_rec.group(1).strip().upper()
+        if medij == "SEALED":
+            medij = "Novo"
+
+    m_slv = re.search(rf'Condition sleeve:\s*{grade_pat}', opis_tekst, re.I)
     if m_slv:
-        omot = m_slv.group(1).strip()
-        
+        omot = m_slv.group(1).strip().upper()
+        if omot == "SEALED":
+            omot = "Novo"
+
+    if not m_rec and not m_slv:
+        m_gen = re.search(rf'Condition:\s*{grade_pat}', opis_tekst, re.I)
+        if m_gen:
+            g = m_gen.group(1).strip().upper()
+            medij = "Novo" if g == "SEALED" else g
+            omot = medij
+
     return medij, omot
 
 def parsiraj_stranicu_kataloga(html_tekst, zadani_tip):
