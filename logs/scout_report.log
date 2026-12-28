@@ -1,6 +1,18 @@
-=== SCOUT 2.0 FORENZIČKI IZVJEŠTAJ (28.12.2026 11:06:25) ===
+=== SCOUT 3.0 FORENZIČKI IZVJEŠTAJ (28.12.2026 11:19:13) ===
 🚀 POKREĆEM KOMPLETNU FORENZIKU ZA DOMENU: https://ezop-antikvarijat.hr
-🔗 Ulazni URL: https://ezop-antikvarijat.hr/
-======================================================================
-🔎 [1/6] DIJAGNOSTIKA ZAŠTITE, SERVERA I SSL/TLS PROTOKOLA...
-  ❌ Kritično: Server odbija sve konekcije ili domena ne postoji!
+🔗 Ulazni URL: https://ezop-antikvarijat.hr/https://ezop-antikvarijat.hr/
+========================================================================
+🔎 [1/6] DIJAGNOSTIKA MREŽE, DNS-A, TLS/SSL-A, WAF-A I PLATFORME...
+  🌐 DNS: IPv4=['172.64.80.1'] | IPv6=['2606:4700:130:436c:6f75:6466:6c61:7265']
+  🔐 TLS: TLSv1.3 (TLS_AES_256_GCM_SHA384) | Cert CN=ezop-antikvarijat.hr | SAN=[ezop-antikvarijat.hr, *.ezop-antikvarijat.hr]
+  ❌ Ostala greška (ValueError): Cannot set verify_mode to CERT_NONE when check_hostname is enabled.
+  ℹ️ curl_cffi detalj: HTTP 403 (veličina: 5899 B) [Cloudflare Challenge]
+  🔄 Prvi pokušaj nije uspio — testiram alternativnu domenu: https://www.ezop-antikvarijat.hr/https://ezop-antikvarijat.hr/
+  ❌ Ostala greška (ValueError): Cannot set verify_mode to CERT_NONE when check_hostname is enabled.
+  ℹ️ curl_cffi detalj: HTTP 403 (veličina: 5904 B) [Cloudflare Challenge]
+  ❌ Kritično: Server odbija sve konekcije ili blokira GitHub Azure IP!
+  📋 Zadnji primljeni HTTP odgovor: 403 | Server: cloudflare
+  🛡️ Detektirani WAF/Zaštita: Cloudflare JS/Turnstile Challenge (AKTIVNA BLOKADA)
+  📄 Tekst stranice blokade: 'Just a moment... Enable JavaScript and cookies to continue'
+
+🏁 Forenzika prekinuta u Fazi 1 (stranica nedostupna s GitHub runnera).
