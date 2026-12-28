@@ -1,5 +1,6 @@
 from curl_cffi import requests as cffi_requests
 import cloudscraper
+import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.ssl_ import create_urllib3_context
 from bs4 import BeautifulSoup
@@ -55,15 +56,17 @@ class MultiKlijent:
         self.cloud.headers.update(HEADERS)
         self.cloud.headers["Referer"] = base_url
 
-    def get(self, url, timeout=20):
+    def get(self, url, timeout=20, verbose=False):
+        cffi_greska = None
         # 1. Prvo pokušavamo curl_cffi (Chrome TLS fingerprint)
         try:
             r = self.cffi.get(url, timeout=timeout)
             if r.status_code in [200, 404] and len(r.content) > 50:
                 self.aktivni_motor = "curl_cffi (Chrome 120 TLS Impersonation)"
                 return r
-        except Exception:
-            pass
+            cffi_greska = f"HTTP {r.status_code} (veličina: {len(r.content)} B)"
+        except Exception as e:
+            cffi_greska = f"{type(e).__name__}: {e}"
 
         # 2. Fallback na Cloudscraper sa SECLEVEL=1 za stare/stroge SSL servere
         try:
@@ -71,8 +74,24 @@ class MultiKlijent:
             if r.status_code in [200, 404]:
                 self.aktivni_motor = "Cloudscraper + LegacyTLS (SECLEVEL=1)"
                 return r
-        except Exception:
-            pass
+            if verbose:
+                log_print(f"  ❌ HTTP greška ({url}) -> curl_cffi: {cffi_greska} | Cloudscraper: HTTP {r.status_code}")
+        except requests.exceptions.SSLError as e:
+            log_print(f"  ❌ SSL greška (probaj verify=False ili www.): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except requests.exceptions.ConnectTimeout:
+            log_print("  ❌ Timeout: Firewall vjerojatno tiho blokira (DROP) GitHub Azure IP.")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except requests.exceptions.ConnectionError as e:
+            log_print(f"  ❌ ConnectionError (DNS, REJECT ili TLS reset): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except Exception as e:
+            log_print(f"  ❌ Ostala greška ({type(e).__name__}): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
         return None
 
 def je_li_potencijalna_ploca(tekst_ili_url):
@@ -399,7 +418,7 @@ def izvidac(url):
 
     # FAZA 1: Zaštita i SSL
     log_print("🔎 [1/6] DIJAGNOSTIKA ZAŠTITE, SERVERA I SSL/TLS PROTOKOLA...")
-    r_home = klijent.get(url, timeout=20)
+    r_home = klijent.get(url, timeout=20, verbose=True)
     if not r_home:
         log_print("  ❌ Kritično: Server odbija sve konekcije ili domena ne postoji!")
         return
