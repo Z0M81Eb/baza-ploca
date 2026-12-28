@@ -1,16 +1,37 @@
-=== SCOUT 3.0 FORENZIČKI IZVJEŠTAJ (28.12.2026 11:26:30) ===
-🚀 POKREĆEM KOMPLETNU FORENZIKU ZA DOMENU: https://ezop-antikvarijat.hr
-🔗 Ulazni URL: https://ezop-antikvarijat.hr/
+=== SCOUT 3.0 FORENZIČKI IZVJEŠTAJ (28.12.2026 12:25:17) ===
+🚀 POKREĆEM KOMPLETNU FORENZIKU ZA DOMENU: https://cedeterijanova.hr
+🔗 Ulazni URL: https://cedeterijanova.hr/glazba/glazba-lp
 ========================================================================
 🔎 [1/6] DIJAGNOSTIKA MREŽE, DNS-A, TLS/SSL-A, WAF-A I PLATFORME...
-  🌐 DNS: IPv4=['104.21.75.12', '172.67.166.65'] | IPv6=['2606:4700:3035::ac43:a641', '2606:4700:3037::6815:4b0c']
-  🔐 TLS: TLSv1.3 (TLS_AES_256_GCM_SHA384) | Cert CN=ezop-antikvarijat.hr | SAN=[ezop-antikvarijat.hr, *.ezop-antikvarijat.hr]
-  ❌ HTTP greška (https://ezop-antikvarijat.hr/) -> curl_cffi: HTTP 403 (veličina: 5790 B) [Cloudflare Challenge] | Cloudscraper: HTTP 403 | WAF: Cloudflare JS/Turnstile Challenge (AKTIVNA BLOKADA)
-  🔄 Prvi pokušaj nije uspio — testiram alternativnu domenu: https://www.ezop-antikvarijat.hr/
-  ❌ HTTP greška (https://www.ezop-antikvarijat.hr/) -> curl_cffi: HTTP 403 (veličina: 5796 B) [Cloudflare Challenge] | Cloudscraper: HTTP 403 | WAF: Cloudflare JS/Turnstile Challenge (AKTIVNA BLOKADA)
-  ❌ Kritično: Server odbija sve konekcije ili blokira GitHub Azure IP!
-  📋 Zadnji primljeni HTTP odgovor: 403 | Server: cloudflare
-  🛡️ Detektirani WAF/Zaštita: Cloudflare JS/Turnstile Challenge (AKTIVNA BLOKADA)
-  📄 Tekst stranice blokade: 'Just a moment... Enable JavaScript and cookies to continue'
+  🌐 DNS: IPv4=['194.56.75.8', '194.56.75.6', '194.56.75.7'] | IPv6=nema
+  🔐 TLS: TLSv1.3 (TLS_AES_256_GCM_SHA384) | Cert CN=cedeterijanova.hr | SAN=[cedeterijanova.hr, www.cedeterijanova.hr]
+  ✅ HTTP Status: 200 (odziv: 484 ms, veličina: 7.7 KB)
+  🛡️ Uspješni mrežni motor: curl_cffi (Chrome 120 TLS Impersonation)
+  🖥️ Server: Nepoznato | Zaštita/WAF: Nema detektiranog WAF-a
+  🔤 Encoding: HTTP=utf-8 | Meta=utf-8 -> Koristi: utf-8
+  🏗️ Platforma / CMS: Custom / Nepoznata platforma
 
-🏁 Forenzika prekinuta u Fazi 1 (stranica nedostupna s GitHub runnera).
+🔎 [2/6] SKENIRANJE ROBOTS.TXT I SITEMAP.XML STRUKTURE...
+  ℹ️ Sitemap nije pronađen ili ne sadrži očite URL-ove ploča. Prelazim na API i HTML.
+
+🔎 [3/6] DUBINSKA INSPEKCIJA API SUSTAVA (WooCommerce / WP / Shopify)...
+  ❌ Nijedan standardni JSON API nije otvoren. Scraper mora raditi HTML/JSON-LD parsing.
+
+🔎 [4/6] ANALIZA HTML STRUKTURE, NAVIGACIJE, KARTICA, TABLICA I PAGINACIJE...
+
+🔎 [5/6] FORENZIKA PROIZVODA: Nije pronađen nijedan pojedinačni link proizvoda.
+
+========================================================================
+🔎 [6/6] NACRT ZA PISANJE SCRAPERA (SPECIFIKACIJA ZA AGREGATOR PLOČA)
+========================================================================
+  • Radni Base URL:      https://cedeterijanova.hr
+  • Platforma / CMS:     Custom / Nepoznata platforma
+  • Mrežni motor:        curl_cffi (Chrome 120 TLS Impersonation)
+  • Encoding:            utf-8
+  • WAF / Zaštita:       Nema detektiranog WAF-a
+  • Preporučena metoda:  Klasični HTML scraper po kategorijama i paginaciji
+  • Procjena veličine:   ~nepoznato artikala
+  📋 Ciljani CSV stupci za Agregator:
+     Naslov,URL_Proizvoda,Cijena,URL_Slike,Tip_Artikla,Stanje_Medija,Stanje_Omota
+========================================================================
+🏁 Scout 3.0 forenzika završena! Izvještaj spremljen u logs/scout_report.log
