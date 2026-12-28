@@ -159,6 +159,8 @@ def scrape_dirtyold():
 
             slike = p.get("images", [])
             slika_url = slike[0].get("src", "").replace(" ", "%20") if slike else ""
+            if not slika_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
+                slika_url = sve_ploce[link][3]
 
             tip_artikla = odredi_tip_artikla(kat_slugs, naslov)
             stanje = "Rabljeni" if any(r_kw in naslov.lower() for r_kw in ["second hand", "used", "rabljeno"]) else "Novo"

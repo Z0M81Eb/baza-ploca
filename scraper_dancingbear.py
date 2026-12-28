@@ -128,6 +128,8 @@ def scrape_dancingbear():
 
             images = item.get("images", [])
             img_url = images[0].get("src", "") if images and isinstance(images, list) else ""
+            if not img_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
+                img_url = sve_ploce[link][3]
 
             vidjeni_linkovi.add(link)
             sve_ploce[link] = [title, price, link, img_url, "Novo", "Novo", "Vinil"]

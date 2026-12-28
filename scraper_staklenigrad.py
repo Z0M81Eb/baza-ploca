@@ -111,10 +111,23 @@ def izvuci_detaljno_stanje(product_url):
             if val_el:
                 stanje_omota = val_el.get_text(" ", strip=True)
 
-    if not stanje_medija:
-        stanje_medija = "VG"
-    if not stanje_omota:
-        stanje_omota = "VG"
+    def norm_grade(val):
+        s = str(val).strip()
+        low = s.lower()
+        if "near mint" in low:
+            return "NM"
+        if "very good plus" in low:
+            return "VG+"
+        if "very good" in low:
+            return "VG"
+        if low in ("mint", "m"):
+            return "M"
+        if "novo" in low or "sealed" in low:
+            return "Novo"
+        return s
+
+    stanje_medija = norm_grade(stanje_medija) if stanje_medija else "VG"
+    stanje_omota = norm_grade(stanje_omota) if stanje_omota else "VG"
 
     return stanje_medija, stanje_omota
 
@@ -204,7 +217,8 @@ def scrape_stakleni_grad():
     for link, naslov, cijena, slika_url, tip_artikla in kandidati:
         aktivni_linkovi.add(link)
         if link in sve_ploce and sve_ploce[link][4] and sve_ploce[link][5]:
-            medij, omot = sve_ploce[link][4], sve_ploce[link][5]
+            medij = "NM" if "near mint" in sve_ploce[link][4].lower() else sve_ploce[link][4]
+            omot = "NM" if "near mint" in sve_ploce[link][5].lower() else sve_ploce[link][5]
             sve_ploce[link] = [naslov, cijena, link, slika_url or sve_ploce[link][3], medij, omot, tip_artikla]
         else:
             za_dohvat_ocjena.append((link, naslov, cijena, slika_url, tip_artikla))

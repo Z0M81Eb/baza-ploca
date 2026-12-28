@@ -176,6 +176,8 @@ def scrape_karma():
                         stanje_omota = tekst
 
             if title and price:
+                if not image_url and full_url in sve_ploce and len(sve_ploce[full_url]) >= 4:
+                    image_url = sve_ploce[full_url][3]
                 sve_ploce[full_url] = [title, price, full_url, image_url, stanje_medija, stanje_omota, tip_artikla]
                 novih_na_stranici += 1
 

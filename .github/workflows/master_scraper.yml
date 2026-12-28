@@ -68,6 +68,8 @@ jobs:
           pip install requests cloudscraper curl_cffi beautifulsoup4 lxml
 
       - name: Pokretanje scrapera i snimanje loga
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
         run: |
           mkdir -p out_data/logs
           SCRIPT_NAME="${{ matrix.script }}"

@@ -114,13 +114,23 @@ def obradi_stranicu(url):
             
             stanje_medija = "VG"
             stanje_omota = "VG"
+            grade_pat = re.compile(r"^(M|NM|M-|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P|NOVO|SEALED)$", re.I)
+
+            def ocisti_ocjenu_roxy(val):
+                c = val.strip().lstrip("-").strip().upper()
+                if c in ("NOVO", "SEALED"):
+                    return "Novo"
+                if c == "M-":
+                    return "NM"
+                return c if grade_pat.match(c) else "VG"
+
             if "/" in kondicija and kondicija != "/":
                 dijelovi = kondicija.split("/")
-                stanje_medija = dijelovi[0].strip().lstrip("-") or "VG"
-                stanje_omota = dijelovi[1].strip().lstrip("-") or "VG"
+                stanje_medija = ocisti_ocjenu_roxy(dijelovi[0])
+                stanje_omota = ocisti_ocjenu_roxy(dijelovi[1]) if len(dijelovi) > 1 else stanje_medija
             elif kondicija and kondicija != "/":
-                stanje_medija = kondicija
-                stanje_omota = kondicija
+                stanje_medija = ocisti_ocjenu_roxy(kondicija)
+                stanje_omota = stanje_medija
                 
             tip_artikla = odredi_tip(format_tip)
             slika_url = "" 
@@ -166,6 +176,9 @@ def scrape_roxy():
             if not ok:
                 ukupno_neuspjelih += 1
             for link, red in stavke:
+                # Zadrži postojeću sliku koju je ranije pronašao discogs_bot
+                if not red[3] and link in sve_ploce and len(sve_ploce[link]) >= 4 and sve_ploce[link][3]:
+                    red[3] = sve_ploce[link][3]
                 sve_ploce[link] = red
                 aktivni_linkovi.add(link)
 

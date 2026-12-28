@@ -157,15 +157,33 @@ def scrape_backstage():
                         terms = attr.get("terms", [])
                         if terms:
                             vrijednost = terms[0].get("name", "").strip()
-                            if vrijednost and vrijednost.upper() != "NOVO":
-                                dijelovi = vrijednost.split("/")
-                                stanje_medija = dijelovi[0].strip()
-                                stanje_omota = dijelovi[1].strip() if len(dijelovi) > 1 else stanje_medija
+                            v_up = vrijednost.upper()
+                            if v_up in ("SEALED", "NOVO", "NEW"):
+                                stanje_medija, stanje_omota = "Novo", "Novo"
+                            elif vrijednost:
+                                # Podrška za "/" ili pogrešno upisane separatore (".", "VG+VG+", "NM+NM")
+                                if "/" in v_up:
+                                    dijelovi = v_up.split("/")
+                                elif "." in v_up:
+                                    dijelovi = v_up.split(".")
+                                elif v_up == "VG+VG+":
+                                    dijelovi = ["VG+", "VG+"]
+                                elif v_up == "NM+NM":
+                                    dijelovi = ["NM", "NM"]
+                                else:
+                                    dijelovi = [v_up]
+                                clean_map = {"NEX": "EX", "X": "VG+", "M-": "NM", "SEALED": "Novo"}
+                                stanje_medija = clean_map.get(dijelovi[0].strip(), dijelovi[0].strip())
+                                raw_omot = dijelovi[1].strip() if len(dijelovi) > 1 else stanje_medija
+                                stanje_omota = clean_map.get(raw_omot, raw_omot)
                         break
 
                 if stanje_medija == "Novo" and "rabljeno" in naslov_low:
                     stanje_medija = "Rabljeni"
                     stanje_omota = "Rabljeni"
+
+                if not slika_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
+                    slika_url = sve_ploce[link][3]
 
                 red = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla]
                 sve_ploce[link] = red
