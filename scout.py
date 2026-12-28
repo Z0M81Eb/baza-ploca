@@ -62,12 +62,31 @@ OCJENE_REGEX = re.compile(
 class LegacyTlsAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
         ctx = create_urllib3_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
         try:
             ctx.set_ciphers('DEFAULT@SECLEVEL=1')
         except Exception:
             pass
         kwargs['ssl_context'] = ctx
         return super(LegacyTlsAdapter, self).init_poolmanager(*args, **kwargs)
+
+
+def ocisti_ulazni_url(raw_url):
+    url = (raw_url or "").strip()
+    if not url:
+        return "", False
+    # Ako je korisnik slučajno zalijepio više URL-ova odvojenih razmakom ili zarezom
+    url = re.split(r'[\s,;]+', url)[0]
+    dupliran = False
+    # Ako URL u sredini opet sadrži http:// ili https:// (npr. https://site.hr/https://site.hr/)
+    m = re.search(r'(?i)(https?://.+?)(?=https?://)', url)
+    if m:
+        url = m.group(1)
+        dupliran = True
+    if not re.match(r'^https?://', url, re.I):
+        url = "https://" + url
+    return url, dupliran
 
 
 def log_print(poruka=""):
@@ -1098,11 +1117,12 @@ def dubinska_forenzika_proizvoda(klijent, proizvod_urlovi, base_url):
 
 
 def izvidac(url):
-    if not url:
+    sirovi_url = (url or "").strip()
+    if not sirovi_url:
         print("❌ GREŠKA: Nije zadan TARGET_URL!")
         sys.exit(1)
-    if not url.startswith("http"):
-        url = "https://" + url
+
+    url, bio_dupliran = ocisti_ulazni_url(sirovi_url)
 
     with open(LOG_FILE, "w", encoding="utf-8") as f:
         f.write(f"=== SCOUT 3.0 FORENZIČKI IZVJEŠTAJ ({time.strftime('%d.%m.%Y %H:%M:%S')}) ===\n")
@@ -1111,6 +1131,8 @@ def izvidac(url):
     base_url = f"{parsed.scheme}://{parsed.netloc}"
 
     log_print(f"🚀 POKREĆEM KOMPLETNU FORENZIKU ZA DOMENU: {base_url}")
+    if bio_dupliran:
+        log_print(f"⚠️ Detektiran duplirani URL u unosu ('{sirovi_url}') — automatski očišćeno na: {url}")
     log_print(f"🔗 Ulazni URL: {url}")
     log_print("=" * 72)
 
