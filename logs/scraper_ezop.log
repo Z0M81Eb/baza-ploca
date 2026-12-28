@@ -1,9 +1,9 @@
 === IZVJEŠTAJ RADA: scraper_ezop.py ===
-Vrijeme pokretanja (UTC): 27.12.2026. 07:56:01
+Vrijeme pokretanja (UTC): 28.12.2026. 08:58:01
 ----------------------------------------
 📦 Učitano 9624 postojećih zapisa iz CSV-a.
 ⚡ Zagrijavam direktnu konekciju prema Ezop serveru (116.202.174.206)...
 📄 Dohvaćam 1. stranicu i ukupan broj stranica arhive...
 ❌ Neuspješno dohvaćanje 1. stranice arhive. Prekidam.
 ----------------------------------------
-Vrijeme završetka (UTC): 27.12.2026. 07:56:02 | Kod izlaza: 0
+Vrijeme završetka (UTC): 28.12.2026. 08:58:02 | Kod izlaza: 0

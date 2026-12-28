@@ -1,7 +1,12 @@
 === IZVJEŠTAJ RADA: scraper_staklenigrad.py ===
-Vrijeme pokretanja (UTC): 27.12.2026. 07:56:23
+Vrijeme pokretanja (UTC): 28.12.2026. 08:58:23
 ----------------------------------------
-⚡ Zagrijavam konekciju prema Antikvarijat Stakleni Grad...
-❌ Neuspješno spajanje (HTTP 403). Prekidam.
+📦 Učitano 25 postojećih zapisa iz scraper_staklenigrad.csv.
+⚡ Pokrećem WooCommerce Store API dohvat za Antikvarijat Stakleni Grad...
+✅ Pronađena kategorija: Gramofonske ploče (LP) (ID: 690, count: 25)
+📊 API javlja: 25 artikala kroz 1 stranica.
+🔎 Provjeravam ocjene stanja za 25 ploča...
+🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
+🎉 GOTOVO za 1.2s! U bazi je 25 ploča u datoteci scraper_staklenigrad.csv.
 ----------------------------------------
-Vrijeme završetka (UTC): 27.12.2026. 07:56:24 | Kod izlaza: 0
+Vrijeme završetka (UTC): 28.12.2026. 08:58:25 | Kod izlaza: 0

@@ -1,8 +1,23 @@
 === IZVJEŠTAJ RADA: scraper_analognizvuk.py ===
-Vrijeme pokretanja (UTC): 27.12.2026. 07:55:59
+Vrijeme pokretanja (UTC): 28.12.2026. 08:57:58
 ----------------------------------------
-🚀 ANALOGNI ZVUK: Pokrećem WooCommerce Store API v1 + Regex +Plus Fix...
-📦 Učitano 1639 postojećih ploča iz baze.
-🎉 Gotovo! Ukupno u CSV-u: 1639 ploča s čistim ocjenama.
+🚀 ANALOGNI ZVUK: Pokrećem HTML katalog skeniranje + pametno keširanje ocjena...
+📦 Učitano 1337 postojećih ploča iz baze.
+✅ Stranica 1/112: pronađeno 12 dostupnih ploča.
+   ⚡ Stranice 002-011/112 (4.8s): +120 dostupnih | Ukupno: 132
+   ⚡ Stranice 012-021/112 (3.9s): +120 dostupnih | Ukupno: 252
+   ⚡ Stranice 022-031/112 (4.1s): +120 dostupnih | Ukupno: 372
+   ⚡ Stranice 032-041/112 (4.3s): +120 dostupnih | Ukupno: 492
+   ⚡ Stranice 042-051/112 (3.9s): +120 dostupnih | Ukupno: 612
+   ⚡ Stranice 052-061/112 (4.0s): +120 dostupnih | Ukupno: 732
+   ⚡ Stranice 062-071/112 (3.7s): +120 dostupnih | Ukupno: 852
+   ⚡ Stranice 072-081/112 (4.3s): +120 dostupnih | Ukupno: 972
+   ⚡ Stranice 082-091/112 (3.8s): +120 dostupnih | Ukupno: 1092
+   ⚡ Stranice 092-101/112 (3.9s): +120 dostupnih | Ukupno: 1212
+   ⚡ Stranice 102-111/112 (3.9s): +120 dostupnih | Ukupno: 1332
+   ⚡ Stranice 112-112/112 (1.6s): +5 dostupnih | Ukupno: 1337
+
+🧹 Sinkronizacija prodanih ploča završena (Obrisano: 0).
+🎉 Gotovo za 48.2s! Ukupno u CSV-u: 1337 ploča s čistim ocjenama.
 ----------------------------------------
-Vrijeme završetka (UTC): 27.12.2026. 07:56:01 | Kod izlaza: 0
+Vrijeme završetka (UTC): 28.12.2026. 08:58:47 | Kod izlaza: 0
