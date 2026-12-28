@@ -6,6 +6,9 @@ from urllib3.util.ssl_ import create_urllib3_context
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
 import urllib3
+import socket
+import ssl
+import json
 import time
 import os
 import re
@@ -24,8 +27,37 @@ HEADERS = {
     "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
-KLJUCNE_VINIL = ['vinil', 'vinyl', 'lp', 'ploč', 'ploc', 'gramofon', 'record', 'singl', '7"', '12"', 'ex-yu', 'exyu']
-ZABRANJENE_MERCH = ['majica', 't-shirt', 'hoodie', 'dukser', 'kapa', 'torba', 'pederuša', 'čarape', 'salica', 'šalica', 'stalci', 'oprema', 'ulaznic', 'knjig', 'strip', 'plakat', 'poster', 'privjesak', 'bedž']
+KLJUCNE_VINIL = [
+    'vinil', 'vinyl', 'lp', 'ploč', 'ploc', 'gramofon',
+    'record', 'singl', '7"', '12"', 'ex-yu', 'exyu', 'longplay'
+]
+ZABRANJENE_MERCH = [
+    'majica', 't-shirt', 'hoodie', 'dukser', 'kapa', 'torba', 'pederuša',
+    'čarape', 'salica', 'šalica', 'stalci', 'oprema', 'ulaznic', 'knjig',
+    'strip', 'plakat', 'poster', 'privjesak', 'bedž', 'bedz', 'kaset',
+    'cassette', 'blu-ray', 'dvd', 'cd-', '/cd/', 'compact disc'
+]
+NE_VINIL_FORMATI = re.compile(
+    r'\b(cd|2cd|3cd|dvd|blu-ray|bluray|mc|kaseta|cassette|majica|t-shirt|hoodie|knjiga|poster)\b',
+    re.I
+)
+OUT_OF_STOCK_REGEX = re.compile(
+    r'(rasprodano|nema na zalihi|nije dostupno|trenutno nedostupno|sold\s*out|out\s*of\s*stock|nedostupno|prodano)',
+    re.I
+)
+IN_STOCK_REGEX = re.compile(
+    r'(na zalihi|dostupno|in\s*stock|dodaj u košaricu|dodaj u kosaricu|add to cart|kupi)',
+    re.I
+)
+STANJE_KLJUCNE = re.compile(
+    r'(stanje|condition|sleeve|omot|ploča|ploca|vinil|media|grading|ocjena|rabljeno|novo|sealed)',
+    re.I
+)
+OCJENE_REGEX = re.compile(
+    r'\b(M|NM|NM-|M-|EX\+|EX|EX-|VG\+|VG|VG-|G\+|G|F|P|Novo|New|Sealed|Rabljeno|Second\s*Hand|Mint|Near\s*Mint|Very\s*Good)\b',
+    re.I
+)
+
 
 class LegacyTlsAdapter(HTTPAdapter):
     def init_poolmanager(self, *args, **kwargs):
@@ -37,62 +69,12 @@ class LegacyTlsAdapter(HTTPAdapter):
         kwargs['ssl_context'] = ctx
         return super(LegacyTlsAdapter, self).init_poolmanager(*args, **kwargs)
 
+
 def log_print(poruka=""):
     print(poruka, flush=True)
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(str(poruka) + "\n")
 
-class MultiKlijent:
-    def __init__(self, base_url):
-        self.base_url = base_url
-        self.aktivni_motor = "Nepoznato"
-        
-        self.cffi = cffi_requests.Session(impersonate="chrome120", verify=False)
-        self.cffi.headers.update(HEADERS)
-        self.cffi.headers["Referer"] = base_url
-
-        self.cloud = cloudscraper.create_scraper(browser={"browser": "chrome", "platform": "windows", "desktop": True})
-        self.cloud.mount("https://", LegacyTlsAdapter())
-        self.cloud.headers.update(HEADERS)
-        self.cloud.headers["Referer"] = base_url
-
-    def get(self, url, timeout=20, verbose=False):
-        cffi_greska = None
-        # 1. Prvo pokušavamo curl_cffi (Chrome TLS fingerprint)
-        try:
-            r = self.cffi.get(url, timeout=timeout)
-            if r.status_code in [200, 404] and len(r.content) > 50:
-                self.aktivni_motor = "curl_cffi (Chrome 120 TLS Impersonation)"
-                return r
-            cffi_greska = f"HTTP {r.status_code} (veličina: {len(r.content)} B)"
-        except Exception as e:
-            cffi_greska = f"{type(e).__name__}: {e}"
-
-        # 2. Fallback na Cloudscraper sa SECLEVEL=1 za stare/stroge SSL servere
-        try:
-            r = self.cloud.get(url, timeout=timeout, verify=False)
-            if r.status_code in [200, 404]:
-                self.aktivni_motor = "Cloudscraper + LegacyTLS (SECLEVEL=1)"
-                return r
-            if verbose:
-                log_print(f"  ❌ HTTP greška ({url}) -> curl_cffi: {cffi_greska} | Cloudscraper: HTTP {r.status_code}")
-        except requests.exceptions.SSLError as e:
-            log_print(f"  ❌ SSL greška (probaj verify=False ili www.): {e}")
-            if verbose and cffi_greska:
-                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
-        except requests.exceptions.ConnectTimeout:
-            log_print("  ❌ Timeout: Firewall vjerojatno tiho blokira (DROP) GitHub Azure IP.")
-            if verbose and cffi_greska:
-                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
-        except requests.exceptions.ConnectionError as e:
-            log_print(f"  ❌ ConnectionError (DNS, REJECT ili TLS reset): {e}")
-            if verbose and cffi_greska:
-                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
-        except Exception as e:
-            log_print(f"  ❌ Ostala greška ({type(e).__name__}): {e}")
-            if verbose and cffi_greska:
-                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
-        return None
 
 def je_li_potencijalna_ploca(tekst_ili_url):
     t = tekst_ili_url.lower()
@@ -100,18 +82,400 @@ def je_li_potencijalna_ploca(tekst_ili_url):
         return False
     return any(k in t for k in KLJUCNE_VINIL)
 
+
+def je_li_cf_challenge(response):
+    if response is None:
+        return False
+    headers_l = {k.lower(): str(v).lower() for k, v in response.headers.items()}
+    if headers_l.get("cf-mitigated") == "challenge":
+        return True
+    try:
+        tijelo = response.text[:8000].lower()
+    except Exception:
+        return False
+    znakovi = [
+        "just a moment...",
+        "checking your browser",
+        "challenges.cloudflare.com",
+        "__cf_chl_",
+        "attention required! | cloudflare",
+        "enable javascript and cookies to continue"
+    ]
+    return response.status_code in (403, 503, 429) and any(z in tijelo for z in znakovi)
+
+
+def prepoznaj_waf_i_zastitu(response):
+    if response is None:
+        return ["Nema HTTP odgovora"]
+    headers_l = {k.lower(): str(v) for k, v in response.headers.items()}
+    server = headers_l.get("server", "")
+    try:
+        tijelo = response.text[:15000].lower()
+    except Exception:
+        tijelo = ""
+
+    otkriveno = []
+    if "cf-ray" in headers_l or "cloudflare" in server.lower():
+        if je_li_cf_challenge(response):
+            otkriveno.append("Cloudflare JS/Turnstile Challenge (AKTIVNA BLOKADA)")
+        else:
+            otkriveno.append("Cloudflare (CDN/WAF)")
+    if "x-sucuri-id" in headers_l or "sucuri" in server.lower() or "sucuri website firewall" in tijelo:
+        otkriveno.append("Sucuri WAF")
+    if "imunify360" in server.lower() or "imunify360" in tijelo or "webshield" in tijelo:
+        otkriveno.append("Imunify360 / WebShield")
+    if "wordfence" in tijelo or "generated by wordfence" in tijelo:
+        otkriveno.append("Wordfence WAF")
+    if "bitninja" in tijelo:
+        otkriveno.append("BitNinja")
+    if "mod_security" in tijelo or "modsecurity" in tijelo:
+        otkriveno.append("ModSecurity")
+    if "x-litespeed-cache" in headers_l or "litespeed" in server.lower():
+        otkriveno.append("LiteSpeed")
+    if response.status_code == 429 or "retry-after" in headers_l:
+        ra = headers_l.get("retry-after", "nepoznato")
+        otkriveno.append(f"Rate-Limit (HTTP {response.status_code}, Retry-After: {ra})")
+
+    if not otkriveno:
+        otkriveno.append("Nema detektiranog WAF-a")
+    return otkriveno
+
+
+def dijagnostika_dns_i_tls(hostname, port=443):
+    info = {
+        "ipv4": [],
+        "ipv6": [],
+        "dns_ok": False,
+        "tls_version": None,
+        "tls_cipher": None,
+        "cert_cn": None,
+        "cert_san": [],
+        "tls_greska": None,
+    }
+    try:
+        zapisi = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
+        for fam, _, _, _, sockaddr in zapisi:
+            ip = sockaddr[0]
+            if fam == socket.AF_INET and ip not in info["ipv4"]:
+                info["ipv4"].append(ip)
+            elif fam == socket.AF_INET6 and ip not in info["ipv6"]:
+                info["ipv6"].append(ip)
+        info["dns_ok"] = bool(info["ipv4"] or info["ipv6"])
+    except Exception as e:
+        info["tls_greska"] = f"DNS greška: {e}"
+        return info
+
+    # Brza TLS/certifikat provjera (prvo s verifikacijom, zatim bez ako cert nije valjan)
+    for verify_mode in (True, False):
+        try:
+            ctx = ssl.create_default_context()
+            if not verify_mode:
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+            with socket.create_connection((hostname, port), timeout=6) as sock:
+                with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
+                    info["tls_version"] = ssock.version()
+                    cipher = ssock.cipher()
+                    info["tls_cipher"] = cipher[0] if cipher else None
+                    cert = ssock.getpeercert()
+                    if cert:
+                        for tup in cert.get("subject", ()):
+                            for k, v in tup:
+                                if k == "commonName":
+                                    info["cert_cn"] = v
+                        info["cert_san"] = [v for k, v in cert.get("subjectAltName", ()) if k == "DNS"][:6]
+                    if not verify_mode and not info["tls_greska"]:
+                        info["tls_greska"] = "Certifikat nije prošao standardnu provjeru (radi uz verify=False)"
+                    break
+        except ssl.SSLCertVerificationError as e:
+            info["tls_greska"] = f"SSLCertVerificationError: {e}"
+            continue
+        except socket.timeout:
+            info["tls_greska"] = "TCP/TLS Timeout (6s) — firewall vjerojatno tiho odbacuje (DROP) pakete"
+            break
+        except Exception as e:
+            info["tls_greska"] = f"{type(e).__name__}: {e}"
+            if verify_mode:
+                continue
+            break
+    return info
+
+
+def detektiraj_encoding(response):
+    http_enc = getattr(response, "encoding", None) or "nepoznato"
+    meta_enc = None
+    try:
+        head_bytes = response.content[:4096]
+        m = re.search(rb'charset=["\']?([a-zA-Z0-9._-]+)', head_bytes, re.I)
+        if m:
+            meta_enc = m.group(1).decode("ascii", errors="ignore")
+    except Exception:
+        pass
+    preporuka = meta_enc or http_enc
+    hr_upozorenje = False
+    if preporuka and preporuka.lower() in ("windows-1250", "cp1250", "iso-8859-2", "latin2", "iso-8859-1"):
+        hr_upozorenje = True
+    return http_enc, meta_enc, preporuka, hr_upozorenje
+
+
+def detektiraj_platformu_i_js(soup, response):
+    html_raw = ""
+    try:
+        html_raw = response.text[:60000]
+    except Exception:
+        pass
+    html_l = html_raw.lower()
+    headers_l = {k.lower(): str(v).lower() for k, v in response.headers.items()}
+
+    platforme = []
+    if "woocommerce" in html_l or "wc-block" in html_l or "/wp-content/plugins/woocommerce" in html_l:
+        platforme.append("WooCommerce")
+    elif "/wp-content/" in html_l or "/wp-includes/" in html_l or 'name="generator" content="wordpress' in html_l:
+        platforme.append("WordPress")
+    if "cdn.shopify.com" in html_l or "shopify.theme" in html_l or "x-shopid" in headers_l:
+        platforme.append("Shopify")
+    if "prestashop" in html_l or "id_product" in html_l and "prestashop" in html_l:
+        platforme.append("PrestaShop")
+    if "route=product/product" in html_l or "catalog/view/theme" in html_l or "opencart" in html_l:
+        platforme.append("OpenCart")
+    if "mage/cookies" in html_l or "magento" in html_l or "x-magento-vary" in headers_l:
+        platforme.append("Magento")
+    if "wixstatic.com" in html_l:
+        platforme.append("Wix")
+    if "squarespace.com" in html_l:
+        platforme.append("Squarespace")
+    if "webflow" in html_l:
+        platforme.append("Webflow")
+    if "virtuemart" in html_l or "com_virtuemart" in html_l:
+        platforme.append("Joomla / VirtueMart")
+
+    js_upozorenja = []
+    if "__NEXT_DATA__" in html_raw:
+        js_upozorenja.append("Next.js (__NEXT_DATA__ — podaci su često u JSON script tagu!)")
+    if "__NUXT__" in html_raw or "window.__nuxt__" in html_l:
+        js_upozorenja.append("Nuxt.js (__NUXT__)")
+    if soup.select_one("#__next, #root, #app"):
+        vidljivi_tekst = soup.get_text(" ", strip=True)
+        if len(vidljivi_tekst) < 300:
+            js_upozorenja.append("SPA / JS-Rendered stranica (HTML tijelo gotovo prazno — vjerojatno treba Playwright ili XHR/API)")
+    if any(k in html_l for k in ["algoliasearch", "instantsearch", "elasticsearch"]):
+        js_upozorenja.append("Koristi Algolia/ElasticSearch (moguće izravno čitanje JSON API-ja!)")
+    if not platforme:
+        if len(soup.find_all("table")) >= 1 and len(soup.find_all("tr")) > 15:
+            platforme.append("Statični / Retro HTML (tablični)")
+        else:
+            platforme.append("Custom / Nepoznata platforma")
+
+    return platforme, js_upozorenja
+
+
+def izvuci_sliku_iz_img_taga(img_el, base_url):
+    if not img_el:
+        return None, None, False
+    atributi = ["data-large_image", "data-src", "data-lazy-src", "data-original", "data-lazy", "src"]
+    src_val = img_el.get("src", "") or ""
+    placeholder_u_src = src_val.startswith("data:image") or "placeholder" in src_val.lower() or "blank.gif" in src_val.lower()
+
+    for attr in atributi:
+        val = img_el.get(attr)
+        if val and isinstance(val, str):
+            val = val.strip()
+            if val and not val.startswith("data:image") and "placeholder" not in val.lower() and "blank.gif" not in val.lower():
+                return urljoin(base_url, val), attr, placeholder_u_src
+
+    srcset = img_el.get("data-srcset") or img_el.get("srcset")
+    if srcset:
+        dijelovi = [s.strip().split(" ")[0] for s in srcset.split(",") if s.strip()]
+        if dijelovi:
+            return urljoin(base_url, dijelovi[-1]), ("data-srcset" if img_el.get("data-srcset") else "srcset"), placeholder_u_src
+
+    if src_val:
+        return urljoin(base_url, src_val), "src", placeholder_u_src
+    return None, None, placeholder_u_src
+
+
+def testiraj_fifu_sliku(img_url):
+    if not img_url or not img_url.startswith("http"):
+        return None
+    fifu_headers = {
+        "User-Agent": HEADERS["User-Agent"],
+        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+    }
+    try:
+        r = requests.head(img_url, headers=fifu_headers, timeout=10, allow_redirects=True, verify=False)
+        if r.status_code in (405, 403, 400):
+            r = requests.get(img_url, headers=fifu_headers, timeout=10, allow_redirects=True, stream=True, verify=False)
+            r.close()
+        ctype = r.headers.get("Content-Type", "nepoznato")
+        clen = r.headers.get("Content-Length")
+        kb = f"{round(int(clen) / 1024, 1)} KB" if clen and clen.isdigit() else "nepoznata veličina"
+        return {
+            "url": img_url,
+            "status": r.status_code,
+            "content_type": ctype,
+            "size": kb,
+            "ok": r.status_code == 200 and ("image" in ctype.lower() or ctype == "nepoznato"),
+        }
+    except Exception as e:
+        return {
+            "url": img_url,
+            "status": 0,
+            "content_type": f"Greška: {type(e).__name__}: {e}",
+            "size": "-",
+            "ok": False,
+        }
+
+
+def izvuci_json_ld_proizvod(soup):
+    pronadjeni = []
+    for script in soup.find_all("script", type="application/ld+json"):
+        raw = script.string or script.get_text()
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw.strip())
+        except Exception:
+            continue
+
+        kandidati = []
+        if isinstance(data, list):
+            kandidati.extend(data)
+        elif isinstance(data, dict):
+            if "@graph" in data and isinstance(data["@graph"], list):
+                kandidati.extend(data["@graph"])
+            else:
+                kandidati.append(data)
+
+        for obj in kandidati:
+            if not isinstance(obj, dict):
+                continue
+            tip = obj.get("@type", "")
+            tipovi = tip if isinstance(tip, list) else [tip]
+            if any(str(t).lower() == "product" for t in tipovi):
+                offers = obj.get("offers", {})
+                if isinstance(offers, list) and offers:
+                    offers = offers[0]
+                if not isinstance(offers, dict):
+                    offers = {}
+                img = obj.get("image")
+                if isinstance(img, list) and img:
+                    img = img[0]
+                if isinstance(img, dict):
+                    img = img.get("url")
+                brand = obj.get("brand")
+                if isinstance(brand, dict):
+                    brand = brand.get("name")
+                pronadjeni.append({
+                    "name": obj.get("name"),
+                    "price": offers.get("price") or offers.get("lowPrice"),
+                    "currency": offers.get("priceCurrency"),
+                    "availability": offers.get("availability"),
+                    "image": img,
+                    "sku": obj.get("sku"),
+                    "gtin": obj.get("gtin13") or obj.get("gtin") or obj.get("ean"),
+                    "brand": brand,
+                })
+    return pronadjeni
+
+
+class MultiKlijent:
+    def __init__(self, base_url):
+        self.base_url = base_url
+        self.aktivni_motor = "Nepoznato"
+        self.zadnji_odgovor = None
+        self.zadnja_greska = None
+
+        self.cffi = cffi_requests.Session(impersonate="chrome120", verify=False)
+        self.cffi.headers.update(HEADERS)
+        self.cffi.headers["Referer"] = base_url
+
+        self.cloud = cloudscraper.create_scraper(
+            browser={"browser": "chrome", "platform": "windows", "desktop": True}
+        )
+        self.cloud.mount("https://", LegacyTlsAdapter())
+        self.cloud.headers.update(HEADERS)
+        self.cloud.headers["Referer"] = base_url
+
+    def postavi_referer(self, base_url):
+        self.base_url = base_url
+        self.cffi.headers["Referer"] = base_url
+        self.cloud.headers["Referer"] = base_url
+
+    def get(self, url, timeout=20, verbose=False):
+        cffi_greska = None
+        self.zadnji_odgovor = None
+        self.zadnja_greska = None
+
+        # 1. Prvo pokušavamo curl_cffi (Chrome TLS fingerprint)
+        try:
+            r = self.cffi.get(url, timeout=timeout)
+            self.zadnji_odgovor = r
+            if r.status_code in [200, 404] and len(r.content) > 50 and not je_li_cf_challenge(r):
+                self.aktivni_motor = "curl_cffi (Chrome 120 TLS Impersonation)"
+                return r
+            cffi_greska = f"HTTP {r.status_code} (veličina: {len(r.content)} B)"
+            if je_li_cf_challenge(r):
+                cffi_greska += " [Cloudflare Challenge]"
+        except Exception as e:
+            cffi_greska = f"{type(e).__name__}: {e}"
+
+        # 2. Fallback na Cloudscraper sa SECLEVEL=1 za stare/stroge SSL servere
+        try:
+            r = self.cloud.get(url, timeout=timeout, verify=False)
+            self.zadnji_odgovor = r
+            if r.status_code in [200, 404] and not je_li_cf_challenge(r):
+                self.aktivni_motor = "Cloudscraper + LegacyTLS (SECLEVEL=1)"
+                return r
+            if verbose:
+                waf = ", ".join(prepoznaj_waf_i_zastitu(r))
+                log_print(f"  ❌ HTTP greška ({url}) -> curl_cffi: {cffi_greska} | Cloudscraper: HTTP {r.status_code} | WAF: {waf}")
+            self.zadnja_greska = f"HTTP {r.status_code}"
+        except requests.exceptions.SSLError as e:
+            self.zadnja_greska = f"SSLError: {e}"
+            log_print(f"  ❌ SSL greška (probaj verify=False ili www.): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except requests.exceptions.ConnectTimeout:
+            self.zadnja_greska = "ConnectTimeout"
+            log_print("  ❌ Timeout: Firewall vjerojatno tiho blokira (DROP) GitHub Azure IP.")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except requests.exceptions.ConnectionError as e:
+            self.zadnja_greska = f"ConnectionError: {e}"
+            log_print(f"  ❌ ConnectionError (DNS, REJECT ili TLS reset): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        except Exception as e:
+            self.zadnja_greska = f"{type(e).__name__}: {e}"
+            log_print(f"  ❌ Ostala greška ({type(e).__name__}): {e}")
+            if verbose and cffi_greska:
+                log_print(f"  ℹ️ curl_cffi detalj: {cffi_greska}")
+        return None
+
+
 def skeniraj_sitemape(klijent, base_url):
     log_print("\n🔎 [2/6] SKENIRANJE ROBOTS.TXT I SITEMAP.XML STRUKTURE...")
     kandidati_sitemap = []
-    
+    ukupno_sitemap_urlova = 0
+
     # 1. Provjeri robots.txt
     r_rob = klijent.get(urljoin(base_url, "/robots.txt"), timeout=10)
     if r_rob and r_rob.status_code == 200 and "user-agent" in r_rob.text.lower():
+        disallow_bitni = []
         for linija in r_rob.text.splitlines():
-            if linija.lower().startswith("sitemap:"):
-                sm_url = linija.split(":", 1)[1].strip()
-                kandidati_sitemap.append(sm_url)
+            l_strip = linija.strip()
+            l_low = l_strip.lower()
+            if l_low.startswith("sitemap:"):
+                sm_url = l_strip.split(":", 1)[1].strip()
+                if sm_url not in kandidati_sitemap:
+                    kandidati_sitemap.append(sm_url)
                 log_print(f"  🤖 Pronađen Sitemap u robots.txt: {sm_url}")
+            elif l_low.startswith("crawl-delay:"):
+                log_print(f"  ⏱️ robots.txt Crawl-delay: {l_strip}")
+            elif l_low.startswith("disallow:") and any(k in l_low for k in ["/wp-json", "/product", "/shop", "/api"]):
+                disallow_bitni.append(l_strip)
+        if disallow_bitni:
+            log_print(f"  ⚠️ Zanimljiva Disallow pravila u robots.txt: {', '.join(disallow_bitni[:5])}")
 
     # Standardne lokacije sitemapa
     for putanja in ["/sitemap_index.xml", "/sitemap.xml", "/wp-sitemap.xml", "/product-sitemap.xml"]:
@@ -127,66 +491,87 @@ def skeniraj_sitemape(klijent, base_url):
         r_sm = klijent.get(sm, timeout=12)
         if not r_sm or r_sm.status_code != 200 or ("<urlset" not in r_sm.text and "<sitemapindex" not in r_sm.text):
             continue
-            
+
         log_print(f"  ✅ Otvoren glavni Sitemap: {sm}")
         lokacije = re.findall(r'<loc>\s*(https?://[^<\s]+)\s*</loc>', r_sm.text, re.I)
-        
+
         for loc in lokacije:
             loc_l = loc.lower()
             if loc_l.endswith(".xml") or "sitemap" in loc_l:
-                if not any(ig in loc_l for ig in ["author", "user", "tag", "attachment"]):
+                if not any(ig in loc_l for ig in ["author", "user", "tag", "attachment", "post-sitemap", "page-sitemap"]):
                     pronadjeni_pod_sitemapi.append(loc)
             else:
-                if any(k in loc_l for k in ["category", "kategorija", "gramofonske", "vinyl", "ploce"]):
+                ukupno_sitemap_urlova += 1
+                if any(k in loc_l for k in ["category", "kategorija", "gramofonske", "vinyl", "ploce", "collection"]):
                     if je_li_potencijalna_ploca(loc_l) and loc not in pronadjene_kat_iz_sitemapa:
                         pronadjene_kat_iz_sitemapa.append(loc)
-                elif any(k in loc_l for k in ["/proizvod/", "/product/", "/shop/", "/artikl/", "-lp"]):
+                elif any(k in loc_l for k in ["/proizvod/", "/product/", "/shop/", "/artikl/", "-lp", "/products/"]):
                     if je_li_potencijalna_ploca(loc_l) and loc not in pronadjeni_proizvodi_iz_sitemapa:
                         pronadjeni_proizvodi_iz_sitemapa.append(loc)
         break
 
-    # Pretraži pod-sitemape (npr. product_cat-sitemap.xml i product-sitemap1.xml)
-    for pod_sm in pronadjeni_pod_sitemapi[:4]:
+    # Prioritiziraj product_cat i product pod-sitemape
+    pronadjeni_pod_sitemapi.sort(
+        key=lambda u: (0 if "product_cat" in u.lower() or "category" in u.lower() else (1 if "product" in u.lower() else 2))
+    )
+    if pronadjeni_pod_sitemapi:
+        log_print(f"  📑 Ukupno relevantnih pod-sitemapa: {len(pronadjeni_pod_sitemapi)}")
+
+    for pod_sm in pronadjeni_pod_sitemapi[:6]:
         log_print(f"  📂 Ulazim u pod-sitemap: {pod_sm}")
         r_pod = klijent.get(pod_sm, timeout=15)
         if not r_pod or r_pod.status_code != 200:
             continue
         lokacije = re.findall(r'<loc>\s*(https?://[^<\s]+)\s*</loc>', r_pod.text, re.I)
         log_print(f"     -> Pronađeno {len(lokacije)} URL-ova u ovom sitemapu.")
-        
+        if "product" in pod_sm.lower() and "cat" not in pod_sm.lower():
+            ukupno_sitemap_urlova += len(lokacije)
+
         for loc in lokacije:
             loc_l = loc.lower()
-            if any(k in loc_l for k in ["category", "kategorija", "kolekcija", "collection"]):
+            if any(k in loc_l for k in ["category", "kategorija", "kolekcija", "collection", "product_cat"]):
                 if je_li_potencijalna_ploca(loc_l) and loc not in pronadjene_kat_iz_sitemapa:
                     pronadjene_kat_iz_sitemapa.append(loc)
             else:
-                if je_li_potencijalna_ploca(loc_l) and len(pronadjeni_proizvodi_iz_sitemapa) < 15:
-                    pronadjeni_proizvodi_iz_sitemapa.append(loc)
-                elif len(pronadjeni_proizvodi_iz_sitemapa) < 5 and not any(z in loc_l for z in ZABRANJENE_MERCH):
-                    pronadjeni_proizvodi_iz_sitemapa.append(loc)
+                if je_li_potencijalna_ploca(loc_l) and len(pronadjeni_proizvodi_iz_sitemapa) < 20:
+                    if loc not in pronadjeni_proizvodi_iz_sitemapa:
+                        pronadjeni_proizvodi_iz_sitemapa.append(loc)
+                elif len(pronadjeni_proizvodi_iz_sitemapa) < 6 and not any(z in loc_l for z in ZABRANJENE_MERCH):
+                    if loc not in pronadjeni_proizvodi_iz_sitemapa:
+                        pronadjeni_proizvodi_iz_sitemapa.append(loc)
 
     if pronadjene_kat_iz_sitemapa:
-        log_print(f"  🎯 KATEGORIJE PLOČA IZ SITEMAPA: {pronadjene_kat_iz_sitemapa[:5]}")
+        log_print(f"  🎯 KATEGORIJE PLOČA IZ SITEMAPA ({len(pronadjene_kat_iz_sitemapa)}):")
+        for k_url in pronadjene_kat_iz_sitemapa[:15]:
+            log_print(f"     - {k_url}")
     if pronadjeni_proizvodi_iz_sitemapa:
         log_print(f"  🎯 PRIMJERI PROIZVODA IZ SITEMAPA ({len(pronadjeni_proizvodi_iz_sitemapa)}): {pronadjeni_proizvodi_iz_sitemapa[0]}")
     if not pronadjene_kat_iz_sitemapa and not pronadjeni_proizvodi_iz_sitemapa:
         log_print("  ℹ️ Sitemap nije pronađen ili ne sadrži očite URL-ove ploča. Prelazim na API i HTML.")
 
-    return pronadjene_kat_iz_sitemapa, pronadjeni_proizvodi_iz_sitemapa
+    return pronadjene_kat_iz_sitemapa, pronadjeni_proizvodi_iz_sitemapa, ukupno_sitemap_urlova
+
 
 def provjeri_apije(klijent, base_url):
     log_print("\n🔎 [3/6] DUBINSKA INSPEKCIJA API SUSTAVA (WooCommerce / WP / Shopify)...")
-    api_proizvod_link = None
+    api_proizvodi_linkovi = []
     api_status = "Nema otvorenog API-ja"
+    api_detalji = {
+        "ukupno_artikala": None,
+        "vinil_kategorije": [],
+        "genericko_rabljeno": False,
+        "ima_stock_polje": False,
+        "ruta": None,
+    }
 
     api_rute = [
-        ("WooCommerce Store API (v1)", "/wp-json/wc/store/v1/products?per_page=20"),
-        ("WooCommerce Store API (Root)", "/wp-json/wc/store/products?per_page=20"),
-        ("WordPress REST Product API", "/wp-json/wp/v2/product?per_page=20"),
-        ("Shopify JSON API", "/products.json?limit=20")
+        ("WooCommerce Store API (v1)", "/wp-json/wc/store/v1/products?per_page=20", "/wp-json/wc/store/v1/products/categories?per_page=100"),
+        ("WooCommerce Store API (Root)", "/wp-json/wc/store/products?per_page=20", "/wp-json/wc/store/products/categories?per_page=100"),
+        ("WordPress REST Product API", "/wp-json/wp/v2/product?per_page=20", "/wp-json/wp/v2/product_cat?per_page=100"),
+        ("Shopify JSON API", "/products.json?limit=20", "/collections.json?limit=100"),
     ]
 
-    for naziv, ruta in api_rute:
+    for naziv, ruta, cat_ruta in api_rute:
         puni_api = urljoin(base_url, ruta)
         r = klijent.get(puni_api, timeout=15)
         if not r or r.status_code != 200:
@@ -197,56 +582,256 @@ def provjeri_apije(klijent, base_url):
             if not lista:
                 continue
 
-            log_print(f"  ✅ OTVOREN {naziv}: {ruta} (Vraća artikala u testu: {len(lista)})")
+            total_hdr = r.headers.get("X-WP-Total") or r.headers.get("x-wp-total")
+            total_pages = r.headers.get("X-WP-TotalPages") or r.headers.get("x-wp-totalpages")
+            if total_hdr and str(total_hdr).isdigit():
+                api_detalji["ukupno_artikala"] = int(total_hdr)
+
+            total_info = f" | Ukupno u trgovini: {total_hdr} artikala ({total_pages} str.)" if total_hdr else ""
+            log_print(f"  ✅ OTVOREN {naziv}: {ruta} (Test vratio: {len(lista)}{total_info})")
             api_status = naziv
-            
-            # Analiziramo prvi artikl (po mogućnosti ploču)
-            odabrani = lista[0]
+            api_detalji["ruta"] = ruta
+
+            # Odaberi do 3 artikla (prednost pločama)
+            uzorci = []
             for item in lista:
                 ime = str(item.get("name", item.get("title", "")))
                 link = str(item.get("permalink", item.get("link", "")))
+                if not link and item.get("handle"):
+                    link = urljoin(base_url, f"/products/{item['handle']}")
                 if je_li_potencijalna_ploca(ime + " " + link):
-                    odabrani = item
+                    uzorci.append((item, link))
+                if len(uzorci) >= 3:
                     break
+            if not uzorci:
+                for item in lista[:3]:
+                    link = str(item.get("permalink", item.get("link", "")))
+                    if not link and item.get("handle"):
+                        link = urljoin(base_url, f"/products/{item['handle']}")
+                    uzorci.append((item, link))
 
-            ime_artikla = odabrani.get("name", odabrani.get("title", "Nepoznato"))
-            link_artikla = odabrani.get("permalink", odabrani.get("link", ""))
-            if link_artikla:
-                api_proizvod_link = link_artikla
+            for idx, (odabrani, link_artikla) in enumerate(uzorci, 1):
+                ime_artikla = odabrani.get("name", odabrani.get("title", "Nepoznato"))
+                if link_artikla and link_artikla not in api_proizvodi_linkovi:
+                    api_proizvodi_linkovi.append(link_artikla)
 
-            log_print(f"     📦 Uzorak artikla iz API-ja: '{ime_artikla}'")
-            if "prices" in odabrani:
-                p_info = odabrani["prices"]
-                log_print(f"     💶 Cijena u API-ju: {p_info.get('price')} (minor_unit: {p_info.get('currency_minor_unit')})")
-            if "attributes" in odabrani and odabrani["attributes"]:
-                attr_ispis = []
-                for a in odabrani["attributes"]:
-                    a_ime = a.get("name", "")
-                    a_terms = [t.get("name", "") for t in a.get("terms", [])]
-                    attr_ispis.append(f"{a_ime}: {a_terms}")
-                log_print(f"     🏷️ Atributi u API-ju: {' | '.join(attr_ispis)}")
-                if any("rabljeno" in str(a).lower() for a in attr_ispis) and not any(re.search(r'\b(VG|NM|EX|MINT)\b', str(a), re.I) for a in attr_ispis):
-                    log_print("     ⚠️ OPREZ: API u atributima vraća samo generičko 'Rabljeno'! Za prave VG+/NM ocjene scraper MORA čitati HTML opis ili ulaziti u proizvod!")
-            else:
-                log_print("     ℹ️ API ne sadrži taksonomske atribute stanja (provjerit ću HTML stranicu proizvoda).")
+                log_print(f"     📦 Uzorak #{idx} iz API-ja: '{ime_artikla}'")
+                if "prices" in odabrani and isinstance(odabrani["prices"], dict):
+                    p_info = odabrani["prices"]
+                    log_print(
+                        f"        💶 Cijena: {p_info.get('price')} | Regular: {p_info.get('regular_price')} | "
+                        f"Sale: {p_info.get('sale_price')} | Valuta: {p_info.get('currency_code')} (minor_unit: {p_info.get('currency_minor_unit')})"
+                    )
+                elif "variants" in odabrani and odabrani["variants"]:
+                    v0 = odabrani["variants"][0]
+                    log_print(f"        💶 Shopify cijena: {v0.get('price')} | Dostupno: {v0.get('available')}")
+                    api_detalji["ima_stock_polje"] = True
+
+                if "is_in_stock" in odabrani:
+                    api_detalji["ima_stock_polje"] = True
+                    log_print(f"        📦 Zaliha u API-ju: is_in_stock={odabrani.get('is_in_stock')} | purchasable={odabrani.get('is_purchasable')}")
+
+                if "images" in odabrani and isinstance(odabrani["images"], list):
+                    img_src = odabrani["images"][0].get("src", "") if odabrani["images"] else "Nema slike"
+                    log_print(f"        🖼️ Slika u API-ju ({len(odabrani['images'])}): {img_src}")
+
+                if "attributes" in odabrani and odabrani["attributes"]:
+                    attr_ispis = []
+                    for a in odabrani["attributes"]:
+                        a_ime = a.get("name", "")
+                        a_terms = [t.get("name", "") for t in a.get("terms", [])] if isinstance(a.get("terms"), list) else []
+                        attr_ispis.append(f"{a_ime}: {a_terms}")
+                    log_print(f"        🏷️ Atributi: {' | '.join(attr_ispis)}")
+                    if any("rabljeno" in str(a).lower() for a in attr_ispis) and not any(re.search(r'\b(VG|NM|EX|MINT)\b', str(a), re.I) for a in attr_ispis):
+                        api_detalji["genericko_rabljeno"] = True
+                        log_print("        ⚠️ OPREZ: API vraća samo generičko 'Rabljeno'! Za VG+/NM ocjene scraper MORA čitati HTML opis!")
+
+            # Provjeri kategorije / kolekcije kroz API
+            if cat_ruta:
+                r_cat = klijent.get(urljoin(base_url, cat_ruta), timeout=15)
+                if r_cat and r_cat.status_code == 200:
+                    try:
+                        cat_data = r_cat.json()
+                        kat_lista = cat_data.get("collections", []) if isinstance(cat_data, dict) else (cat_data if isinstance(cat_data, list) else [])
+                        if kat_lista:
+                            vinil_kat = []
+                            for c in kat_lista:
+                                c_ime = str(c.get("name", c.get("title", "")))
+                                c_slug = str(c.get("slug", c.get("handle", "")))
+                                c_id = c.get("id", "")
+                                c_cnt = c.get("count", c.get("products_count", "?"))
+                                c_link = c.get("permalink", c.get("link", ""))
+                                if je_li_potencijalna_ploca(c_ime + " " + c_slug):
+                                    vinil_kat.append((c_id, c_ime, c_slug, c_cnt, c_link))
+                            api_detalji["vinil_kategorije"] = vinil_kat
+                            log_print(f"  🗂️ API Kategorije/Kolekcije: ukupno {len(kat_lista)}, vinil-relevantnih: {len(vinil_kat)}")
+                            for cid, cime, cslug, ccnt, clink in vinil_kat[:20]:
+                                log_print(f"     - [ID:{cid}] {cime} (slug: {cslug}, artikala: {ccnt}) {clink}")
+                    except Exception:
+                        pass
             break
         except Exception:
             continue
 
     if api_status == "Nema otvorenog API-ja":
-        log_print("  ❌ Nijedan standardni JSON API nije otvoren. Scraper mora raditi čisti HTML parsing.")
-    return api_status, api_proizvod_link
+        log_print("  ❌ Nijedan standardni JSON API nije otvoren. Scraper mora raditi HTML/JSON-LD parsing.")
+    return api_status, api_proizvodi_linkovi, api_detalji
 
-def analiziraj_html_i_navigaciju(klijent, ulazni_url, base_url, kat_iz_sitemapa):
-    log_print("\n🔎 [4/6] ANALIZA HTML STRUKTURE, NAVIGACIJE, TABLICA I PAGINACIJE...")
-    r = klijent.get(ulazni_url, timeout=20)
+
+def analiziraj_kartice_detaljno(kartice, base_url):
+    rez = {
+        "naslov_sel": None,
+        "cijena_sel": None,
+        "ima_akcije": False,
+        "valuta": None,
+        "slika_attr": None,
+        "lazy_placeholder": False,
+        "stanje_na_kartici": False,
+        "out_of_stock_na_kartici": False,
+        "out_of_stock_primjer": None,
+        "omjer_vinil": 0,
+        "omjer_ne_vinil": 0,
+        "uzorak_slike": None,
+    }
+    if not kartice:
+        return rez
+
+    prva = kartice[0]
+    # Naslov selektor
+    for sel in [".woocommerce-loop-product__title", "h2", "h3", "h4", ".product-title", ".title", ".name", "a[title]"]:
+        el = prva.select_one(sel)
+        if el and el.get_text(" ", strip=True):
+            rez["naslov_sel"] = sel
+            break
+
+    # Cijena selektor i valuta
+    for sel in [".price", ".product-price", "span.amount", ".woocommerce-Price-amount", "[class*='price']"]:
+        el = prva.select_one(sel)
+        if el and el.get_text(" ", strip=True):
+            rez["cijena_sel"] = sel
+            break
+
+    # Slika i lazy-load provjera
+    img_el = prva.select_one("img")
+    if img_el:
+        img_url, img_attr, is_placeholder = izvuci_sliku_iz_img_taga(img_el, base_url)
+        rez["slika_attr"] = img_attr
+        rez["lazy_placeholder"] = is_placeholder
+        rez["uzorak_slike"] = img_url
+
+    # Pregled svih kartica na stranici za akcije, out-of-stock, stanje i omjer vinil/ne-vinil
+    for k in kartice:
+        k_tekst = k.get_text(" ", strip=True)
+        k_klase = " ".join(k.get("class", [])).lower()
+
+        if k.select_one("del") and k.select_one("ins"):
+            rez["ima_akcije"] = True
+        if not rez["valuta"]:
+            if "€" in k_tekst or "EUR" in k_tekst:
+                rez["valuta"] = "EUR (€)"
+            elif "kn" in k_tekst.lower() or "hrk" in k_tekst.lower():
+                rez["valuta"] = "HRK (kn)"
+            elif "rsd" in k_tekst.lower():
+                rez["valuta"] = "RSD"
+            elif "km" in k_tekst.lower() or "bam" in k_tekst.lower():
+                rez["valuta"] = "BAM (KM)"
+            elif "$" in k_tekst:
+                rez["valuta"] = "USD ($)"
+
+        if re.search(r'(Stanje:|Stanje omota:|Very Good|Near Mint|\(VG|\(NM)', k_tekst, re.I):
+            rez["stanje_na_kartici"] = True
+
+        if "outofstock" in k_klase or "sold-out" in k_klase or "soldout" in k_klase or OUT_OF_STOCK_REGEX.search(k_tekst):
+            rez["out_of_stock_na_kartici"] = True
+            if not rez["out_of_stock_primjer"]:
+                rez["out_of_stock_primjer"] = f"klasa='{k_klase[:60]}' | tekst='{k_tekst[:90]}'"
+
+        if je_li_potencijalna_ploca(k_tekst):
+            rez["omjer_vinil"] += 1
+        elif NE_VINIL_FORMATI.search(k_tekst):
+            rez["omjer_ne_vinil"] += 1
+
+    return rez
+
+
+def provjeri_paginaciju_stvarno(klijent, s_test, test_url, base_url, selektor_kartice, kartice_str1):
+    info = {
+        "format_url": None,
+        "zadnja_stranica": None,
+        "potvrdjeno_str2": None,
+        "napomena": None,
+    }
+
+    kandidat_str2 = None
+    max_broj = 1
+
+    # Traži link na rel="next" ili stranicu 2 + najveći broj stranice
+    next_a = s_test.select_one('a[rel="next"], a.next, .pagination a.next, li.next a')
+    if next_a and next_a.get("href"):
+        kandidat_str2 = urljoin(base_url, next_a["href"])
+
+    for a_pag in s_test.find_all("a", href=True):
+        h_pag = a_pag["href"].strip()
+        txt = a_pag.get_text(" ", strip=True)
+        m = re.search(r'(?:/page/|[?&](?:page|paged|p)=)(\d+)', h_pag)
+        if m:
+            br = int(m.group(1))
+            if br > max_broj and br < 10000:
+                max_broj = br
+            if br == 2 and not kandidat_str2:
+                kandidat_str2 = urljoin(base_url, h_pag)
+        elif txt.isdigit():
+            br = int(txt)
+            if br > max_broj and br < 10000 and any(k in h_pag.lower() for k in ["page", "str", "p=", "paged"]):
+                max_broj = br
+
+    if max_broj > 1:
+        info["zadnja_stranica"] = max_broj
+    if kandidat_str2:
+        info["format_url"] = kandidat_str2
+        # Stvarno dohvati stranicu 2 i provjeri vraća li različite proizvode!
+        r2 = klijent.get(kandidat_str2, timeout=15)
+        if r2 and r2.status_code == 200:
+            s2 = BeautifulSoup(r2.content, "lxml")
+            kartice_str2 = s2.select(selektor_kartice)
+            t1 = {k.get_text(" ", strip=True)[:80] for k in kartice_str1[:10]}
+            t2 = {k.get_text(" ", strip=True)[:80] for k in kartice_str2[:10]}
+            if not kartice_str2:
+                info["potvrdjeno_str2"] = False
+                info["napomena"] = "Stranica 2 ne sadrži kartice s istim selektorom (moguće AJAX/JS učitavanje)."
+            elif t1 == t2:
+                info["potvrdjeno_str2"] = False
+                info["napomena"] = "OPREZ: Stranica 2 vraća ISTE proizvode kao stranica 1 (paginacija vjerojatno ide preko AJAX-a/JS-a)!"
+            else:
+                info["potvrdjeno_str2"] = True
+                info["napomena"] = f"Stranica 2 potvrđena ({len(kartice_str2)} novih kartica)."
+    else:
+        # Provjeri ima li Load More / Infinite scroll gumb
+        if s_test.find(string=re.compile(r'(učitaj više|ucitaj vise|load more|prikaži više|prikazi vise)', re.I)):
+            info["napomena"] = "Detektiran gumb 'Učitaj više / Load More' — vjerojatno AJAX/JS paginacija!"
+
+    return info
+
+
+def analiziraj_html_i_navigaciju(klijent, ulazni_url, base_url, kat_iz_sitemapa, r_home=None):
+    log_print("\n🔎 [4/6] ANALIZA HTML STRUKTURE, NAVIGACIJE, KARTICA, TABLICA I PAGINACIJE...")
+    r = r_home if r_home is not None else klijent.get(ulazni_url, timeout=20, verbose=True)
     if not r:
         log_print("  ❌ Kritična greška: Ne mogu dohvatiti naslovnicu!")
-        return None, None
+        return None, [], {}
 
     soup = BeautifulSoup(r.content, "lxml")
-    
-    # 1. Traženje linkova u navigaciji (uključujući i Roxy abecedne A.htm, B.htm linkove!)
+    html_info = {
+        "selektor_kartice": None,
+        "kartica_detalji": {},
+        "paginacija": {},
+        "kategorije_sve": [],
+        "abecedni_linkovi": [],
+        "procjena_artikala": None,
+        "testirana_kategorija": None,
+    }
+
+    # 1. Traženje linkova u navigaciji (uključujući abecedne A.htm, B.htm linkove)
     kategorije_u_meniju = []
     abecedni_linkovi = []
 
@@ -256,28 +841,29 @@ def analiziraj_html_i_navigaciju(klijent, ulazni_url, base_url, kat_iz_sitemapa)
         if not puni.startswith(base_url) or "#" in href or "javascript:" in href.lower():
             continue
         tekst = a.get_text(" ", strip=True)
-        
-        # Detekcija Roxy / Retro abecednih kataloga (A.htm, B.htm ili tekst linka je samo jedno slovo)
+
         if re.search(r'/[a-zA-Z0-9]{1,3}\.html?$', puni) or (len(tekst) == 1 and tekst.isalpha() and href.endswith(('.htm', '.html', '.php'))):
             if not any(ig in puni.lower() for ig in ['stalci', 'oprema', 'kontakt', 'onama', 'narudzba']):
                 abecedni_linkovi.append(puni)
         elif je_li_potencijalna_ploca(tekst + " " + href):
-            if not any(k in puni.lower() for k in ['?add-to-cart', '/cart', '/kosarica', '/moj-racun', 'otkup']):
+            if not any(k in puni.lower() for k in ['?add-to-cart', '/cart', '/kosarica', '/moj-racun', 'otkup', '/proizvod/', '/product/']):
                 kategorije_u_meniju.append((tekst, puni))
 
     abecedni_linkovi = list(dict.fromkeys(abecedni_linkovi))
+    html_info["abecedni_linkovi"] = abecedni_linkovi
     if abecedni_linkovi:
-        log_print(f"  🦕 DETEKTIRAN ABECEDNI / RETRO KATALOG ({len(abecedni_linkovi)} podstranica): npr. {abecedni_linkovi[:4]}")
+        log_print(f"  🦕 DETEKTIRAN ABECEDNI / RETRO KATALOG ({len(abecedni_linkovi)} podstranica): npr. {abecedni_linkovi[:5]}")
 
-    # Spajamo kategorije iz sitemapa i menija za provjeru kataloga
     sve_kategorije_za_provjeru = list(dict.fromkeys(kat_iz_sitemapa + [u for _, u in kategorije_u_meniju] + abecedni_linkovi))
+    html_info["kategorije_sve"] = sve_kategorije_za_provjeru
     if sve_kategorije_za_provjeru:
-        log_print(f"  🧭 Pronađene ciljane podstranice/kategorije ({len(sve_kategorije_za_provjeru)}): {sve_kategorije_za_provjeru[:4]}")
+        log_print(f"  🧭 Pronađene ciljane podstranice/kategorije ({len(sve_kategorije_za_provjeru)}):")
+        for ku in sve_kategorije_za_provjeru[:20]:
+            log_print(f"     - {ku}")
 
-    # Odabiremo najbolju stranicu kataloga za dubinsku provjeru kartica/tablica i paginacije
-    stranice_za_test = [ulazni_url] + sve_kategorije_za_provjeru[:5]
-    prvi_proizvod_link = None
-    detektirana_paginacija = None
+    # Odaberi najbolje stranice za provjeru (prednost kategorijama ploča, pa naslovnici)
+    stranice_za_test = sve_kategorije_za_provjeru[:5] + [ulazni_url]
+    pronadjeni_proizvodi = []
 
     for test_url in stranice_za_test:
         r_test = r if test_url == ulazni_url else klijent.get(test_url, timeout=20)
@@ -288,114 +874,228 @@ def analiziraj_html_i_navigaciju(klijent, ulazni_url, base_url, kat_iz_sitemapa)
         # A) PROVJERA ZA RETRO TABLICE (Roxy stil)
         svi_tr = s_test.find_all("tr")
         if len(svi_tr) > 15:
-            log_print(f"  📊 PRONAĐENA TABLIČNA BAZA na: {test_url} (Ukupno redova: {len(svi_tr)})")
             uzorci_redova = []
-            for tr in svi_tr[:35]:
+            for tr in svi_tr[:40]:
                 cols = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
-                if len(cols) >= 4:
+                if len(cols) >= 3 and any(cols):
                     uzorci_redova.append(cols)
-            if uzorci_redova:
+            if len(uzorci_redova) >= 5:
+                log_print(f"  📊 PRONAĐENA TABLIČNA BAZA na: {test_url} (Ukupno redova: {len(svi_tr)})")
                 log_print(f"     -> Broj stupaca u tablici: {len(uzorci_redova[0])}")
                 for idx, ur in enumerate(uzorci_redova[:4]):
                     log_print(f"     -> Uzorak reda #{idx+1}: {ur}")
-            return "TABLICA", test_url
+                html_info["testirana_kategorija"] = test_url
+                html_info["procjena_artikala"] = len(svi_tr) * max(1, len(abecedni_linkovi))
+                return "TABLICA", [test_url], html_info
 
         # B) PROVJERA ZA MODERNE KARTICE PROIZVODA
         selektori_kartica = [
-            "li.product", "div.product", ".type-product", ".product-item", 
-            ".product-layout", ".list-item", ".item", ".product-grid-item", "article.product"
+            "li.product", "div.product", ".type-product", ".product-item",
+            ".product-layout", ".product-card", ".product-grid-item",
+            "article.product", ".grid__item", ".list-item", ".item"
         ]
         for sel in selektori_kartica:
             kartice = s_test.select(sel)
             if len(kartice) >= 3:
+                html_info["selektor_kartice"] = sel
+                html_info["testirana_kategorija"] = test_url
                 log_print(f"  📦 Pronađena mreža proizvoda na {test_url} -> CSS Selektor: '{sel}' ({len(kartice)} kom na stranici)")
-                
-                # Provjera paginacije na toj stranici
-                for a_pag in s_test.find_all("a", href=True):
-                    h_pag = a_pag["href"]
-                    if re.search(r'(/page/\d+|[?&]page=\d+|[?&]paged=\d+|[?&]p=\d+)', h_pag):
-                        detektirana_paginacija = urljoin(base_url, h_pag)
-                        break
-                if detektirana_paginacija:
-                    log_print(f"  📄 Detektiran format PAGINACIJE: {detektirana_paginacija}")
 
-                # Provjera krije li se stanje već na samoj kartici (kao na Woodstocku)
-                uzorak_tekst = kartice[0].get_text(" ", strip=True)
-                if re.search(r'(Stanje:|Stanje omota:|Very Good|Near Mint|\(VG|\(NM)', uzorak_tekst, re.I):
-                    log_print(f"  💡 VAŽNO: Ocjene stanja pišu DIREKTNO NA KARTICI KATEGORIJE (ne treba otvarati svaki proizvod posebno)!")
-                    log_print(f"     -> Tekst prve kartice: '{uzorak_tekst[:180]}...'")
+                detalji = analiziraj_kartice_detaljno(kartice, base_url)
+                html_info["kartica_detalji"] = detalji
+                log_print(
+                    f"     -> Unutar kartice: Naslov='{detalji['naslov_sel']}' | Cijena='{detalji['cijena_sel']}' "
+                    f"({detalji['valuta'] or 'nepoznata valuta'}) | Slika atribut='{detalji['slika_attr']}'"
+                )
+                if detalji["lazy_placeholder"]:
+                    log_print(f"     ⚠️ LAZY-LOAD UPOZORENJE: img[src] sadrži placeholder! Prava slika je u atributu '{detalji['slika_attr']}'.")
+                if detalji["ima_akcije"]:
+                    log_print("     ⚠️ AKCIJSKE CIJENE: Kartice imaju <del> (stara) i <ins> (akcijska) cijenu — scraper mora čitati <ins> kad postoji!")
+                if detalji["stanje_na_kartici"]:
+                    log_print("     💡 VAŽNO: Ocjene stanja pišu DIREKTNO NA KARTICI KATEGORIJE (ne treba otvarati svaki proizvod posebno)!")
+                    log_print(f"        -> Primjer kartice: '{kartice[0].get_text(' ', strip=True)[:180]}...'")
+                if detalji["out_of_stock_na_kartici"]:
+                    log_print(f"     🚫 OUT-OF-STOCK na kartici detektiran: {detalji['out_of_stock_primjer']}")
+                if detalji["omjer_ne_vinil"] > 0:
+                    log_print(
+                        f"     ⚠️ MIJEŠANI KATALOG: Na ovoj stranici je ~{detalji['omjer_vinil']} vinila i "
+                        f"~{detalji['omjer_ne_vinil']} ne-vinil artikala (CD/kaseta/merch) — obavezno filtriraj format!"
+                    )
 
-                # Izvuci link na pravu ploču
+                # Provjera i stvarni test paginacije
+                pag = provjeri_paginaciju_stvarno(klijent, s_test, test_url, base_url, sel, kartice)
+                html_info["paginacija"] = pag
+                if pag["format_url"]:
+                    log_print(f"  📄 Format PAGINACIJE: {pag['format_url']}")
+                if pag["zadnja_stranica"]:
+                    procjena = pag["zadnja_stranica"] * len(kartice)
+                    html_info["procjena_artikala"] = procjena
+                    log_print(f"  📊 Procjena kataloga (ova kategorija): ~{pag['zadnja_stranica']} stranica × {len(kartice)} = ~{procjena} artikala")
+                if pag["napomena"]:
+                    ikona = "✅" if pag["potvrdjeno_str2"] else "⚠️"
+                    log_print(f"  {ikona} Test paginacije: {pag['napomena']}")
+
+                # Izvuci do 3 različita linka na ploče
                 for k in kartice:
                     tekst_k = k.get_text(" ", strip=True)
                     for a_k in k.find_all("a", href=True):
                         href_k = urljoin(base_url, a_k["href"])
-                        if "?add-to-cart" in href_k or href_k.rstrip("/") == test_url.rstrip("/"):
+                        if "?add-to-cart" in href_k or href_k.rstrip("/") == test_url.rstrip("/") or "#" in href_k:
                             continue
-                        if je_li_potencijalna_ploca(tekst_k + " " + href_k):
-                            prvi_proizvod_link = href_k
+                        if je_li_potencijalna_ploca(tekst_k + " " + href_k) and href_k not in pronadjeni_proizvodi:
+                            pronadjeni_proizvodi.append(href_k)
                             break
-                    if prvi_proizvod_link:
+                    if len(pronadjeni_proizvodi) >= 3:
                         break
-                
-                if not prvi_proizvod_link:
-                    # Fallback na prvi link u prvoj kartici ako nisu pisale riječi LP/Vinyl u naslovu
-                    for a_k in kartice[0].find_all("a", href=True):
-                        href_k = urljoin(base_url, a_k["href"])
-                        if "?add-to-cart" not in href_k:
-                            prvi_proizvod_link = href_k
+
+                if len(pronadjeni_proizvodi) < 3:
+                    for k in kartice[:5]:
+                        for a_k in k.find_all("a", href=True):
+                            href_k = urljoin(base_url, a_k["href"])
+                            if "?add-to-cart" not in href_k and href_k.rstrip("/") != test_url.rstrip("/") and href_k not in pronadjeni_proizvodi:
+                                pronadjeni_proizvodi.append(href_k)
+                                break
+                        if len(pronadjeni_proizvodi) >= 3:
                             break
                 break
-        if prvi_proizvod_link:
+        if pronadjeni_proizvodi:
             break
 
-    return "KARTICE", prvi_proizvod_link
+    return "KARTICE", pronadjeni_proizvodi, html_info
 
-def dubinska_forenzika_proizvoda(klijent, proizvod_url):
-    log_print(f"\n🔎 [5/6] FORENZIKA POJEDINAČNOG PROIZVODA: {proizvod_url}")
-    r = klijent.get(proizvod_url, timeout=20)
-    if not r or r.status_code != 200:
-        log_print("  ❌ Ne mogu otvoriti stranicu proizvoda.")
-        return
 
-    soup = BeautifulSoup(r.content, "lxml")
+def dubinska_forenzika_proizvoda(klijent, proizvod_urlovi, base_url):
+    log_print(f"\n🔎 [5/6] DUBINSKA FORENZIKA PROIZVODA (Analiziram {len(proizvod_urlovi)} uzorka)...")
+    sazetak = {
+        "ima_json_ld": False,
+        "json_ld_polja": None,
+        "ima_stanje_html": False,
+        "ima_akcije": False,
+        "ima_out_of_stock_signal": False,
+        "fifu_test": None,
+        "slika_izvor": None,
+        "cijena_selektor": None,
+    }
 
-    # 1. Slika
-    og_img = soup.find("meta", property="og:image")
-    if og_img and og_img.get("content"):
-        log_print(f"  🖼️ Slika (og:image): Dostupna -> {og_img['content']}")
-    else:
-        img_el = soup.select_one(".woocommerce-product-gallery__image img, .product-images img, img.wp-post-image")
-        log_print(f"  🖼️ Slika (HTML galerija): {img_el.get('src') if img_el else 'Nije pronađena'}")
+    fifu_testirano = False
 
-    # 2. Cijena
-    cijena_el = soup.select_one("p.price, span.price, .product-price, .summary .price, .panel-footer strong")
-    if cijena_el:
-        log_print(f"  💶 Cijena na stranici: '{cijena_el.get_text(' ', strip=True)}' (Tag: <{cijena_el.name} class='{cijena_el.get('class')}'>)")
-
-    # 3. Detekcija stanja (Medij / Omot) u svim opisima i tablicama atributa
-    uzorci_stanja = re.compile(r'(stanje|condition|sleeve|omot|ploča|vinil|media|grading|ocjena|rabljeno|novo|sealed)', re.I)
-    ocjene_regex = re.compile(r'\b(M|NM|M-|EX\+|EX|EX-|VG\+|VG|VG-|G\+|G|F|P|Novo|New|Sealed|Rabljeno)\b', re.I)
-    
-    pronadjeno = []
-    for el in soup.find_all(["tr", "li", "p", "div", "span"]):
-        # Izbjegavamo divove koji drže cijelu stranicu
-        if len(el.find_all(["div", "p", "tr"])) > 3:
+    for idx, proizvod_url in enumerate(proizvod_urlovi[:3], 1):
+        log_print(f"\n  --- UZORAK #{idx}: {proizvod_url} ---")
+        r = klijent.get(proizvod_url, timeout=20)
+        if not r or r.status_code != 200:
+            log_print("  ❌ Ne mogu otvoriti stranicu proizvoda.")
             continue
-        tekst = el.get_text(" ", strip=True)
-        if 3 < len(tekst) < 280 and uzorci_stanja.search(tekst) and ocjene_regex.search(tekst):
-            klasa = " ".join(el.get("class", [])) if el.get("class") else "bez-klase"
-            p_klasa = " ".join(el.parent.get("class", [])) if (el.parent and el.parent.get("class")) else "bez-klase"
-            zapis = f"<{el.name} class='{klasa}' (parent: '{p_klasa}')> => \"{tekst}\""
-            if zapis not in pronadjeno:
-                pronadjeno.append(zapis)
 
-    if pronadjeno:
-        log_print("  🎯 PRONAĐENE LOKACIJE STANJA PLOČE / OMOTA U HTML-u:")
-        for p in pronadjeno[:10]:
-            log_print(f"     ✅ {p}")
-    else:
-        log_print("  ℹ️ U HTML-u proizvoda nema oznaka stanja (VG+/NM). Trgovina vjerojatno prodaje isključivo NOVE ploče.")
+        soup = BeautifulSoup(r.content, "lxml")
+
+        # 1. H1 Naslov
+        h1 = soup.find("h1")
+        if h1:
+            log_print(f"  🏷️ Naslov (<h1>): '{h1.get_text(' ', strip=True)}'")
+
+        # 2. JSON-LD provjera
+        jld_lista = izvuci_json_ld_proizvod(soup)
+        if jld_lista:
+            sazetak["ima_json_ld"] = True
+            j0 = jld_lista[0]
+            sazetak["json_ld_polja"] = j0
+            log_print(
+                f"  🧩 JSON-LD Product PRONAĐEN! name='{j0['name']}' | price={j0['price']} {j0['currency']} | "
+                f"availability={j0['availability']} | sku={j0['sku']} | gtin={j0['gtin']}"
+            )
+        else:
+            log_print("  ℹ️ JSON-LD Product schema nije pronađena na ovoj stranici.")
+
+        # 3. Slika (og:image + HTML galerija + lazy-load)
+        slika_url = None
+        og_img = soup.find("meta", property="og:image")
+        if og_img and og_img.get("content"):
+            slika_url = urljoin(base_url, og_img["content"].strip())
+            sazetak["slika_izvor"] = "meta[property='og:image']"
+            log_print(f"  🖼️ Slika (og:image): {slika_url}")
+        else:
+            img_el = soup.select_one(
+                ".woocommerce-product-gallery__image img, .product-images img, img.wp-post-image, .product-gallery img, .main-image img"
+            )
+            if img_el:
+                slika_url, attr, is_ph = izvuci_sliku_iz_img_taga(img_el, base_url)
+                sazetak["slika_izvor"] = f"HTML img[{attr}]"
+                ph_txt = " (⚠️ src je placeholder!)" if is_ph else ""
+                log_print(f"  🖼️ Slika (HTML galerija, atribut '{attr}'): {slika_url}{ph_txt}")
+            else:
+                log_print("  🖼️ Slika: Nije pronađena standardnim selektorima.")
+
+        # FIFU Hotlink test na prvoj pronađenoj slici
+        if not fifu_testirano and slika_url:
+            fifu_testirano = True
+            fifu = testiraj_fifu_sliku(slika_url)
+            sazetak["fifu_test"] = fifu
+            if fifu and fifu["ok"]:
+                log_print(f"  ✅ FIFU Hotlink test (bez Referera): HTTP {fifu['status']} | {fifu['content_type']} | {fifu['size']}")
+            elif fifu:
+                log_print(f"  ⚠️ FIFU UPOZORENJE (Hotlink/Slika): HTTP {fifu['status']} | {fifu['content_type']} — slike se možda neće učitavati izravno u WP!")
+
+        # 4. Cijena i akcije (<del> vs <ins>)
+        cijena_el = soup.select_one("p.price, span.price, .product-price, .summary .price, .panel-footer strong, [itemprop='price']")
+        if cijena_el:
+            klasa_c = ".".join(cijena_el.get("class", []))
+            sazetak["cijena_selektor"] = f"{cijena_el.name}.{klasa_c}" if klasa_c else cijena_el.name
+            del_el = cijena_el.find("del")
+            ins_el = cijena_el.find("ins")
+            if del_el and ins_el:
+                sazetak["ima_akcije"] = True
+                log_print(f"  💶 Cijena (AKCIJA): Stara='{del_el.get_text(' ', strip=True)}' -> Nova (<ins>)='{ins_el.get_text(' ', strip=True)}'")
+            else:
+                log_print(f"  💶 Cijena: '{cijena_el.get_text(' ', strip=True)}' (Selektor: {sazetak['cijena_selektor']})")
+
+        # 5. Dostupnost / Zaliha (Out of Stock)
+        stock_el = soup.select_one(".stock, .availability, .product-availability, [class*='stock']")
+        add_btn = soup.select_one("button[name='add-to-cart'], .single_add_to_cart_button, button.add-to-cart, form.cart button[type='submit']")
+        stock_tekst = stock_el.get_text(" ", strip=True) if stock_el else ""
+        summary_el = soup.select_one(".summary, .product-info, .product-details, main") or soup
+        summary_tekst = summary_el.get_text(" ", strip=True)[:2000]
+
+        if stock_tekst:
+            sazetak["ima_out_of_stock_signal"] = True
+            log_print(f"  📦 Zaliha (element '{'.'.join(stock_el.get('class', []))} '): '{stock_tekst}'")
+        elif OUT_OF_STOCK_REGEX.search(summary_tekst):
+            sazetak["ima_out_of_stock_signal"] = True
+            log_print("  📦 Zaliha: Detektiran tekst za RASPRODANO na stranici!")
+        elif add_btn:
+            sazetak["ima_out_of_stock_signal"] = True
+            disabled = add_btn.has_attr("disabled")
+            log_print(f"  📦 Zaliha: Gumb za košaricu pronađen ('{add_btn.get_text(' ', strip=True)[:40]}', disabled={disabled})")
+        else:
+            log_print("  📦 Zaliha: Nije pronađen jasan element zalihe ni standardni gumb za košaricu.")
+
+        # 6. Breadcrumbs / Kategorije proizvoda
+        bc = soup.select_one(".woocommerce-breadcrumb, .breadcrumb, nav[aria-label*='breadcrumb' i], .breadcrumbs")
+        if bc:
+            log_print(f"  🧭 Breadcrumbs: '{bc.get_text(' > ', strip=True)[:160]}'")
+
+        # 7. Detekcija stanja (Medij / Omot)
+        pronadjeno = []
+        for el in soup.find_all(["tr", "li", "p", "div", "span"]):
+            if len(el.find_all(["div", "p", "tr"])) > 3:
+                continue
+            tekst = el.get_text(" ", strip=True)
+            if 3 < len(tekst) < 280 and STANJE_KLJUCNE.search(tekst) and OCJENE_REGEX.search(tekst):
+                klasa = " ".join(el.get("class", [])) if el.get("class") else "bez-klase"
+                p_klasa = " ".join(el.parent.get("class", [])) if (el.parent and el.parent.get("class")) else "bez-klase"
+                zapis = f"<{el.name} class='{klasa}' (parent: '{p_klasa}')> => \"{tekst}\""
+                if zapis not in pronadjeno:
+                    pronadjeno.append(zapis)
+
+        if pronadjeno:
+            sazetak["ima_stanje_html"] = True
+            log_print("  🎯 PRONAĐENE LOKACIJE STANJA PLOČE / OMOTA U HTML-u:")
+            for p in pronadjeno[:8]:
+                log_print(f"     ✅ {p}")
+        else:
+            log_print("  ℹ️ U HTML-u ovog proizvoda nema ocjena stanja (VG+/NM) — vjerojatno NOVA ploča.")
+
+    return sazetak
+
 
 def izvidac(url):
     if not url:
@@ -405,58 +1105,204 @@ def izvidac(url):
         url = "https://" + url
 
     with open(LOG_FILE, "w", encoding="utf-8") as f:
-        f.write(f"=== SCOUT 2.0 FORENZIČKI IZVJEŠTAJ ({time.strftime('%d.%m.%Y %H:%M:%S')}) ===\n")
+        f.write(f"=== SCOUT 3.0 FORENZIČKI IZVJEŠTAJ ({time.strftime('%d.%m.%Y %H:%M:%S')}) ===\n")
 
     parsed = urlparse(url)
     base_url = f"{parsed.scheme}://{parsed.netloc}"
 
     log_print(f"🚀 POKREĆEM KOMPLETNU FORENZIKU ZA DOMENU: {base_url}")
     log_print(f"🔗 Ulazni URL: {url}")
-    log_print("=" * 70)
+    log_print("=" * 72)
 
     klijent = MultiKlijent(base_url)
 
-    # FAZA 1: Zaštita i SSL
-    log_print("🔎 [1/6] DIJAGNOSTIKA ZAŠTITE, SERVERA I SSL/TLS PROTOKOLA...")
+    # =========================================================================
+    # FAZA 1: Mreža, DNS, TLS, WAF, www. fallback, Encoding i Platforma
+    # =========================================================================
+    log_print("🔎 [1/6] DIJAGNOSTIKA MREŽE, DNS-A, TLS/SSL-A, WAF-A I PLATFORME...")
+
+    hostname = parsed.hostname or ""
+    dns_tls = dijagnostika_dns_i_tls(hostname) if hostname else {}
+    if dns_tls.get("dns_ok"):
+        log_print(f"  🌐 DNS: IPv4={dns_tls['ipv4']} | IPv6={dns_tls['ipv6'] or 'nema'}")
+    else:
+        log_print(f"  ❌ DNS nije razriješio domenu '{hostname}'!")
+
+    if dns_tls.get("tls_version"):
+        san_txt = ", ".join(dns_tls["cert_san"][:4]) if dns_tls["cert_san"] else "n/a"
+        log_print(f"  🔐 TLS: {dns_tls['tls_version']} ({dns_tls['tls_cipher']}) | Cert CN={dns_tls['cert_cn']} | SAN=[{san_txt}]")
+    if dns_tls.get("tls_greska"):
+        log_print(f"  ⚠️ TLS napomena: {dns_tls['tls_greska']}")
+
+    t0 = time.time()
     r_home = klijent.get(url, timeout=20, verbose=True)
+    trajanje_ms = int((time.time() - t0) * 1000)
+
+    koristen_www_fallback = False
+    if not r_home and hostname:
+        # Automatski test www. <-> bez www.
+        alt_host = hostname[4:] if hostname.startswith("www.") else f"www.{hostname}"
+        alt_url = url.replace(f"://{parsed.netloc}", f"://{alt_host}", 1)
+        log_print(f"  🔄 Prvi pokušaj nije uspio — testiram alternativnu domenu: {alt_url}")
+        alt_base = f"{parsed.scheme}://{alt_host}"
+        klijent.postavi_referer(alt_base)
+        t0 = time.time()
+        r_home = klijent.get(alt_url, timeout=20, verbose=True)
+        trajanje_ms = int((time.time() - t0) * 1000)
+        if r_home:
+            koristen_www_fallback = True
+            url = alt_url
+            base_url = alt_base
+            log_print(f"  💡 USPJEH S ALTERNATIVNOM DOMENOM: {url} — koristi ovu domenu u scraperu!")
+
     if not r_home:
-        log_print("  ❌ Kritično: Server odbija sve konekcije ili domena ne postoji!")
+        log_print("  ❌ Kritično: Server odbija sve konekcije ili blokira GitHub Azure IP!")
+        if klijent.zadnji_odgovor is not None:
+            zr = klijent.zadnji_odgovor
+            log_print(f"  📋 Zadnji primljeni HTTP odgovor: {zr.status_code} | Server: {zr.headers.get('Server', 'Nepoznato')}")
+            log_print(f"  🛡️ Detektirani WAF/Zaštita: {', '.join(prepoznaj_waf_i_zastitu(zr))}")
+            try:
+                isjecak = re.sub(r'\s+', ' ', BeautifulSoup(zr.content, "lxml").get_text(" ", strip=True))[:220]
+                if isjecak:
+                    log_print(f"  📄 Tekst stranice blokade: '{isjecak}'")
+            except Exception:
+                pass
+        log_print("\n🏁 Forenzika prekinuta u Fazi 1 (stranica nedostupna s GitHub runnera).")
         return
-    
+
+    # Provjeri je li došlo do preusmjeravanja (redirect)
+    final_url = str(getattr(r_home, "url", url) or url)
+    if final_url.rstrip("/") != url.rstrip("/"):
+        fp = urlparse(final_url)
+        if fp.scheme and fp.netloc:
+            base_url = f"{fp.scheme}://{fp.netloc}"
+            klijent.postavi_referer(base_url)
+        log_print(f"  ↪️ Preusmjereno na: {final_url}")
+
     server_hdr = r_home.headers.get("Server", "Nepoznato")
-    cf_ray = "DA (Cloudflare aktivan)" if "cf-ray" in {k.lower() for k in r_home.headers.keys()} else "NE"
-    log_print(f"  ✅ HTTP Status: {r_home.status_code}")
+    waf_lista = prepoznaj_waf_i_zastitu(r_home)
+    http_enc, meta_enc, enc_preporuka, hr_enc_warn = detektiraj_encoding(r_home)
+    soup_home = BeautifulSoup(r_home.content, "lxml")
+    platforme, js_upozorenja = detektiraj_platformu_i_js(soup_home, r_home)
+
+    log_print(f"  ✅ HTTP Status: {r_home.status_code} (odziv: {trajanje_ms} ms, veličina: {round(len(r_home.content)/1024, 1)} KB)")
     log_print(f"  🛡️ Uspješni mrežni motor: {klijent.aktivni_motor}")
-    log_print(f"  🖥️ Server: {server_hdr} | Cloudflare: {cf_ray}")
+    log_print(f"  🖥️ Server: {server_hdr} | Zaštita/WAF: {', '.join(waf_lista)}")
+    log_print(f"  🔤 Encoding: HTTP={http_enc} | Meta={meta_enc or 'nema'} -> Koristi: {enc_preporuka}" + (" (⚠️ PAZI NA HR DIJAKRITIKU!)" if hr_enc_warn else ""))
+    log_print(f"  🏗️ Platforma / CMS: {', '.join(platforme)}")
+    for jw in js_upozorenja:
+        log_print(f"  ⚡ JS/SPA napomena: {jw}")
 
+    # =========================================================================
     # FAZA 2: Sitemap & Robots.txt
-    kat_sitemap, prod_sitemap = skeniraj_sitemape(klijent, base_url)
+    # =========================================================================
+    kat_sitemap, prod_sitemap, ukupno_sm = skeniraj_sitemape(klijent, base_url)
 
-    # FAZA 3: API Inspekcija
-    api_status, api_prod_link = provjeri_apije(klijent, base_url)
+    # =========================================================================
+    # FAZA 3: API Inspekcija (+ Kategorije)
+    # =========================================================================
+    api_status, api_prod_linkovi, api_detalji = provjeri_apije(klijent, base_url)
 
-    # FAZA 4: HTML, Navigacija, Tablice i Paginacija
-    tip_strukture, html_prod_link = analiziraj_html_i_navigaciju(klijent, url, base_url, kat_sitemap)
+    # =========================================================================
+    # FAZA 4: HTML, Navigacija, Kartice, Tablice i Stvarna Paginacija
+    # =========================================================================
+    tip_strukture, html_prod_linkovi, html_info = analiziraj_html_i_navigaciju(
+        klijent, final_url, base_url, kat_sitemap, r_home=r_home
+    )
 
-    # FAZA 5: Dubinska analiza konkretnog proizvoda
+    # =========================================================================
+    # FAZA 5: Dubinska analiza do 3 proizvoda (+ JSON-LD + FIFU Hotlink test)
+    # =========================================================================
+    prod_sazetak = {}
     if tip_strukture != "TABLICA":
-        ciljani_proizvod = prod_sitemap[0] if prod_sitemap else (html_prod_link or api_prod_link)
-        if ciljani_proizvod:
-            dubinska_forenzika_proizvoda(klijent, ciljani_proizvod)
+        kandidati_proizvodi = list(dict.fromkeys(html_prod_linkovi + api_prod_linkovi + prod_sitemap))
+        if kandidati_proizvodi:
+            prod_sazetak = dubinska_forenzika_proizvoda(klijent, kandidati_proizvodi[:3], base_url)
         else:
             log_print("\n🔎 [5/6] FORENZIKA PROIZVODA: Nije pronađen nijedan pojedinačni link proizvoda.")
 
-    # FAZA 6: Zaključak za pisanje scrapera
-    log_print("\n🔎 [6/6] ZAKLJUČAK I PREPORUKA ZA PISANJE SCRAPERA:")
-    if tip_strukture == "TABLICA":
-        log_print("  👉 ARHITEKTURA: Statični tablični / abecedni katalog (poput Roxyja). Koristi HTML parser po svim .htm/.html podstranicama i čitaj <tr>/<td> stupce.")
-    elif api_status != "Nema otvorenog API-ja":
-        log_print(f"  👉 ARHITEKTURA: Koristi brzi {api_status}, ali provjeri u točki [3/6] i [5/6] jesu li VG+/NM ocjene u API-ju ili trebaš kombinirati API + HTML Deep Inspection.")
-    else:
-        log_print("  👉 ARHITEKTURA: Klasični HTML scraper po kategorijama uz paginaciju detektiranu u točki [4/6].")
+    # =========================================================================
+    # FAZA 6: NACRT ZA PISANJE SCRAPERA (COPY-PASTE SPECIFIKACIJA)
+    # =========================================================================
+    log_print("\n" + "=" * 72)
+    log_print("🔎 [6/6] NACRT ZA PISANJE SCRAPERA (SPECIFIKACIJA ZA AGREGATOR PLOČA)")
+    log_print("=" * 72)
 
-    log_print("=" * 70)
-    log_print("🏁 Forenzika završena! Izvještaj spremljen u logs/scout_report.log")
+    if tip_strukture == "TABLICA":
+        preporucena_metoda = "HTML tablični parser (<tr>/<td> po podstranicama)"
+    elif api_status != "Nema otvorenog API-ja":
+        preporucena_metoda = f"{api_status} ({api_detalji.get('ruta')})"
+        if api_detalji.get("genericko_rabljeno"):
+            preporucena_metoda += " + HTML Deep Inspection za VG+/NM ocjene"
+    elif prod_sazetak.get("ima_json_ld"):
+        preporucena_metoda = "HTML kartice / Sitemap + JSON-LD (schema.org/Product)"
+    else:
+        preporucena_metoda = "Klasični HTML scraper po kategorijama i paginaciji"
+
+    procjena_ukupno = (
+        api_detalji.get("ukupno_artikala")
+        or html_info.get("procjena_artikala")
+        or (ukupno_sm if ukupno_sm > 0 else "nepoznato")
+    )
+
+    log_print(f"  • Radni Base URL:      {base_url}" + (" (koristi www. varijantu!)" if koristen_www_fallback else ""))
+    log_print(f"  • Platforma / CMS:     {', '.join(platforme)}")
+    log_print(f"  • Mrežni motor:        {klijent.aktivni_motor}")
+    log_print(f"  • Encoding:            {enc_preporuka}")
+    log_print(f"  • WAF / Zaštita:       {', '.join(waf_lista)}")
+    log_print(f"  • Preporučena metoda:  {preporucena_metoda}")
+    log_print(f"  • Procjena veličine:   ~{procjena_ukupno} artikala")
+
+    if html_info.get("selektor_kartice"):
+        kd = html_info.get("kartica_detalji", {})
+        pag = html_info.get("paginacija", {})
+        log_print(f"  • Selektor kartice:    {html_info['selektor_kartice']}")
+        log_print(f"  • Unutar kartice:      naslov={kd.get('naslov_sel')} | cijena={kd.get('cijena_sel')} | slika={kd.get('slika_attr')}")
+        if pag.get("format_url"):
+            status_p = "POTVRĐENA" if pag.get("potvrdjeno_str2") else "PROVJERITI (mogući AJAX)"
+            log_print(f"  • Paginacija:          {pag['format_url']} [{status_p}]")
+
+    if prod_sazetak:
+        log_print(f"  • JSON-LD na artiklu:  {'DA (preporučeno za cijenu/zalihu/sliku!)' if prod_sazetak.get('ima_json_ld') else 'NE'}")
+        log_print(f"  • Slika izvor:         {prod_sazetak.get('slika_izvor') or 'nepoznato'}")
+        fifu = prod_sazetak.get("fifu_test")
+        if fifu:
+            if fifu["ok"]:
+                fifu_txt = "✅ OK (HTTP 200 bez Referera)"
+            else:
+                fifu_txt = f"⚠️ PROBLEM (HTTP {fifu['status']} - {fifu['content_type']})"
+            log_print(f"  • FIFU slike (WP):     {fifu_txt}")
+
+    # Popis ključnih rizika / napomena za scraper
+    upozorenja = []
+    if hr_enc_warn:
+        upozorenja.append(f"Eksplicitno dekodiraj tekst kao {enc_preporuka} zbog č/ć/ž/š/đ.")
+    if js_upozorenja:
+        upozorenja.append("Provjeri JS renderiranje (moguće treba Playwright ili XHR endpoint).")
+    if api_detalji.get("genericko_rabljeno"):
+        upozorenja.append("API daje samo 'Rabljeno' — čitaj HTML opis za VG+/NM ocjene.")
+    kd = html_info.get("kartica_detalji", {})
+    if kd.get("ima_akcije") or prod_sazetak.get("ima_akcije"):
+        upozorenja.append("Trgovina koristi akcijske cijene (<del>/<ins>) — čitaj <ins> kad postoji.")
+    if kd.get("lazy_placeholder"):
+        upozorenja.append(f"Slike su lazy-loaded — čitaj atribut '{kd.get('slika_attr')}', ne 'src'.")
+    if kd.get("omjer_ne_vinil", 0) > 0:
+        upozorenja.append("Kategorija miješa CD/kasete/merch s vinilima — dodaj filter za format.")
+    if kd.get("out_of_stock_na_kartici") or prod_sazetak.get("ima_out_of_stock_signal") or api_detalji.get("ima_stock_polje"):
+        upozorenja.append("Filtriraj rasprodane (out-of-stock) artikle prije upisa u CSV.")
+    if html_info.get("paginacija", {}).get("potvrdjeno_str2") is False:
+        upozorenja.append("Paginacija na str. 2 nije vratila nove artikle — provjeri AJAX/XHR zahtjeve u DevTools.")
+
+    if upozorenja:
+        log_print("  ⚠️ KLJUČNE NAPOMENE ZA NOVI SCRAPER:")
+        for u in upozorenja:
+            log_print(f"     - {u}")
+
+    log_print("  📋 Ciljani CSV stupci za Agregator:")
+    log_print("     Naslov,URL_Proizvoda,Cijena,URL_Slike,Tip_Artikla,Stanje_Medija,Stanje_Omota")
+    log_print("=" * 72)
+    log_print("🏁 Scout 3.0 forenzika završena! Izvještaj spremljen u logs/scout_report.log")
+
 
 if __name__ == "__main__":
     izvidac(CILJANI_URL)
