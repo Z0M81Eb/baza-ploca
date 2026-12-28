@@ -1,107 +1,170 @@
-import os
+import cloudscraper
+from bs4 import BeautifulSoup
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urljoin
+import urllib3
+import threading
 import csv
+import os
 import re
 import time
 import html
-import requests
 
-DISCOGS_USER = "Dallas-Records"
-API_INVENTORY_URL = f"https://api.discogs.com/users/{DISCOGS_USER}/inventory"
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+SITE_URL = "https://shop.dallas.si"
 CSV_FILENAME = "dallas_ploce.csv"
+BROJ_NITI = 5
 
-HEADERS = {
-    "User-Agent": "TrazimPlocuBot/3.0",
-    "Accept": "application/json",
-}
+KATEGORIJA_VINIL = f"{SITE_URL}/hr/13-vinyl"
 
-GRADE_MAP = {
-    "mint (m)": "M",
-    "near mint (nm or m-)": "NM",
-    "very good plus (vg+)": "VG+",
-    "very good (vg)": "VG",
-    "good plus (g+)": "G+",
-    "good (g)": "G",
-    "fair (f)": "F",
-    "poor (p)": "P",
-}
+_thread_local = threading.local()
 
+def kreiraj_sesiju():
+    s = cloudscraper.create_scraper(
+        browser={"browser": "chrome", "platform": "windows", "desktop": True}
+    )
+    s.headers.update({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": SITE_URL,
+        "Connection": "keep-alive"
+    })
+    return s
 
-def mapiraj_ocjenu(sirovo, default="Novo"):
-    if not sirovo:
-        return default
-    s = str(sirovo).strip()
-    low = s.lower()
-    if low in GRADE_MAP:
-        return GRADE_MAP[low]
-    if low in ("generic", "not graded", "no cover"):
-        return default
-    m = re.search(r"\b(NM|M-|M|EX\+|EX-|EX|VG\+|VG-|VG|G\+|G-|G|F|P)\b", s.upper())
-    if m:
-        return "NM" if m.group(1) == "M-" else m.group(1)
-    return default
+def dohvati_sesiju():
+    s = getattr(_thread_local, "session", None)
+    if s is None:
+        s = kreiraj_sesiju()
+        _thread_local.session = s
+    return s
 
-
-def je_li_vinil(release):
-    fmt = str(release.get("format", "")).lower()
-    desc = str(release.get("description", "")).lower()
-    tekst = f"{fmt} {desc}"
-
-    vinil_oznake = ['vinyl', 'lp', '12"', '7"', '10"', 'flexi', 'lathe', 'shellac']
-    if any(k in fmt for k in vinil_oznake):
-        return True
-    if not fmt and any(k in desc for k in ['(lp', ' lp', 'vinyl', '7"', '12"']):
-        return True
-    if any(z in fmt for z in ["cd", "cassette", "dvd", "blu-ray", "vhs", "file"]):
-        return False
-    return any(k in tekst for k in ["vinyl", "(lp"])
-
-
-def odredi_tip_artikla(release):
-    fmt = str(release.get("format", "")).upper()
-    desc = str(release.get("description", "")).upper()
-    if '7"' in fmt or "7''" in fmt or "SINGLE" in fmt and '12"' not in fmt and "LP" not in fmt:
-        return 'Singl 7"'
-    if '7"' in desc and "LP" not in desc:
-        return 'Singl 7"'
-    return "LP"
-
-
-def izvuci_sliku(release):
-    images = release.get("images") or []
-    for img in images:
-        uri = str(img.get("uri", "") or img.get("resource_url", "")).strip()
-        if uri and "spacer.gif" not in uri.lower():
-            return uri
-    thumb = str(release.get("thumbnail", "")).strip()
-    if thumb and "spacer.gif" not in thumb.lower():
-        return thumb
-    return ""
-
-
-def sigurni_get(session, url, params=None, max_pokusaja=6, timeout=25):
+def sigurni_get(url, timeout=30, max_pokusaja=4):
     for pokusaj in range(1, max_pokusaja + 1):
         try:
-            r = session.get(url, params=params, timeout=timeout)
-            if r.status_code == 200:
-                rem = r.headers.get("X-Discogs-Ratelimit-Remaining", "")
-                if rem.isdigit() and int(rem) <= 2:
-                    time.sleep(5)
-                return r
-            if r.status_code == 429:
-                ra = r.headers.get("Retry-After", "")
-                wait = int(ra) if ra.isdigit() else 65
-                print(f"   ⏳ Discogs Rate Limit (429) — čekam {wait}s...", flush=True)
-                time.sleep(wait)
-                continue
-            if r.status_code in (401, 403, 404):
-                print(f"   ❌ Discogs API vratio HTTP {r.status_code}: {r.text[:160]}", flush=True)
-                return r
-            time.sleep(3 * pokusaj)
+            s = dohvati_sesiju()
+            r = s.get(url, timeout=timeout)
+            if r.status_code == 200 and len(r.text) > 2000:
+                return r.text
+            time.sleep(1.5 * pokusaj)
+            _thread_local.session = kreiraj_sesiju()
         except Exception as e:
-            print(f"   ⚠️ Mrežna greška ({pokusaj}/{max_pokusaja}): {e}", flush=True)
-            time.sleep(3 * pokusaj)
+            print(f"   ⚠️ Greška spajanja ({pokusaj}/{max_pokusaja}) na {url}: {e}", flush=True)
+            time.sleep(1.5 * pokusaj)
+            _thread_local.session = kreiraj_sesiju()
     return None
 
+def ocisti_naziv(sirovi_naslov):
+    cisti = html.unescape(sirovi_naslov)
+    cisti = cisti.replace("–", "-").replace("—", "-")
+    # Ponekad imaju "- VINYL - 1LP" na kraju, što ćemo maknuti iz naslova
+    cisti = re.sub(r"-\s*VINYL\s*-\s*\d*L?P?", "", cisti, flags=re.IGNORECASE)
+    cisti = re.sub(r"-\s*VINYL", "", cisti, flags=re.IGNORECASE)
+    return " ".join(cisti.split()).strip()
+
+def odredi_tip_artikla(naziv_original):
+    n_up = naziv_original.upper()
+    if any(oznaka in n_up for oznaka in [' 7"', " 7''", " 7″", " 7-INCH", " EP", " SINGLE"]):
+        return 'Singl 7"'
+    if any(oznaka in n_up for oznaka in [' 12"', ' 10"', " LP", " 2LP", " 3LP", " VINYL"]):
+        return "LP"
+    return "LP"
+
+def izvuci_najbolju_sliku(img_el):
+    if not img_el:
+        return ""
+    src = img_el.get("src", "").strip()
+    if not src:
+        src = img_el.get("data-src", "").strip()
+    if src:
+        return urljoin(SITE_URL, src)
+    return ""
+
+def izvuci_cijenu(el):
+    price_el = el.select_one(".product-miniature__price")
+    if price_el:
+        tekst = price_el.get_text(" ", strip=True).upper().replace("€", "").replace("EUR", "").strip()
+        tekst = tekst.replace(".", "").replace(",", ".") if "," in tekst and "." in tekst else tekst.replace(",", ".")
+        m = re.search(r"(\d+(?:\.\d{1,2})?)", tekst)
+        if m:
+            try:
+                val = float(m.group(1))
+                if val > 0:
+                    return f"{val:.2f}"
+            except Exception:
+                pass
+    return "0.00"
+
+def izvuci_broj_stranica(soup):
+    max_str = 1
+    # U PrestaShopu zadnji broj prije "Dalje" gumba je obično max stranica
+    linkovi = soup.select("ul.pagination li.page-item button.js-pager-link")
+    for btn in linkovi:
+        tekst = btn.get_text(strip=True)
+        if tekst.isdigit():
+            max_str = max(max_str, int(tekst))
+        
+        data_url = btn.get("data-ps-data", "")
+        m = re.search(r"page=(\d+)", data_url)
+        if m:
+            max_str = max(max_str, int(m.group(1)))
+    return max_str
+
+def normaliziraj_link(href):
+    if not href:
+        return ""
+    puni = urljoin(SITE_URL, html.unescape(str(href)).strip())
+    return puni.split("?")[0].split("#")[0]
+
+def parsiraj_stranicu(html_tekst):
+    soup = BeautifulSoup(html_tekst, "lxml")
+    stavke = []
+    kartice = soup.select("article.product-miniature")
+    
+    vidjeni_na_stranici = set()
+
+    for k in kartice:
+        title_a = k.select_one(".product-miniature__title")
+        if not title_a:
+            continue
+            
+        link = normaliziraj_link(title_a.get("href", ""))
+        if not link or link in vidjeni_na_stranici:
+            continue
+            
+        original_naslov = title_a.get_text(" ", strip=True)
+        naslov = ocisti_naziv(original_naslov)
+        if not naslov:
+            continue
+
+        cijena = izvuci_cijenu(k)
+        if cijena == "0.00":
+            continue
+
+        slika_url = izvuci_najbolju_sliku(k.select_one("img.product-miniature__image"))
+        stanje = "Novo"  # Dallas ima samo nove ploče
+        tip_artikla = odredi_tip_artikla(original_naslov)
+
+        vidjeni_na_stranici.add(link)
+        red = [naslov, cijena, link, slika_url, stanje, stanje, tip_artikla]
+        stavke.append((link, red))
+
+    max_str = izvuci_broj_stranica(soup)
+    return stavke, len(kartice), max_str
+
+def obradi_stranicu_zadatka(args):
+    url, page = args
+    page_url = f"{url}?page={page}" if page > 1 else url
+    
+    t_start = time.time()
+    html_tekst = sigurni_get(page_url)
+    
+    if not html_tekst:
+        return page, False, [], 0, 1, time.time() - t_start
+        
+    stavke, br_kartica, max_str = parsiraj_stranicu(html_tekst)
+    return page, True, stavke, br_kartica, max_str, time.time() - t_start
 
 def scrape_dallas():
     t_start = time.time()
@@ -114,119 +177,65 @@ def scrape_dallas():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
-                    sve_ploce[row[2]] = row
+                    norm_k = normaliziraj_link(row[2])
+                    row[2] = norm_k
+                    sve_ploce[norm_k] = row
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
-    token = os.environ.get("DISCOGS_TOKEN", "").strip()
-    if not token:
-        print("❌ Greška: DISCOGS_TOKEN nije postavljen u okolini! Zadržavam postojeću bazu.", flush=True)
-        return
+    ukupno_neuspjelih = 0
 
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    session.headers["Authorization"] = f"Discogs token={token}"
+    print(f"\n📂 Analiziram Dallas vinil katalog...", flush=True)
 
-    print(f"\n🚀 Pokrećem službeni Discogs API dohvat za prodavača '{DISCOGS_USER}'...", flush=True)
+    with ThreadPoolExecutor(max_workers=BROJ_NITI) as executor:
+        _, ok1, stavke1, br_kartica1, max_pages, _ = obradi_stranicu_zadatka((KATEGORIJA_VINIL, 1))
+        
+        if not ok1 or br_kartica1 == 0:
+            print("   ❌ Nema pronađenih artikala na prvoj stranici. Prekidam.", flush=True)
+            return
 
-    page = 1
-    total_pages = 1
-    neuspjelih = 0
-
-    while page <= total_pages:
-        t_page = time.time()
-        params = {
-            "status": "For Sale",
-            "per_page": 100,
-            "page": page,
-            "sort": "listed",
-            "sort_order": "desc",
-        }
-        r = sigurni_get(session, API_INVENTORY_URL, params=params)
-        if r is None or r.status_code != 200:
-            neuspjelih += 1
-            break
-
-        data = r.json()
-        pag = data.get("pagination", {})
-        if page == 1:
-            total_pages = max(1, int(pag.get("pages", 1)))
-            print(f"📊 Discogs javlja: {pag.get('items', '?')} artikala kroz {total_pages} stranica.", flush=True)
-
-        listings = data.get("listings", [])
-        if not listings:
-            break
-
-        dodano = 0
-        for item in listings:
-            if str(item.get("status", "")).lower() != "for sale":
-                continue
-
-            release = item.get("release") or {}
-            if not je_li_vinil(release):
-                continue
-
-            link = str(item.get("uri", "")).strip()
-            if not link:
-                listing_id = item.get("id")
-                if not listing_id:
-                    continue
-                link = f"https://www.discogs.com/sell/item/{listing_id}"
-
-            artist = html.unescape(str(release.get("artist", ""))).strip()
-            title = html.unescape(str(release.get("title", ""))).strip()
-            if artist and title:
-                naslov = f"{artist} - {title}"
-            else:
-                naslov = html.unescape(str(release.get("description", ""))).strip()
-            naslov = re.sub(r"\s+", " ", naslov).strip()
-            if not naslov:
-                continue
-
-            price_obj = item.get("price") or {}
-            try:
-                val = float(price_obj.get("value", 0))
-                if val <= 0:
-                    continue
-                cijena = f"{val:.2f}"
-            except Exception:
-                continue
-
-            slika_url = izvuci_sliku(release)
-            if not slika_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
-                slika_url = sve_ploce[link][3]
-
-            comments = str(item.get("comments", "")).lower()
-            medij = mapiraj_ocjenu(item.get("condition", ""), default="M")
-            omot = mapiraj_ocjenu(item.get("sleeve_condition", ""), default=medij)
-            if medij == "M" and ("sealed" in comments or "new" in comments or "novo" in comments):
-                medij = "Novo"
-                omot = "Novo"
-
-            tip_artikla = odredi_tip_artikla(release)
-
-            sve_ploce[link] = [naslov, cijena, link, slika_url, medij, omot, tip_artikla]
+        for link, red in stavke1:
+            sve_ploce[link] = red
             aktivni_linkovi.add(link)
-            dodano += 1
 
-        print(
-            f"   ⚡ Stranica {page}/{total_pages} ({time.time() - t_page:.1f}s): "
-            f"+{dodano} vinila | Ukupno aktivnih: {len(aktivni_linkovi)}",
-            flush=True,
-        )
-        page += 1
-        time.sleep(1.1)
+        print(f"   ✅ Stranica 1/{max_pages}: +{len(stavke1)} artikala.", flush=True)
 
-    if neuspjelih == 0 and len(aktivni_linkovi) >= 5:
+        if max_pages > 1:
+            preostale_stranice = list(range(2, max_pages + 1))
+            
+            for i in range(0, len(preostale_stranice), BROJ_NITI):
+                blok = preostale_stranice[i:i + BROJ_NITI]
+                zadaci = [(KATEGORIJA_VINIL, p) for p in blok]
+                t_blok = time.time()
+
+                rezultati = list(executor.map(obradi_stranicu_zadatka, zadaci))
+                uspjesno_str = 0
+                novih_u_bloku = 0
+
+                for page, ok, stavke, br_kartica, _, _ in rezultati:
+                    if not ok:
+                        ukupno_neuspjelih += 1
+                        continue
+                    uspjesno_str += 1
+                    for link, red in stavke:
+                        if link not in aktivni_linkovi:
+                            novih_u_bloku += 1
+                        sve_ploce[link] = red
+                        aktivni_linkovi.add(link)
+
+                print(
+                    f"   ⚡ Stranice {blok[0]:02d}-{blok[-1]:02d}/{max_pages} "
+                    f"({uspjesno_str}/{len(blok)} OK) za {time.time() - t_blok:.1f}s | "
+                    f"+{novih_u_bloku} novih | Ukupno: {len(aktivni_linkovi)}",
+                    flush=True
+                )
+
+    if ukupno_neuspjelih == 0 and len(aktivni_linkovi) > 50:
         pocetni_broj = len(sve_ploce)
         sve_ploce = {k: v for k, v in sve_ploce.items() if k in aktivni_linkovi}
         obrisano = pocetni_broj - len(sve_ploce)
-        print(f"\n🧹 Sinkronizacija završena! Uklonjeno {obrisano} rasprodanih/starih artikala.", flush=True)
+        print(f"\n🧹 Sinkronizacija završena! Uklonjeno {obrisano} rasprodanih artikala.", flush=True)
     else:
-        print(
-            f"\n⚠️ Oprez: Neuspjelih stranica={neuspjelih}, aktivnih vinila={len(aktivni_linkovi)}. "
-            f"Zadržavam postojeću bazu radi sigurnosti.",
-            flush=True,
-        )
+        print(f"\n⚠️ Oprez: Zabilježeno {ukupno_neuspjelih} neuspjelih stranica. Preskačem brisanje.", flush=True)
 
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
@@ -234,12 +243,7 @@ def scrape_dallas():
             writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
             writer.writerows(sve_ploce.values())
         ukupno_slika = sum(1 for v in sve_ploce.values() if len(v) >= 4 and v[3])
-        print(
-            f"🎉 GOTOVO za {time.time() - t_start:.1f}s! "
-            f"U bazi je {len(sve_ploce)} Dallas ploča (Sa slikom: {ukupno_slika}).",
-            flush=True,
-        )
-
+        print(f"🎉 GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} dostupnih Dallas ploča (Sa slikom: {ukupno_slika}).", flush=True)
 
 if __name__ == "__main__":
     scrape_dallas()
