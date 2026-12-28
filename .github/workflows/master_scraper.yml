@@ -10,6 +10,10 @@ on:
         required: false
         default: 'ALL'
 
+concurrency:
+  group: master-scraper
+  cancel-in-progress: false
+
 jobs:
   # 1. POSAO: Određuje pokrećemo li SVE scrapere paralelno ili samo JEDAN odabrani za testiranje
   discover:
