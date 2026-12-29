@@ -145,6 +145,23 @@ def ocisti_url_slike(raw_url):
     return puni_url.replace(" ", "%20")
 
 
+def je_li_nevinil_artikl(naslov, link):
+    """Preskače CD/DVD/Blu-Ray/kazete koje Cedeterija povremeno greškom svrsta u LP kategoriju."""
+    n = str(naslov or "")
+    u = str(link or "")
+    if re.search(r"\b(grupa\s+cd|cd[\-\s]grupa|cd[\-\s]da)\b", n, re.I):
+        return False
+    if re.search(r"(?:^|[^a-z0-9])(lp\d{0,2}|\d{1,2}\s*x?\s*lp|ep|vinyl|vinil|picture\s*disc|7\"|10\"|12\")(?:[^a-z0-9]|$)", n, re.I):
+        return False
+    if re.search(r"(?:^|[\/\-_])(lp\d{0,2}|\d{1,2}x?lp|ep\d?|vinyl|vinil|7-?inch|12-?inch)(?:[^a-z0-9]|$)", u, re.I):
+        return False
+    if re.search(r"(?:^|[^a-z0-9])(cd\d{0,2}|\d{1,2}\s*x?\s*cd|shm-?cd|sacd|dvd\d{0,2}|\d{1,2}\s*x?\s*dvd|blu-?ray|cassette|kazeta)(?:[^a-z0-9]|$)", n, re.I):
+        return True
+    if re.search(r"-(cd\d{0,2}b?|\d{1,2}cd|dvd\d{0,2}|\d{1,2}dvd|blu-?ray|sacd|cassette|kazeta)(?:$|\/|-(?:blu-?ray|dvd\d*|paper-sleeve|digi|kopiraj|\d+|[a-z0-9]{4,}-\d+))", u, re.I):
+        return True
+    return False
+
+
 def izvuci_cijenu_iz_kartice(kartica):
     # Čitamo isključivo specifičnu klasu cijene proizvoda unutar kartice
     for el in kartica.select("span.price-current, .product-card-current-price, .current-price"):
@@ -231,6 +248,9 @@ def parsiraj_cedeterija_stranicu(html_tekst, postojece_slike):
         if not naslov:
             continue
 
+        if je_li_nevinil_artikl(naslov, link):
+            continue
+
         # 3. Točna cijena
         cijena = izvuci_cijenu_iz_kartice(k)
         if cijena == "0.00":
@@ -269,6 +289,8 @@ def scrape_cedeterija():
             for row in reader:
                 if len(row) >= 7:
                     norm_k = normaliziraj_link_proizvoda(row[2])
+                    if je_li_nevinil_artikl(row[0], norm_k):
+                        continue
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
                     if row[3] and row[3].startswith("http"):
