@@ -1,60 +1,77 @@
+import csv
+import html
+import os
+import re
+import time
 import cloudscraper
 import urllib3
-import csv
-import os
-import time
-import html
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SITE_URL = "https://www.rockmark.hr"
 CSV_FILENAME = "rockmark_ploce.csv"
-
 API_PRODUCTS_URL = f"{SITE_URL}/wp-json/wc/store/v1/products"
-KATEGORIJA_ID = "777"  # ID kategorije "CD / DVD / LP"
+KATEGORIJA_ID = "777"  # Kategorija "CD / DVD / LP"
+
 
 def kreiraj_sesiju():
     s = cloudscraper.create_scraper(
         browser={"browser": "chrome", "platform": "windows", "desktop": True}
     )
     s.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "application/json, text/plain, */*",
         "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Connection": "keep-alive"
+        "Connection": "keep-alive",
     })
     return s
+
+
+def sigurni_get(sesija, url, params=None, max_pokusaja=5, timeout=25):
+    for pokusaj in range(1, max_pokusaja + 1):
+        try:
+            r = sesija.get(url, params=params, timeout=timeout)
+            if r.status_code in (200, 400):
+                return r
+            if r.status_code == 429:
+                ra = r.headers.get("Retry-After", "")
+                wait = int(float(ra)) if ra and ra.replace(".", "", 1).isdigit() else min(15 * pokusaj, 60)
+                time.sleep(wait)
+                continue
+            time.sleep(3 * pokusaj)
+        except Exception:
+            time.sleep(3 * pokusaj)
+    return None
+
 
 def ocisti_naziv(sirovi_naslov):
     cisti = html.unescape(sirovi_naslov)
     cisti = cisti.replace("–", "-").replace("—", "-")
     return " ".join(cisti.split()).strip()
 
+
 def je_li_vinil(naslov):
-    """ Filtar koji iz mješovite kategorije propušta samo ploče """
     n_up = naslov.upper()
-    
-    # Odbacujemo očite CD-ove i DVD-ove
-    if " CD" in n_up or " DVD" in n_up or "(CD)" in n_up or "BLU-RAY" in n_up:
-        return False
-        
-    # Tražimo ključne oznake za vinil
-    oznake_vinila = [" LP", "-LP", "(LP)", "VINYL", "VINIL", " PLOČA", " PLOCA", " 2LP", " 3LP", ' 7"', ' 12"']
-    if any(x in n_up for x in oznake_vinila):
+    if re.search(r"\b(LP|2LP|3LP|VINYL|VINIL)\s*\+\s*(CD|DVD)\b", n_up):
         return True
-        
-    return False
+    if re.search(r"\b(CD|2CD|3CD|DVD|BLU-RAY|KASETA|KAZETA)\b", n_up):
+        return False
+    oznake_vinila = [" LP", "-LP", "(LP)", "VINYL", "VINIL", " PLOČA", " PLOCA", " 2LP", " 3LP", ' 7"', ' 12"']
+    return any(x in n_up for x in oznake_vinila)
+
 
 def odredi_tip_artikla(naziv):
     n_up = naziv.upper()
-    if any(oznaka in n_up for oznaka in [' 7"', " 7''", " 7″", " EP", " SINGLE", ' 10"']):
+    if any(oznaka in n_up for oznaka in [' 7"', " 7''", " 7″", " SINGLE"]):
         return 'Singl 7"'
     return "LP"
+
 
 def scrape_rockmark():
     t_start = time.time()
     sve_ploce = {}
     aktivni_linkovi = set()
+    greske = 0
 
     if os.path.exists(CSV_FILENAME):
         with open(CSV_FILENAME, "r", encoding="utf-8") as f:
@@ -66,97 +83,74 @@ def scrape_rockmark():
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
     sesija = kreiraj_sesiju()
-    print(f"\n🚀 Pokrećem API dohvat Rockmark kataloga (Kat. ID: {KATEGORIJA_ID})...", flush=True)
+    print(f"🚀 Pokrećem API dohvat Rockmark kataloga (Kat. ID: {KATEGORIJA_ID})...", flush=True)
 
     ukupno_stranica = 1
     trenutna_stranica = 1
-    params = {"per_page": 100, "page": 1, "category": KATEGORIJA_ID}
-    dodano_vinila = 0
 
     while trenutna_stranica <= ukupno_stranica:
-        params["page"] = trenutna_stranica
-        t_page = time.time()
-        
-        try:
-            r = sesija.get(API_PRODUCTS_URL, params=params, timeout=20)
-            
-            if r.status_code != 200:
-                print(f"   ❌ Stranica {trenutna_stranica} vratila grešku {r.status_code}. Prekidam.", flush=True)
-                break
-                
-            if trenutna_stranica == 1 and 'X-WP-TotalPages' in r.headers:
-                ukupno_stranica = int(r.headers['X-WP-TotalPages'])
-                total_items = r.headers.get('X-WP-Total', '?')
-                print(f"📂 API JAVLJA: Ukupno {total_items} artikala (CD/DVD/LP mješavina) kroz {ukupno_stranica} stranica.", flush=True)
+        r = sigurni_get(sesija, API_PRODUCTS_URL, params={"per_page": 100, "page": trenutna_stranica, "category": KATEGORIJA_ID})
+        if r is None:
+            greske += 1
+            break
+        if r.status_code == 400:
+            break
 
-            proizvodi = r.json()
-            if not proizvodi:
-                break
+        if trenutna_stranica == 1 and "X-WP-TotalPages" in r.headers:
+            ukupno_stranica = max(1, int(r.headers["X-WP-TotalPages"]))
+            print(f"📂 API JAVLJA: {r.headers.get('X-WP-Total', '?')} artikala kroz {ukupno_stranica} str.", flush=True)
 
-            dodano_na_stranici = 0
-            
-            for p in proizvodi:
-                if not p.get("is_purchasable", True) or not p.get("is_in_stock", True):
+        proizvodi = r.json()
+        if not proizvodi:
+            break
+
+        for p in proizvodi:
+            if not p.get("is_purchasable", True) or not p.get("is_in_stock", True):
+                continue
+
+            naslov = ocisti_naziv(p.get("name", ""))
+            link = (p.get("permalink") or "").strip()
+            if not naslov or not link or not je_li_vinil(naslov):
+                continue
+
+            cijene_blok = p.get("prices") or {}
+            raw_cijena = cijene_blok.get("price") or cijene_blok.get("sale_price") or cijene_blok.get("regular_price") or "0"
+            mu_raw = cijene_blok.get("currency_minor_unit")
+            minor_unit = int(mu_raw) if mu_raw is not None else 2
+            try:
+                val = float(raw_cijena) / (10 ** minor_unit)
+                if val <= 0:
                     continue
+                cijena = f"{val:.2f}"
+            except Exception:
+                continue
 
-                naslov = ocisti_naziv(p.get("name", ""))
-                
-                if not je_li_vinil(naslov):
-                    continue
+            slike = p.get("images") or []
+            slika_url = slike[0].get("src", "") if slike and isinstance(slike, list) else ""
+            if not slika_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
+                slika_url = sve_ploce[link][3]
 
-                cijena = "0.00"
-                cijene_blok = p.get("prices", {})
-                if cijene_blok:
-                    raw_cijena = cijene_blok.get("price", "0")
-                    minor_unit = int(cijene_blok.get("currency_minor_unit", 2))
-                    if str(raw_cijena).isdigit() and int(raw_cijena) > 0:
-                        cijena = f"{int(raw_cijena) / (10 ** minor_unit):.2f}"
+            tip_artikla = odredi_tip_artikla(naslov)
+            sve_ploce[link] = [naslov, cijena, link, slika_url, "Novo", "Novo", tip_artikla]
+            aktivni_linkovi.add(link)
 
-                if cijena == "0.00":
-                    continue
+        trenutna_stranica += 1
+        time.sleep(0.4)
 
-                link = p.get("permalink", "")
-                if not link:
-                    continue
-                
-                slika_url = ""
-                slike = p.get("images", [])
-                if slike and isinstance(slike, list):
-                    slika_url = slike[0].get("src", "")
-
-                tip_artikla = odredi_tip_artikla(naslov)
-                stanje = "Novo"
-
-                red = [naslov, cijena, link, slika_url, stanje, stanje, tip_artikla]
-                sve_ploce[link] = red
-                aktivni_linkovi.add(link)
-                dodano_na_stranici += 1
-                dodano_vinila += 1
-
-            print(f"   ⚡ Stranica {trenutna_stranica}/{ukupno_stranica} obrađena za {time.time() - t_page:.1f}s | Odvojeno vinila: {dodano_na_stranici}", flush=True)
-            trenutna_stranica += 1
-            time.sleep(1)
-            
-        except Exception as e:
-            print(f"   ⚠️ Mrežna greška na stranici {trenutna_stranica}: {e}", flush=True)
-            time.sleep(3)
-            trenutna_stranica += 1
-
-    if len(aktivni_linkovi) > 5:
+    if greske == 0 and len(aktivni_linkovi) > 5:
         pocetni_broj = len(sve_ploce)
         sve_ploce = {k: v for k, v in sve_ploce.items() if k in aktivni_linkovi}
-        obrisano = pocetni_broj - len(sve_ploce)
-        print(f"\n🧹 Sinkronizacija završena! Uklonjeno {obrisano} rasprodanih artikala iz stare baze.", flush=True)
+        print(f"🧹 Očišćeno {pocetni_broj - len(sve_ploce)} rasprodanih artikala.", flush=True)
     else:
-        print(f"\n⚠️ Oprez: Vraćen vrlo mali broj artikala ({len(aktivni_linkovi)}). Preskačem brisanje stare baze.", flush=True)
+        print(f"⚠️ Oprez: Greške={greske}, aktivnih={len(aktivni_linkovi)}. Preskačem brisanje.", flush=True)
 
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
             writer.writerows(sve_ploce.values())
-        ukupno_slika = sum(1 for v in sve_ploce.values() if len(v) >= 4 and v[3])
-        print(f"🎉 GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} Rockmark ploča (Sa slikom: {ukupno_slika}).", flush=True)
+        print(f"🎉 Rockmark GOTOVO za {time.time() - t_start:.1f}s! Ukupno {len(sve_ploce)} ploča.", flush=True)
+
 
 if __name__ == "__main__":
     scrape_rockmark()
