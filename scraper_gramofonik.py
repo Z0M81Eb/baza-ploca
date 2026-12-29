@@ -5,11 +5,6 @@ import re
 import time
 import requests
 
-try:
-    from curl_cffi import requests as cffi_requests
-except Exception:
-    cffi_requests = None
-
 SITE_URL = "https://prodavnicaploca.rs"
 COLLECTION = "sve"
 CSV_FILENAME = "gramofonik_ploce.csv"
@@ -17,37 +12,38 @@ RSD_TO_EUR = 117.15
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
-    "Referer": f"{SITE_URL}/collections/{COLLECTION}",
+    "Accept-Language": "sr-RS,sr;q=0.9,hr;q=0.8,en;q=0.7",
+    "Referer": f"{SITE_URL}/",
 }
 
 
 def kreiraj_sesiju():
-    if cffi_requests is not None:
-        return cffi_requests.Session(impersonate="chrome120")
     s = requests.Session()
     s.headers.update(HEADERS)
     return s
 
 
-def sigurni_get(sesija, url, params=None, pokusaji=6):
+def sigurni_get(sesija, url, params=None, pokusaji=5):
     for i in range(pokusaji):
         try:
             r = sesija.get(url, params=params, headers=HEADERS, timeout=25)
             if r.status_code == 200:
                 return r
             if r.status_code == 429:
-                wait = float(r.headers.get("Retry-After", 0) or (4.0 * (i + 1)))
-                print(f"   ⏳ Shopify 429 rate-limit, čekam {wait:.1f}s...", flush=True)
+                ra = r.headers.get("Retry-After", "")
+                wait = (float(ra) + 3.0) if ra and ra.replace(".", "", 1).isdigit() else (20.0 * (i + 1))
+                wait = min(wait, 75.0)
+                print(f"   ⏳ Shopify 429 rate-limit (pokušaj {i+1}/{pokusaji}), čekam {wait:.1f}s...", flush=True)
                 time.sleep(wait)
                 continue
             if r.status_code in (500, 502, 503, 504):
-                time.sleep(3.0 * (i + 1))
+                time.sleep(4.0 * (i + 1))
                 continue
             print(f"   ⚠️ HTTP {r.status_code} za {url}", flush=True)
             return None
         except Exception as e:
             print(f"   ⚠️ Greška ({i+1}/{pokusaji}): {e}", flush=True)
-            time.sleep(2.5 * (i + 1))
+            time.sleep(3.0 * (i + 1))
     return None
 
 
@@ -85,11 +81,6 @@ def scrape():
 
     sesija = kreiraj_sesiju()
     print("🚀 Pokrećem scraper: Gramofonik / Prodavnica ploča Beograd (Shopify JSON, RSD -> EUR)...", flush=True)
-    try:
-        sesija.get(f"{SITE_URL}/collections/{COLLECTION}", headers=HEADERS, timeout=15)
-        time.sleep(1.2)
-    except Exception:
-        pass
 
     page = 1
     api_url = f"{SITE_URL}/collections/{COLLECTION}/products.json"
@@ -141,7 +132,8 @@ def scrape():
         if len(proizvodi) < 250:
             break
         page += 1
-        time.sleep(1.8)
+        # Sporiji tempo da ne udari Shopify 429 limit
+        time.sleep(8.0)
 
     if greske == 0 and len(aktivni) >= 50:
         prije = len(sve)
