@@ -1,41 +1,69 @@
 === IZVJEŠTAJ RADA: scraper_freebird.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:14
+Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
 ----------------------------------------
-🔎 Automatski otkrivam aktivne vinil kategorije...
+📦 Učitano 12593 postojećih zapisa.
+🔎 Automatski otkrivam aktivne vinil kategorije na Free Birdu...
+🚀 Pokrećem Free Bird paralelni sweep (8 niti, 17 kategorija)...
 
-📂 Analiziram: '10'"'
+📂 Kategorija: '10'"' (LP)
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: '10'''
+📂 Kategorija: '10''' (LP)
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: '12" SINGLE'
+📂 Kategorija: '12" SINGLE' (Maxi 12")
+   📊 Stranica: 5 | Str. 1: +108
+   ⚡ '12" SINGLE': 5/5 str. | Aktivnih: 467
 
-📂 Analiziram: '12" SINGLE + 7"'
+📂 Kategorija: '12" SINGLE + 7"' (Singl 7")
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: '12" VINYL'
+📂 Kategorija: '12" VINYL' (LP)
+   📊 Stranica: 1 | Str. 1: +13
 
-📂 Analiziram: '12", MiniAlbum'
+📂 Kategorija: '12", MiniAlbum' (LP)
+   📊 Stranica: 1 | Str. 1: +10
 
-📂 Analiziram: 'EP'
+📂 Kategorija: 'EP' (Singl 7")
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: 'LP & 12" SINGLE'
+📂 Kategorija: 'LP & 12" SINGLE' (Maxi 12")
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: 'LP + EP'
+📂 Kategorija: 'LP + EP' (Singl 7")
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: 'LP'
+📂 Kategorija: 'LP' (LP)
+   📊 Stranica: 97 | Str. 1: +108
+   ⚡ 'LP': 25/97 str. | Aktivnih: 2975
+   ⚡ 'LP': 50/97 str. | Aktivnih: 5471
+   ⚡ 'LP': 75/97 str. | Aktivnih: 7970
+   ⚡ 'LP': 97/97 str. | Aktivnih: 10100
 
-📂 Analiziram: '12"'
+📂 Kategorija: '12"' (LP)
+   📊 Stranica: 1 | Str. 1: +10
 
-📂 Analiziram: '10"'
+📂 Kategorija: '10"' (LP)
+   📊 Stranica: 2 | Str. 1: +108
+   ⚡ '10"': 2/2 str. | Aktivnih: 10231
 
-📂 Analiziram: '8"'
+📂 Kategorija: '8"' (LP)
+   📊 Stranica: 1 | Str. 1: +9
 
-📂 Analiziram: '7"'
+📂 Kategorija: '7"' (Singl 7")
+   📊 Stranica: 24 | Str. 1: +105
+   ⚡ '7"': 24/24 str. | Aktivnih: 12556
 
-📂 Analiziram: '6"'
+📂 Kategorija: '6"' (LP)
+   📊 Stranica: 1 | Str. 1: +20
 
-📂 Analiziram: '5"'
+📂 Kategorija: '5"' (LP)
+   📊 Stranica: 1 | Str. 1: +13
 
-📂 Analiziram: 'MINI LP'
-🎉 GOTOVO! U bazi je 12593 čistih Freebird vinila.
+📂 Kategorija: 'MINI LP' (LP)
+   📊 Stranica: 1 | Str. 1: +28
+
+🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih ploča.
+🎉 Free Bird GOTOVO za 277.1s! U bazi je 12593 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:57:49 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:13:21 | Kod izlaza: 0

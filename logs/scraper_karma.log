@@ -1,78 +1,19 @@
 === IZVJEŠTAJ RADA: scraper_karma.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:17
+Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
 ----------------------------------------
-Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
-KARMA VINIL: Pokrećem redovito skeniranje, osvježavanje i čišćenje baze...
-Učitano 3969 postojećih ploča iz memorije.
-Skeniram stranicu 1... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 2... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 3... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 4... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 5... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 6... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 7... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 8... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 9... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 10... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 11... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 12... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 13... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 14... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 15... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 16... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 17... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 18... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 19... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 20... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 21... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 22... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 23... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 24... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 25... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 26... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 27... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 28... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 29... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 30... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 31... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 32... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 33... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 34... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 35... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 36... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 37... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 38... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 39... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 40... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 41... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 42... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 43... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 44... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 45... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 46... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 47... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 48... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 49... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 50... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 51... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 52... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 53... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 54... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 55... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 56... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 57... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 58... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 59... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 60... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 61... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 62... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 63... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 64... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 65... -> Pronađeno/ažurirano ploča: 64 (novih linkova: 64)
-Skeniram stranicu 66... -> Pronađeno/ažurirano ploča: 21 (novih linkova: 20)
-Skeniram stranicu 67... -> Nema više proizvoda. Kraj arhive.
+🚀 KARMA VINIL: Pokrećem paralelno skeniranje (čista ?page_number= paginacija)...
+📦 Učitano 4180 postojećih ploča iz memorije.
+   ⚡ Obrađeno do str. 9 | Aktivnih ploča: 576
+   ⚡ Obrađeno do str. 17 | Aktivnih ploča: 1088
+   ⚡ Obrađeno do str. 25 | Aktivnih ploča: 1600
+   ⚡ Obrađeno do str. 33 | Aktivnih ploča: 2112
+   ⚡ Obrađeno do str. 41 | Aktivnih ploča: 2624
+   ⚡ Obrađeno do str. 49 | Aktivnih ploča: 3136
+   ⚡ Obrađeno do str. 57 | Aktivnih ploča: 3648
+   ⚡ Obrađeno do str. 65 | Aktivnih ploča: 4160
+   ⚡ Obrađeno do str. 73 | Aktivnih ploča: 4174
 
-Analiza završena. Obrisano 25 prodanih ploča koje više ne postoje na webshopu.
-Završeno! Baza je ažurna i sadrži 4180 ploča.
+🧹 Sinkronizacija završena! Uklonjeno 7 rasprodanih ploča.
+🎉 Karma Vinil GOTOVO za 58.8s! U bazi je 4174 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:55:43 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:09:42 | Kod izlaza: 0

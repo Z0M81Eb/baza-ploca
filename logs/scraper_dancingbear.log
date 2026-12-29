@@ -1,28 +1,17 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:14
+Vrijeme pokretanja (UTC): 29.12.2026. 12:08:44
 ----------------------------------------
-Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
-DANCING BEAR: Pokrećem filtrirani Vinyl API Sweep (category=Vinyl, instock)...
-Učitano 7277 postojećih ploča iz memorije.
-✅ Pronađena kategorija: Vinyl (ID: 7, count: 11940)
+🚀 DANCING BEAR: Pokrećem brzi paralelni Vinyl API Sweep (per_page=100, instock)...
+📦 Učitano 7236 postojećih ploča iz memorije.
+✅ Pronađena kategorija: Vinyl (ID: 7, count: 11941)
+📊 API javlja: 7236 dostupnih vinila kroz 73 stranica (100/str).
+   ⚡ Obrađeno 15/73 str. | Aktivnih LP: 1491
+   ⚡ Obrađeno 30/73 str. | Aktivnih LP: 2984
+   ⚡ Obrađeno 45/73 str. | Aktivnih LP: 4477
+   ⚡ Obrađeno 60/73 str. | Aktivnih LP: 5968
+   ⚡ Obrađeno 73/73 str. | Aktivnih LP: 7193
 
-=== POKREĆEM SKENIRANJE ===
-📊 API javlja: 7236 dostupnih vinila kroz 290 stranica.
-⚡ Stranica 1/290 -> +25 | Ukupno viđeno: 25
-⚡ Stranica 25/290 -> +25 | Ukupno viđeno: 625
-⚡ Stranica 50/290 -> +25 | Ukupno viđeno: 1250
-⚡ Stranica 75/290 -> +25 | Ukupno viđeno: 1875
-⚡ Stranica 100/290 -> +25 | Ukupno viđeno: 2500
-⚡ Stranica 125/290 -> +25 | Ukupno viđeno: 3125
-⚡ Stranica 150/290 -> +25 | Ukupno viđeno: 3750
-⚡ Stranica 175/290 -> +25 | Ukupno viđeno: 4375
-⚡ Stranica 200/290 -> +25 | Ukupno viđeno: 5000
-⚡ Stranica 225/290 -> +25 | Ukupno viđeno: 5625
-⚡ Stranica 250/290 -> +25 | Ukupno viđeno: 6250
-⚡ Stranica 275/290 -> +25 | Ukupno viđeno: 6875
-⚡ Stranica 290/290 -> +11 | Ukupno viđeno: 7236
-
-Analiza završena. Obrisano 44 prodanih ploča koje više ne postoje na webshopu.
-Završeno za 411.7s! Baza je ažurna i sadrži 7236 ploča.
+🧹 Sinkronizacija završena! Uklonjeno 43 rasprodanih ploča.
+🎉 Dancing Bear GOTOVO za 32.7s! U bazi je 7193 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:59:05 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:09:16 | Kod izlaza: 0

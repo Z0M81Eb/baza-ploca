@@ -1,16 +1,12 @@
 === IZVJEŠTAJ RADA: scraper_crorec.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:23
+Vrijeme pokretanja (UTC): 29.12.2026. 12:08:45
 ----------------------------------------
-📦 Učitano 177 postojećih zapisa iz crorec_ploce.csv.
+📦 Učitano 176 postojećih zapisa iz crorec_ploce.csv.
 🔎 Pretražujem API za kategoriju 'Vinil' na Croatia Recordsu...
   ✅ Pronađena kategorija: VINIL (ID: 37)
-
-🚀 Pokrećem WooCommerce API dohvat vinila...
-📂 API JAVLJA: Ukupno 176 artikala kroz 2 stranica.
-   ⚡ Stranica 1/2 obrađena za 0.9s (+100 dostupnih).
-   ⚡ Stranica 2/2 obrađena za 0.7s (+76 dostupnih).
-
-🧹 Sinkronizacija završena! Uklonjeno 1 rasprodanih artikala iz stare baze.
-🎉 GOTOVO za 4.5s! U bazi je 176 dostupnih ploča iz CroReca (Sa slikom: 175).
+🚀 Pokrećem WooCommerce API dohvat (Croatia Records)...
+📂 API JAVLJA: 176 artikala kroz 2 str.
+🧹 Očišćeno 0 rasprodanih artikala.
+🎉 Croatia Records GOTOVO za 3.8s! Ukupno 176 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:52:27 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:08:49 | Kod izlaza: 0

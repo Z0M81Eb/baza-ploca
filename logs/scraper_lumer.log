@@ -1,33 +1,15 @@
 === IZVJEŠTAJ RADA: scraper_lumer.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:04:03
+Vrijeme pokretanja (UTC): 29.12.2026. 12:08:44
 ----------------------------------------
-🚀 POKREĆEM LUMER SHOP SCRAPER (API + HTML Auto-Discovery)...
+🚀 POKREĆEM LUMER SHOP SCRAPER (Brzi kategorizirani WC Store API)...
 📦 Učitano 10 postojećih ploča.
-
---- 📡 Pokušavam brzi WooCommerce Store API ---
-API Stranica 1 -> Preuzeto ploča: 0
-API Stranica 2 -> Preuzeto ploča: 0
-API Stranica 3 -> Preuzeto ploča: 1
-API Stranica 4 -> Preuzeto ploča: 0
-API Stranica 5 -> Preuzeto ploča: 0
-API Stranica 6 -> Preuzeto ploča: 0
-API Stranica 7 -> Preuzeto ploča: 0
-API Stranica 8 -> Preuzeto ploča: 3
-API Stranica 9 -> Preuzeto ploča: 0
-API Stranica 10 -> Preuzeto ploča: 1
-API Stranica 11 -> Preuzeto ploča: 4
-API Stranica 12 -> Preuzeto ploča: 1
-API Stranica 13 -> Preuzeto ploča: 0
-API Stranica 14 -> Preuzeto ploča: 0
-API Stranica 15 -> Preuzeto ploča: 0
-API Stranica 16 -> Preuzeto ploča: 0
-API Stranica 17 -> Preuzeto ploča: 0
-API Stranica 18 -> Preuzeto ploča: 0
-API Stranica 19 -> Preuzeto ploča: 0
-API Stranica 20 -> Preuzeto ploča: 0
-API Stranica 21 -> Preuzeto ploča: 0
-
-🧹 Sinkronizacija prodanih ploča uspješna (Obrisano: 0 starih).
-🎉 GOTOVO! Ukupno u CSV-u: 10 Lumer ploča.
+  ✅ Pronađena kategorija: Music (ID: 309, count: 411)
+   ⚡ Kat 309 | Str. 1 -> dostupnih LP: 12
+   ⚡ Kat 309 | Str. 2 -> dostupnih LP: 7
+   ⚡ Kat 309 | Str. 3 -> dostupnih LP: 1
+   ⚡ Kat 309 | Str. 4 -> dostupnih LP: 2
+   ⚡ Kat 309 | Str. 5 -> dostupnih LP: 0
+🧹 Obrisano 2 rasprodanih artikala.
+🎉 Lumer Shop GOTOVO za 13.1s! Ukupno: 22 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:05:00 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:08:57 | Kod izlaza: 0

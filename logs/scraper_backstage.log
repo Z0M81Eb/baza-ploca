@@ -1,49 +1,17 @@
 === IZVJEŠTAJ RADA: scraper_backstage.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:18
+Vrijeme pokretanja (UTC): 29.12.2026. 12:10:59
 ----------------------------------------
-📦 Učitano 3325 postojećih zapisa iz backstage_ploce.csv.
-🔎 Tražim ID WooCommerce kategorije za gramofonske ploče...
+📦 Učitano 3308 postojećih zapisa iz backstage_ploce.csv.
+🔎 Tražim ID WooCommerce kategorije za gramofonske ploče (Backstage)...
 ✅ Pronađena kategorija: GRAMOFONSKE PLOČE (ID: 81)
+🚀 Pokrećem paralelni WooCommerce API dohvat (Backstage Records)...
+📊 API javlja: 3477 artikala kroz 35 stranica.
+   ⚡ Obrađeno 10/35 str. | Aktivnih: 950
+   ⚡ Obrađeno 20/35 str. | Aktivnih: 1884
+   ⚡ Obrađeno 30/35 str. | Aktivnih: 2844
+   ⚡ Obrađeno 35/35 str. | Aktivnih: 3303
 
-🚀 Pokrećem WooCommerce API dohvat ploča...
-📊 API javlja: 3481 artikala kroz 35 stranica.
-   ⚡ Stranica 1/35 obrađena za 2.3s (+96 dostupnih).
-   ⚡ Stranica 2/35 obrađena za 1.9s (+97 dostupnih).
-   ⚡ Stranica 3/35 obrađena za 1.6s (+97 dostupnih).
-   ⚡ Stranica 4/35 obrađena za 1.6s (+99 dostupnih).
-   ⚡ Stranica 5/35 obrađena za 1.5s (+98 dostupnih).
-   ⚡ Stranica 6/35 obrađena za 1.8s (+98 dostupnih).
-   ⚡ Stranica 7/35 obrađena za 1.8s (+90 dostupnih).
-   ⚡ Stranica 8/35 obrađena za 1.8s (+89 dostupnih).
-   ⚡ Stranica 9/35 obrađena za 1.5s (+94 dostupnih).
-   ⚡ Stranica 10/35 obrađena za 1.5s (+93 dostupnih).
-   ⚡ Stranica 11/35 obrađena za 1.6s (+93 dostupnih).
-   ⚡ Stranica 12/35 obrađena za 1.6s (+93 dostupnih).
-   ⚡ Stranica 13/35 obrađena za 1.8s (+95 dostupnih).
-   ⚡ Stranica 14/35 obrađena za 1.9s (+91 dostupnih).
-   ⚡ Stranica 15/35 obrađena za 1.9s (+96 dostupnih).
-   ⚡ Stranica 16/35 obrađena za 1.7s (+91 dostupnih).
-   ⚡ Stranica 17/35 obrađena za 1.7s (+95 dostupnih).
-   ⚡ Stranica 18/35 obrađena za 1.7s (+91 dostupnih).
-   ⚡ Stranica 19/35 obrađena za 1.5s (+95 dostupnih).
-   ⚡ Stranica 20/35 obrađena za 1.8s (+94 dostupnih).
-   ⚡ Stranica 21/35 obrađena za 1.9s (+94 dostupnih).
-   ⚡ Stranica 22/35 obrađena za 1.9s (+98 dostupnih).
-   ⚡ Stranica 23/35 obrađena za 1.8s (+98 dostupnih).
-   ⚡ Stranica 24/35 obrađena za 2.1s (+88 dostupnih).
-   ⚡ Stranica 25/35 obrađena za 2.7s (+94 dostupnih).
-   ⚡ Stranica 26/35 obrađena za 2.2s (+99 dostupnih).
-   ⚡ Stranica 27/35 obrađena za 2.2s (+96 dostupnih).
-   ⚡ Stranica 28/35 obrađena za 1.8s (+98 dostupnih).
-   ⚡ Stranica 29/35 obrađena za 1.8s (+98 dostupnih).
-   ⚡ Stranica 30/35 obrađena za 2.3s (+97 dostupnih).
-   ⚡ Stranica 31/35 obrađena za 2.0s (+99 dostupnih).
-   ⚡ Stranica 32/35 obrađena za 2.7s (+98 dostupnih).
-   ⚡ Stranica 33/35 obrađena za 1.9s (+98 dostupnih).
-   ⚡ Stranica 34/35 obrađena za 1.8s (+96 dostupnih).
-   ⚡ Stranica 35/35 obrađena za 1.7s (+72 dostupnih).
-
-🧹 Sinkronizacija završena! Uklonjeno 19 rasprodanih artikala.
-🎉 GOTOVO za 67.2s! U bazi je 3308 dostupnih ploča (Sa slikom: 3308).
+🧹 Sinkronizacija završena! Uklonjeno 5 rasprodanih artikala.
+🎉 Backstage Records GOTOVO za 40.8s! U bazi je 3303 ploča (Sa slikom: 3303).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:53:25 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 12:11:40 | Kod izlaza: 0
