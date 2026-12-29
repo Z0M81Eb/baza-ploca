@@ -142,7 +142,8 @@ def parsiraj_stranicu(html_tekst):
         if cijena == "0.00":
             continue
 
-        slika_url = izvuci_najbolju_sliku(k.select_one("img.product-miniature__image"))
+        # shop.dallas.si blokira slike s Cloudflare 403 za vanjske stranice -> ostavi prazno za Cross-CSV / Discogs Bot
+        slika_url = ""
         stanje = "Novo"  # Dallas ima samo nove ploče
         tip_artikla = odredi_tip_artikla(original_naslov)
 
@@ -169,6 +170,7 @@ def obradi_stranicu_zadatka(args):
 def scrape_dallas():
     t_start = time.time()
     sve_ploce = {}
+    postojece_slike = {}
     aktivni_linkovi = set()
 
     if os.path.exists(CSV_FILENAME):
@@ -180,6 +182,8 @@ def scrape_dallas():
                     norm_k = normaliziraj_link(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
+                    if len(row) >= 4 and row[3].startswith("http") and "shop.dallas.si" not in row[3].lower():
+                        postojece_slike[norm_k] = row[3].strip()
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
     ukupno_neuspjelih = 0
@@ -194,6 +198,8 @@ def scrape_dallas():
             return
 
         for link, red in stavke1:
+            if not red[3] and link in postojece_slike:
+                red[3] = postojece_slike[link]
             sve_ploce[link] = red
             aktivni_linkovi.add(link)
 
@@ -217,6 +223,8 @@ def scrape_dallas():
                         continue
                     uspjesno_str += 1
                     for link, red in stavke:
+                        if not red[3] and link in postojece_slike:
+                            red[3] = postojece_slike[link]
                         if link not in aktivni_linkovi:
                             novih_u_bloku += 1
                         sve_ploce[link] = red
