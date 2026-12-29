@@ -14,7 +14,7 @@ DISCOGS_TOKEN = os.environ.get("DISCOGS_TOKEN", "").strip()
 MAX_DNEVNI_UPITI = int(os.environ.get("MAX_UPITI", "1500") or "1500")
 TARGET_CSV = os.environ.get("TARGET_CSV", "ALL").strip()
 
-OLD_PLACEHOLDER_MARKERS = ("tvoja-domena.hr", "spacer.gif", "woocommerce-placeholder")
+OLD_PLACEHOLDER_MARKERS = ("tvoja-domena.hr", "spacer.gif", "woocommerce-placeholder", "shop.dallas.si")
 REF_FRAGMENT = "#tp-ref=1"
 NOT_FOUND_CACHE_PATH = os.path.join("logs", "discogs_not_found.json")
 NOT_FOUND_TTL_DAYS = 30
