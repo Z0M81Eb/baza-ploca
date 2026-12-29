@@ -31,18 +31,24 @@ jobs:
           if [ -z "$TARGET" ] || [ "$TARGET" = "ALL" ]; then
             SCRIPTS=$(ls scraper_*.py | jq -R -s -c 'split("\n")[:-1]')
           else
-            # Ako korisnik upiše samo "ezop", automatski pretvori u "scraper_ezop.py"
-            if [[ "$TARGET" != scraper_* ]]; then
-              TARGET="scraper_${TARGET}"
-            fi
-            if [[ "$TARGET" != *.py ]]; then
-              TARGET="${TARGET}.py"
-            fi
-            if [ ! -f "$TARGET" ]; then
-              echo "GREŠKA: Skripta $TARGET ne postoji u repozitoriju!"
-              exit 1
-            fi
-            SCRIPTS=$(echo "$TARGET" | jq -R -s -c 'split("\n")[:-1]')
+            LIST=""
+            IFS=',' read -ra PARTS <<< "$TARGET"
+            for PART in "${PARTS[@]}"; do
+              PART=$(echo "$PART" | xargs)
+              [ -z "$PART" ] && continue
+              if [[ "$PART" != scraper_* ]]; then
+                PART="scraper_${PART}"
+              fi
+              if [[ "$PART" != *.py ]]; then
+                PART="${PART}.py"
+              fi
+              if [ ! -f "$PART" ]; then
+                echo "GREŠKA: Skripta $PART ne postoji u repozitoriju!"
+                exit 1
+              fi
+              LIST="${LIST}${PART}"$'\n'
+            done
+            SCRIPTS=$(printf "%s" "$LIST" | jq -R -s -c 'split("\n")[:-1]')
           fi
           echo "Pokrećem skripte: $SCRIPTS"
           echo "matrix=$SCRIPTS" >> $GITHUB_OUTPUT
