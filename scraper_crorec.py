@@ -1,16 +1,15 @@
+import csv
+import html
+import os
+import re
+import time
 import cloudscraper
 import urllib3
-import csv
-import os
-import time
-import html
-import re
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SITE_URL = "https://webshop.crorec.hr"
 CSV_FILENAME = "crorec_ploce.csv"
-
 API_PRODUCTS_URL = f"{SITE_URL}/wp-json/wc/store/v1/products"
 API_CATEGORIES_URL = f"{SITE_URL}/wp-json/wc/store/v1/products/categories"
 
@@ -20,58 +19,76 @@ def kreiraj_sesiju():
         browser={"browser": "chrome", "platform": "windows", "desktop": True}
     )
     s.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "application/json, text/plain, */*",
         "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Connection": "keep-alive"
+        "Connection": "keep-alive",
     })
     return s
 
 
+def sigurni_get(sesija, url, params=None, max_pokusaja=5, timeout=25):
+    for pokusaj in range(1, max_pokusaja + 1):
+        try:
+            r = sesija.get(url, params=params, timeout=timeout)
+            if r.status_code in (200, 400):
+                return r
+            if r.status_code == 429:
+                ra = r.headers.get("Retry-After", "")
+                wait = int(float(ra)) if ra and ra.replace(".", "", 1).isdigit() else min(15 * pokusaj, 60)
+                time.sleep(wait)
+                continue
+            time.sleep(3 * pokusaj)
+        except Exception:
+            time.sleep(3 * pokusaj)
+    return None
+
+
 def ocisti_naziv(sirovi_naslov):
-    """ Uklanja HTML entitete (poput &#8211;) i nepotrebne razmake """
     cisti = html.unescape(sirovi_naslov)
     cisti = cisti.replace("–", "-").replace("—", "-")
-    # Ponekad imaju (LP) u naslovu, možemo ga ostaviti ili obrisati, ali zbog točnosti baze bolje je ostaviti.
     return " ".join(cisti.split()).strip()
 
 
+def je_nevinil(naslov):
+    n = naslov.lower()
+    if re.search(r"\b(lp|2lp|3lp|vinyl|vinil)\s*\+\s*(cd|dvd|blu-?ray)\b", n):
+        return False
+    if re.search(r"\b(cd|2cd|3cd|dvd|blu-?ray|usb|knjiga|majica|kalendar)\b", n):
+        if not re.search(r"\b(lp|2lp|3lp|vinyl|vinil|ac/dc)\b", n):
+            return True
+    return False
+
+
 def odredi_tip_artikla(naziv):
-    """ Određuje format (LP ili Singl) iz naslova """
     n_up = naziv.upper()
-    if any(oznaka in n_up for oznaka in [' 7"', " 7''", " 7″", " EP", " SINGLE", ' 10"']):
+    if any(oznaka in n_up for oznaka in [' 7"', " 7''", " 7″", " SINGLE"]):
         return 'Singl 7"'
     return "LP"
 
 
 def otkrij_vinil_kategoriju(sesija):
     print("🔎 Pretražujem API za kategoriju 'Vinil' na Croatia Recordsu...", flush=True)
-    kat_id = None
-    try:
-        r = sesija.get(f"{API_CATEGORIES_URL}?per_page=100", timeout=15)
-        if r.status_code == 200:
-            kategorije = r.json()
-            for kat in kategorije:
+    r = sigurni_get(sesija, API_CATEGORIES_URL, params={"per_page": 100})
+    if r is not None and r.status_code == 200:
+        try:
+            for kat in r.json():
                 slug = kat.get("slug", "").lower()
                 ime = kat.get("name", "")
-                
-                # Tražimo točno kategoriju "vinil" kako bismo izbjegli CD-ove
                 if slug == "vinil" or "vinil" in ime.lower():
-                    kat_id = kat['id']
-                    print(f"  ✅ Pronađena kategorija: {ime} (ID: {kat_id})", flush=True)
-                    break
-    except Exception as e:
-        print(f"⚠️ Greška pri API dohvatu kategorija: {e}", flush=True)
-    
-    return kat_id
+                    print(f"  ✅ Pronađena kategorija: {ime} (ID: {kat['id']})", flush=True)
+                    return kat["id"]
+        except Exception as e:
+            print(f"⚠️ Greška pri API dohvatu kategorija: {e}", flush=True)
+    return None
 
 
 def scrape_crorec():
     t_start = time.time()
     sve_ploce = {}
     aktivni_linkovi = set()
+    greske = 0
 
-    # Učitavanje postojeće baze radi sinkronizacije (brisanje prodanog)
     if os.path.exists(CSV_FILENAME):
         with open(CSV_FILENAME, "r", encoding="utf-8") as f:
             reader = csv.reader(f)
@@ -83,102 +100,77 @@ def scrape_crorec():
 
     sesija = kreiraj_sesiju()
     kat_id = otkrij_vinil_kategoriju(sesija)
-    
     if not kat_id:
-        print("❌ Nisam uspio detektirati vinil kategoriju iz API-ja! Prekidam rad.", flush=True)
+        print("❌ Nisam uspio detektirati vinil kategoriju — zadržavam staru bazu.", flush=True)
         return
 
-    print(f"\n🚀 Pokrećem WooCommerce API dohvat vinila...", flush=True)
+    print("🚀 Pokrećem WooCommerce API dohvat (Croatia Records)...", flush=True)
 
     ukupno_stranica = 1
     trenutna_stranica = 1
-    params = {"per_page": 100, "page": 1, "category": str(kat_id)}
 
     while trenutna_stranica <= ukupno_stranica:
-        params["page"] = trenutna_stranica
-        t_page = time.time()
-        
-        try:
-            r = sesija.get(API_PRODUCTS_URL, params=params, timeout=20)
-            
-            if r.status_code != 200:
-                print(f"   ❌ Stranica {trenutna_stranica} vratila grešku {r.status_code}. Prekidam.", flush=True)
-                break
-                
-            if trenutna_stranica == 1 and 'X-WP-TotalPages' in r.headers:
-                ukupno_stranica = int(r.headers['X-WP-TotalPages'])
-                total_items = r.headers.get('X-WP-Total', '?')
-                print(f"📂 API JAVLJA: Ukupno {total_items} artikala kroz {ukupno_stranica} stranica.", flush=True)
+        r = sigurni_get(sesija, API_PRODUCTS_URL, params={"per_page": 100, "page": trenutna_stranica, "category": str(kat_id)})
+        if r is None:
+            greske += 1
+            break
+        if r.status_code == 400:
+            break
 
-            proizvodi = r.json()
-            if not proizvodi:
-                break
+        if trenutna_stranica == 1 and "X-WP-TotalPages" in r.headers:
+            ukupno_stranica = max(1, int(r.headers["X-WP-TotalPages"]))
+            print(f"📂 API JAVLJA: {r.headers.get('X-WP-Total', '?')} artikala kroz {ukupno_stranica} str.", flush=True)
 
-            dodano_na_stranici = 0
-            
-            for p in proizvodi:
-                # Preskačemo neraspoložive ploče
-                if not p.get("is_purchasable", True) or not p.get("is_in_stock", True):
+        proizvodi = r.json()
+        if not proizvodi:
+            break
+
+        for p in proizvodi:
+            if not p.get("is_purchasable", True) or not p.get("is_in_stock", True):
+                continue
+
+            naslov = ocisti_naziv(p.get("name", ""))
+            link = (p.get("permalink") or "").strip()
+            if not naslov or not link or je_nevinil(naslov):
+                continue
+
+            cijene_blok = p.get("prices") or {}
+            raw_cijena = cijene_blok.get("price") or cijene_blok.get("sale_price") or cijene_blok.get("regular_price") or "0"
+            mu_raw = cijene_blok.get("currency_minor_unit")
+            minor_unit = int(mu_raw) if mu_raw is not None else 2
+            try:
+                val = float(raw_cijena) / (10 ** minor_unit)
+                if val <= 0:
                     continue
+                cijena = f"{val:.2f}"
+            except Exception:
+                continue
 
-                cijena = "0.00"
-                cijene_blok = p.get("prices", {})
-                if cijene_blok:
-                    raw_cijena = cijene_blok.get("price", "0")
-                    minor_unit = int(cijene_blok.get("currency_minor_unit", 2))
-                    if raw_cijena.isdigit() and int(raw_cijena) > 0:
-                        cijena = f"{int(raw_cijena) / (10 ** minor_unit):.2f}"
+            slike = p.get("images") or []
+            slika_url = slike[0].get("src", "") if slike and isinstance(slike, list) else ""
+            if not slika_url and link in sve_ploce and len(sve_ploce[link]) >= 4:
+                slika_url = sve_ploce[link][3]
 
-                if cijena == "0.00":
-                    continue
+            tip_artikla = odredi_tip_artikla(naslov)
+            sve_ploce[link] = [naslov, cijena, link, slika_url, "Novo", "Novo", tip_artikla]
+            aktivni_linkovi.add(link)
 
-                link = p.get("permalink", "")
-                if not link:
-                    continue
-                
-                naslov = ocisti_naziv(p.get("name", ""))
-                
-                slika_url = ""
-                slike = p.get("images", [])
-                if slike and isinstance(slike, list):
-                    slika_url = slike[0].get("src", "")
+        trenutna_stranica += 1
+        time.sleep(0.4)
 
-                tip_artikla = odredi_tip_artikla(naslov)
-                
-                # Croatia Records prodaje isključivo nova izdanja
-                stanje = "Novo"
-
-                red = [naslov, cijena, link, slika_url, stanje, stanje, tip_artikla]
-                sve_ploce[link] = red
-                aktivni_linkovi.add(link)
-                dodano_na_stranici += 1
-
-            print(f"   ⚡ Stranica {trenutna_stranica}/{ukupno_stranica} obrađena za {time.time() - t_page:.1f}s (+{dodano_na_stranici} dostupnih).", flush=True)
-            trenutna_stranica += 1
-            time.sleep(1) # Poštedimo njihov server
-            
-        except Exception as e:
-            print(f"   ⚠️ Mrežna greška na stranici {trenutna_stranica}: {e}", flush=True)
-            time.sleep(3)
-            trenutna_stranica += 1
-
-    # Čišćenje rasprodanih artikala (sinkronizacija)
-    if len(aktivni_linkovi) > 20:
+    if greske == 0 and len(aktivni_linkovi) > 20:
         pocetni_broj = len(sve_ploce)
         sve_ploce = {k: v for k, v in sve_ploce.items() if k in aktivni_linkovi}
-        obrisano = pocetni_broj - len(sve_ploce)
-        print(f"\n🧹 Sinkronizacija završena! Uklonjeno {obrisano} rasprodanih artikala iz stare baze.", flush=True)
+        print(f"🧹 Očišćeno {pocetni_broj - len(sve_ploce)} rasprodanih artikala.", flush=True)
     else:
-        print(f"\n⚠️ Oprez: API je vratio vrlo mali broj artikala ({len(aktivni_linkovi)}). Preskačem brisanje za svaki slučaj.", flush=True)
+        print(f"⚠️ Oprez: Greške={greske}, aktivnih={len(aktivni_linkovi)}. Preskačem brisanje.", flush=True)
 
-    # Zapis u CSV
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
             writer.writerows(sve_ploce.values())
-        ukupno_slika = sum(1 for v in sve_ploce.values() if len(v) >= 4 and v[3])
-        print(f"🎉 GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} dostupnih ploča iz CroReca (Sa slikom: {ukupno_slika}).", flush=True)
+        print(f"🎉 Croatia Records GOTOVO za {time.time() - t_start:.1f}s! Ukupno {len(sve_ploce)} ploča.", flush=True)
 
 
 if __name__ == "__main__":
