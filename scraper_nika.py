@@ -9,13 +9,17 @@ import requests
 from bs4 import BeautifulSoup
 
 try:
+    import cloudscraper
+except Exception:
+    cloudscraper = None
+
+try:
     from curl_cffi import requests as cffi_requests
 except Exception:
     cffi_requests = None
 
 SITE_URL = "https://www.nika.si"
 CSV_FILENAME = "nika_ploce.csv"
-# 6=LP, 7=LP2, 8=LP3, 9=LPS (isključivo stock/1 = Na zalogi!)
 LP_FORMATS = [
     (6, "LP"),
     (7, "LP"),
@@ -24,29 +28,56 @@ LP_FORMATS = [
 ]
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept-Language": "sl,hr;q=0.9,en;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "sl-SI,sl;q=0.9,hr;q=0.8,en;q=0.7",
 }
 
+ACTIVE_BACKEND = "requests"
 
-def kreiraj_sesiju():
-    if cffi_requests is not None:
-        return cffi_requests.Session(impersonate="chrome120")
+
+def napravi_klijent(backend):
+    if backend == "curl_cffi" and cffi_requests is not None:
+        return cffi_requests.Session(impersonate="chrome124")
+    if backend == "cloudscraper" and cloudscraper is not None:
+        return cloudscraper.create_scraper()
     s = requests.Session()
     s.headers.update(HEADERS)
     return s
 
 
+def odaberi_backend(test_url):
+    global ACTIVE_BACKEND
+    for b in ["requests", "cloudscraper", "curl_cffi"]:
+        if b == "cloudscraper" and cloudscraper is None:
+            continue
+        if b == "curl_cffi" and cffi_requests is None:
+            continue
+        try:
+            s = napravi_klijent(b)
+            r = s.get(test_url, headers=HEADERS, timeout=25)
+            has_cards = "product-card" in (r.text or "")
+            if r.status_code == 200 and has_cards:
+                ACTIVE_BACKEND = b
+                print(f"✅ Aktivan backend: {b} (HTTP 200, len={len(r.text)})", flush=True)
+                return r.text
+            snippet = re.sub(r"\s+", " ", (r.text or "")[:160])
+            print(f"   ⚠️ Backend {b}: HTTP {r.status_code} | has_cards={has_cards} | len={len(r.text or '')} | {snippet}", flush=True)
+        except Exception as e:
+            print(f"   ⚠️ Backend {b} greška: {e}", flush=True)
+    return None
+
+
 def dohvati_html(url, pokusaji=4):
-    sesija = kreiraj_sesiju()
+    sesija = napravi_klijent(ACTIVE_BACKEND)
     for i in range(pokusaji):
         try:
             r = sesija.get(url, headers=HEADERS, timeout=25)
-            if r.status_code == 200:
+            if r.status_code == 200 and "product-card" in r.text:
                 return r.text
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(2.5 * (i + 1))
                 continue
-            return None
+            return r.text if r.status_code == 200 else None
         except Exception:
             time.sleep(2.0 * (i + 1))
     return None
@@ -117,10 +148,15 @@ def scrape():
                     sve[row[2]] = row
 
     print("🚀 Pokrećem scraper: Nika Records Ljubljana (HTML LP/LP2/LP3/LPS na zalihi, EUR)...", flush=True)
+    first_fmt_url = f"{SITE_URL}/Ponudba/type/24/format/6/stock/1/"
+    first_probe = odaberi_backend(first_fmt_url)
+    if not first_probe:
+        print("❌ Nika.si nije dostupna s ovog runnera, zadržavam postojeću bazu.", flush=True)
+        return
 
-    for fmt_id, default_tip in LP_FORMATS:
+    for idx, (fmt_id, default_tip) in enumerate(LP_FORMATS):
         base_url = f"{SITE_URL}/Ponudba/type/24/format/{fmt_id}/stock/1/"
-        first_html = dohvati_html(base_url)
+        first_html = first_probe if idx == 0 else dohvati_html(base_url)
         if not first_html:
             greske += 1
             print(f"   ⚠️ Format {fmt_id} nije dostupan.", flush=True)
