@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_rockmark.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:58:00
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:16
 ----------------------------------------
 📦 Učitano 31 postojećih zapisa iz rockmark_ploce.csv.
 
@@ -8,6 +8,6 @@ Vrijeme pokretanja (UTC): 28.12.2026. 08:58:00
    ⚡ Stranica 1/1 obrađena za 1.6s | Odvojeno vinila: 31
 
 🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala iz stare baze.
-🎉 GOTOVO za 2.6s! U bazi je 31 Rockmark ploča (Sa slikom: 31).
+🎉 GOTOVO za 2.7s! U bazi je 31 Rockmark ploča (Sa slikom: 31).
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 08:58:03 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:52:19 | Kod izlaza: 0

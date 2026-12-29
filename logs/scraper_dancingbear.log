@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:58:15
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:14
 ----------------------------------------
 Trenutna radna mapa: /home/runner/work/baza-ploca/baza-ploca
 DANCING BEAR: Pokrećem filtrirani Vinyl API Sweep (category=Vinyl, instock)...
@@ -7,22 +7,22 @@ Učitano 7277 postojećih ploča iz memorije.
 ✅ Pronađena kategorija: Vinyl (ID: 7, count: 11940)
 
 === POKREĆEM SKENIRANJE ===
-📊 API javlja: 7277 dostupnih vinila kroz 292 stranica.
-⚡ Stranica 1/292 -> +25 | Ukupno viđeno: 25
-⚡ Stranica 25/292 -> +25 | Ukupno viđeno: 625
-⚡ Stranica 50/292 -> +25 | Ukupno viđeno: 1250
-⚡ Stranica 75/292 -> +25 | Ukupno viđeno: 1875
-⚡ Stranica 100/292 -> +25 | Ukupno viđeno: 2500
-⚡ Stranica 125/292 -> +25 | Ukupno viđeno: 3125
-⚡ Stranica 150/292 -> +25 | Ukupno viđeno: 3750
-⚡ Stranica 175/292 -> +25 | Ukupno viđeno: 4375
-⚡ Stranica 200/292 -> +25 | Ukupno viđeno: 5000
-⚡ Stranica 225/292 -> +25 | Ukupno viđeno: 5625
-⚡ Stranica 250/292 -> +25 | Ukupno viđeno: 6250
-⚡ Stranica 275/292 -> +25 | Ukupno viđeno: 6875
-⚡ Stranica 292/292 -> +2 | Ukupno viđeno: 7277
+📊 API javlja: 7236 dostupnih vinila kroz 290 stranica.
+⚡ Stranica 1/290 -> +25 | Ukupno viđeno: 25
+⚡ Stranica 25/290 -> +25 | Ukupno viđeno: 625
+⚡ Stranica 50/290 -> +25 | Ukupno viđeno: 1250
+⚡ Stranica 75/290 -> +25 | Ukupno viđeno: 1875
+⚡ Stranica 100/290 -> +25 | Ukupno viđeno: 2500
+⚡ Stranica 125/290 -> +25 | Ukupno viđeno: 3125
+⚡ Stranica 150/290 -> +25 | Ukupno viđeno: 3750
+⚡ Stranica 175/290 -> +25 | Ukupno viđeno: 4375
+⚡ Stranica 200/290 -> +25 | Ukupno viđeno: 5000
+⚡ Stranica 225/290 -> +25 | Ukupno viđeno: 5625
+⚡ Stranica 250/290 -> +25 | Ukupno viđeno: 6250
+⚡ Stranica 275/290 -> +25 | Ukupno viđeno: 6875
+⚡ Stranica 290/290 -> +11 | Ukupno viđeno: 7236
 
-Analiza završena. Obrisano 0 prodanih ploča koje više ne postoje na webshopu.
-Završeno za 472.1s! Baza je ažurna i sadrži 7277 ploča.
+Analiza završena. Obrisano 44 prodanih ploča koje više ne postoje na webshopu.
+Završeno za 411.7s! Baza je ažurna i sadrži 7236 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 09:06:07 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:59:05 | Kod izlaza: 0

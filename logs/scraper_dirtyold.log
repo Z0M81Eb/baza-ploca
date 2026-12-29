@@ -1,88 +1,88 @@
 === IZVJEŠTAJ RADA: scraper_dirtyold.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:58:02
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:17
 ----------------------------------------
 📦 Učitano 7584 postojećih zapisa iz dirtyold_ploce.csv.
-✅ Pronađena kategorija: Vinil ploče (ID: 420, count: 7644)
+✅ Pronađena kategorija: Vinil ploče (ID: 420, count: 7648)
 🚀 Pokrećem WooCommerce Store API dohvat za Dirty Old Shop (Kat. ID: 420)...
-📊 API javlja: 7584 dostupnih vinila kroz 76 stranica.
-   ⚡ Stranica 1/76 (3.1s): +100 dostupnih | Ukupno aktivnih: 100
-   ⚡ Stranica 2/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 200
-   ⚡ Stranica 3/76 (3.3s): +100 dostupnih | Ukupno aktivnih: 300
-   ⚡ Stranica 4/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 400
-   ⚡ Stranica 5/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 500
-   ⚡ Stranica 6/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 600
-   ⚡ Stranica 7/76 (2.4s): +100 dostupnih | Ukupno aktivnih: 700
+📊 API javlja: 7588 dostupnih vinila kroz 76 stranica.
+   ⚡ Stranica 1/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 100
+   ⚡ Stranica 2/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 200
+   ⚡ Stranica 3/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 300
+   ⚡ Stranica 4/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 400
+   ⚡ Stranica 5/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 500
+   ⚡ Stranica 6/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 600
+   ⚡ Stranica 7/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 700
    ⚡ Stranica 8/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 800
-   ⚡ Stranica 9/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 900
-   ⚡ Stranica 10/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 1000
-   ⚡ Stranica 11/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 1100
-   ⚡ Stranica 12/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 1200
-   ⚡ Stranica 13/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1300
-   ⚡ Stranica 14/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1400
-   ⚡ Stranica 15/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 1500
+   ⚡ Stranica 9/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 900
+   ⚡ Stranica 10/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1000
+   ⚡ Stranica 11/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 1100
+   ⚡ Stranica 12/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 1200
+   ⚡ Stranica 13/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 1300
+   ⚡ Stranica 14/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 1400
+   ⚡ Stranica 15/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1500
    ⚡ Stranica 16/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 1600
    ⚡ Stranica 17/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1700
-   ⚡ Stranica 18/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 1800
-   ⚡ Stranica 19/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 1900
-   ⚡ Stranica 20/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 2000
-   ⚡ Stranica 21/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 2100
-   ⚡ Stranica 22/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 2200
-   ⚡ Stranica 23/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 2300
-   ⚡ Stranica 24/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 2400
+   ⚡ Stranica 18/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 1800
+   ⚡ Stranica 19/76 (3.1s): +100 dostupnih | Ukupno aktivnih: 1900
+   ⚡ Stranica 20/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 2000
+   ⚡ Stranica 21/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 2100
+   ⚡ Stranica 22/76 (3.2s): +100 dostupnih | Ukupno aktivnih: 2200
+   ⚡ Stranica 23/76 (3.1s): +100 dostupnih | Ukupno aktivnih: 2300
+   ⚡ Stranica 24/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 2400
    ⚡ Stranica 25/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 2500
    ⚡ Stranica 26/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 2600
-   ⚡ Stranica 27/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 2700
-   ⚡ Stranica 28/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 2800
-   ⚡ Stranica 29/76 (3.4s): +100 dostupnih | Ukupno aktivnih: 2900
-   ⚡ Stranica 30/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 3000
-   ⚡ Stranica 31/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 3100
-   ⚡ Stranica 32/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 3200
-   ⚡ Stranica 33/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 3300
-   ⚡ Stranica 34/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 3400
+   ⚡ Stranica 27/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 2700
+   ⚡ Stranica 28/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 2800
+   ⚡ Stranica 29/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 2900
+   ⚡ Stranica 30/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 3000
+   ⚡ Stranica 31/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 3100
+   ⚡ Stranica 32/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 3200
+   ⚡ Stranica 33/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 3300
+   ⚡ Stranica 34/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 3400
    ⚡ Stranica 35/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 3500
-   ⚡ Stranica 36/76 (4.2s): +100 dostupnih | Ukupno aktivnih: 3600
-   ⚡ Stranica 37/76 (4.2s): +100 dostupnih | Ukupno aktivnih: 3700
-   ⚡ Stranica 38/76 (3.3s): +100 dostupnih | Ukupno aktivnih: 3800
-   ⚡ Stranica 39/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 3900
-   ⚡ Stranica 40/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 4000
-   ⚡ Stranica 41/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 4100
-   ⚡ Stranica 42/76 (3.4s): +100 dostupnih | Ukupno aktivnih: 4200
-   ⚡ Stranica 43/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 4300
-   ⚡ Stranica 44/76 (3.1s): +100 dostupnih | Ukupno aktivnih: 4400
+   ⚡ Stranica 36/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 3600
+   ⚡ Stranica 37/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 3700
+   ⚡ Stranica 38/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 3800
+   ⚡ Stranica 39/76 (3.2s): +100 dostupnih | Ukupno aktivnih: 3900
+   ⚡ Stranica 40/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 4000
+   ⚡ Stranica 41/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 4100
+   ⚡ Stranica 42/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 4200
+   ⚡ Stranica 43/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 4300
+   ⚡ Stranica 44/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 4400
    ⚡ Stranica 45/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 4500
-   ⚡ Stranica 46/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 4600
-   ⚡ Stranica 47/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 4700
-   ⚡ Stranica 48/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 4800
-   ⚡ Stranica 49/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 4900
-   ⚡ Stranica 50/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 5000
+   ⚡ Stranica 46/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 4600
+   ⚡ Stranica 47/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 4700
+   ⚡ Stranica 48/76 (2.4s): +100 dostupnih | Ukupno aktivnih: 4800
+   ⚡ Stranica 49/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 4900
+   ⚡ Stranica 50/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 5000
    ⚡ Stranica 51/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 5100
    ⚡ Stranica 52/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 5200
-   ⚡ Stranica 53/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 5300
-   ⚡ Stranica 54/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 5400
-   ⚡ Stranica 55/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 5500
-   ⚡ Stranica 56/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 5600
-   ⚡ Stranica 57/76 (3.3s): +100 dostupnih | Ukupno aktivnih: 5700
-   ⚡ Stranica 58/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 5800
-   ⚡ Stranica 59/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 5900
-   ⚡ Stranica 60/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 6000
-   ⚡ Stranica 61/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 6100
-   ⚡ Stranica 62/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 6200
-   ⚡ Stranica 63/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 6300
-   ⚡ Stranica 64/76 (2.9s): +100 dostupnih | Ukupno aktivnih: 6400
-   ⚡ Stranica 65/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 6500
-   ⚡ Stranica 66/76 (3.0s): +100 dostupnih | Ukupno aktivnih: 6600
-   ⚡ Stranica 67/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 6700
-   ⚡ Stranica 68/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 6800
-   ⚡ Stranica 69/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 6900
-   ⚡ Stranica 70/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 7000
-   ⚡ Stranica 71/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 7100
+   ⚡ Stranica 53/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 5300
+   ⚡ Stranica 54/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 5400
+   ⚡ Stranica 55/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 5500
+   ⚡ Stranica 56/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 5600
+   ⚡ Stranica 57/76 (2.4s): +100 dostupnih | Ukupno aktivnih: 5700
+   ⚡ Stranica 58/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 5800
+   ⚡ Stranica 59/76 (2.3s): +100 dostupnih | Ukupno aktivnih: 5900
+   ⚡ Stranica 60/76 (2.4s): +100 dostupnih | Ukupno aktivnih: 6000
+   ⚡ Stranica 61/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6100
+   ⚡ Stranica 62/76 (2.3s): +100 dostupnih | Ukupno aktivnih: 6200
+   ⚡ Stranica 63/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6300
+   ⚡ Stranica 64/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6400
+   ⚡ Stranica 65/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6500
+   ⚡ Stranica 66/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6600
+   ⚡ Stranica 67/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 6700
+   ⚡ Stranica 68/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 6800
+   ⚡ Stranica 69/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 6900
+   ⚡ Stranica 70/76 (2.7s): +100 dostupnih | Ukupno aktivnih: 7000
+   ⚡ Stranica 71/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 7100
    ⚡ Stranica 72/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 7200
    ⚡ Stranica 73/76 (2.8s): +100 dostupnih | Ukupno aktivnih: 7300
-   ⚡ Stranica 74/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 7400
+   ⚡ Stranica 74/76 (2.5s): +100 dostupnih | Ukupno aktivnih: 7400
    ⚡ Stranica 75/76 (2.6s): +100 dostupnih | Ukupno aktivnih: 7500
-   ⚡ Stranica 76/76 (2.5s): +84 dostupnih | Ukupno aktivnih: 7584
+   ⚡ Stranica 76/76 (2.3s): +88 dostupnih | Ukupno aktivnih: 7588
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 257.5s! U bazi je 7584 dostupnih Dirty Old Shop vinila (Sa slikom: 7573).
+🧹 Sinkronizacija završena! Uklonjeno 1 rasprodanih artikala.
+🎉 GOTOVO za 245.7s! U bazi je 7588 dostupnih Dirty Old Shop vinila (Sa slikom: 7587).
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 09:02:19 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:56:23 | Kod izlaza: 0

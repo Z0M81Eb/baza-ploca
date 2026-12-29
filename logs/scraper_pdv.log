@@ -1,49 +1,49 @@
 === IZVJEŠTAJ RADA: scraper_pdv.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:57:59
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:17
 ----------------------------------------
 📦 Učitano 3189 postojećih zapisa iz pdv_ploce.csv.
 
 🚀 Pokrećem Shopify API dohvat po vinil kolekcijama: ['10', '12', '2lp', '3lp', '4lp', '7', 'vinyl-lp']
 
 📂 Kolekcija: 10
-   ⚡ Stranica 1 (0.2s) | Pročitano: 45 | Dostupnih vinila: 34
+   ⚡ Stranica 1 (0.4s) | Pročitano: 45 | Dostupnih vinila: 33
 
 📂 Kolekcija: 12
-   ⚡ Stranica 1 (0.2s) | Pročitano: 250 | Dostupnih vinila: 181
+   ⚡ Stranica 1 (0.6s) | Pročitano: 250 | Dostupnih vinila: 181
    ⚡ Stranica 2 (0.2s) | Pročitano: 19 | Dostupnih vinila: 9
 
 📂 Kolekcija: 2lp
-   ⚡ Stranica 1 (0.2s) | Pročitano: 250 | Dostupnih vinila: 175
-   ⚡ Stranica 2 (0.2s) | Pročitano: 250 | Dostupnih vinila: 190
-   ⚡ Stranica 3 (0.2s) | Pročitano: 250 | Dostupnih vinila: 173
-   ⚡ Stranica 4 (0.2s) | Pročitano: 250 | Dostupnih vinila: 141
+   ⚡ Stranica 1 (0.4s) | Pročitano: 250 | Dostupnih vinila: 174
+   ⚡ Stranica 2 (0.3s) | Pročitano: 250 | Dostupnih vinila: 190
+   ⚡ Stranica 3 (0.3s) | Pročitano: 250 | Dostupnih vinila: 173
+   ⚡ Stranica 4 (0.5s) | Pročitano: 250 | Dostupnih vinila: 141
    ⚡ Stranica 5 (0.2s) | Pročitano: 104 | Dostupnih vinila: 74
 
 📂 Kolekcija: 3lp
    ⚡ Stranica 1 (0.2s) | Pročitano: 64 | Dostupnih vinila: 50
 
 📂 Kolekcija: 4lp
-   ⚡ Stranica 1 (0.1s) | Pročitano: 5 | Dostupnih vinila: 5
+   ⚡ Stranica 1 (0.2s) | Pročitano: 5 | Dostupnih vinila: 5
 
 📂 Kolekcija: 7
-   ⚡ Stranica 1 (0.2s) | Pročitano: 117 | Dostupnih vinila: 42
+   ⚡ Stranica 1 (0.3s) | Pročitano: 117 | Dostupnih vinila: 42
 
 📂 Kolekcija: vinyl-lp
-   ⚡ Stranica 1 (0.2s) | Pročitano: 250 | Dostupnih vinila: 229
-   ⚡ Stranica 2 (0.2s) | Pročitano: 250 | Dostupnih vinila: 225
-   ⚡ Stranica 3 (0.3s) | Pročitano: 250 | Dostupnih vinila: 117
-   ⚡ Stranica 4 (0.2s) | Pročitano: 250 | Dostupnih vinila: 167
+   ⚡ Stranica 1 (0.3s) | Pročitano: 250 | Dostupnih vinila: 229
+   ⚡ Stranica 2 (0.3s) | Pročitano: 250 | Dostupnih vinila: 224
+   ⚡ Stranica 3 (0.4s) | Pročitano: 250 | Dostupnih vinila: 117
+   ⚡ Stranica 4 (0.3s) | Pročitano: 250 | Dostupnih vinila: 167
    ⚡ Stranica 5 (0.2s) | Pročitano: 250 | Dostupnih vinila: 166
-   ⚡ Stranica 6 (0.2s) | Pročitano: 250 | Dostupnih vinila: 188
-   ⚡ Stranica 7 (0.2s) | Pročitano: 250 | Dostupnih vinila: 185
-   ⚡ Stranica 8 (0.2s) | Pročitano: 250 | Dostupnih vinila: 178
+   ⚡ Stranica 6 (0.3s) | Pročitano: 250 | Dostupnih vinila: 188
+   ⚡ Stranica 7 (0.3s) | Pročitano: 250 | Dostupnih vinila: 185
+   ⚡ Stranica 8 (0.3s) | Pročitano: 250 | Dostupnih vinila: 178
    ⚡ Stranica 9 (0.3s) | Pročitano: 250 | Dostupnih vinila: 138
-   ⚡ Stranica 10 (0.2s) | Pročitano: 250 | Dostupnih vinila: 138
+   ⚡ Stranica 10 (0.3s) | Pročitano: 250 | Dostupnih vinila: 138
    ⚡ Stranica 11 (0.3s) | Pročitano: 250 | Dostupnih vinila: 132
-   ⚡ Stranica 12 (0.3s) | Pročitano: 250 | Dostupnih vinila: 195
+   ⚡ Stranica 12 (0.3s) | Pročitano: 250 | Dostupnih vinila: 194
    ⚡ Stranica 13 (0.2s) | Pročitano: 78 | Dostupnih vinila: 57
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala iz stare baze.
-🎉 GOTOVO za 28.6s! Ukupno pročitano 4682 shop artikala. U bazi je pohranjeno 3189 dostupnih PDV vinila (Sa slikom: 3189).
+🧹 Sinkronizacija završena! Uklonjeno 4 rasprodanih artikala iz stare baze.
+🎉 GOTOVO za 31.2s! Ukupno pročitano 4682 shop artikala. U bazi je pohranjeno 3185 dostupnih PDV vinila (Sa slikom: 3185).
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 08:58:28 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:52:49 | Kod izlaza: 0

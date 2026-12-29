@@ -1,13 +1,9 @@
 === IZVJEŠTAJ RADA: scraper_dallas.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:58:00
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:16
 ----------------------------------------
 📦 Učitano 720 postojećih zapisa iz dallas_ploce.csv.
 
-🚀 Pokrećem službeni Discogs API dohvat za prodavača 'Dallas-Records'...
-📊 Discogs javlja: 65 artikala kroz 1 stranica.
-   ⚡ Stranica 1/1 (0.6s): +9 vinila | Ukupno aktivnih: 9
-
-🧹 Sinkronizacija završena! Uklonjeno 720 rasprodanih/starih artikala.
-🎉 GOTOVO za 1.7s! U bazi je 9 Dallas ploča (Sa slikom: 9).
+📂 Analiziram Dallas vinil katalog...
+   ❌ Nema pronađenih artikala na prvoj stranici. Prekidam.
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 08:58:02 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:52:31 | Kod izlaza: 0

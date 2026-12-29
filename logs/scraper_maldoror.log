@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_maldoror.py ===
-Vrijeme pokretanja (UTC): 28.12.2026. 08:57:59
+Vrijeme pokretanja (UTC): 29.12.2026. 08:52:17
 ----------------------------------------
 📦 Učitano 2280 postojećih zapisa iz maldoror_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Maldororu...
@@ -8,7 +8,7 @@ Vrijeme pokretanja (UTC): 28.12.2026. 08:57:59
   ✅ Pronađena vinil kategorija: POP ROCK PLOČE (ID: 9996)
 
 🚀 Pokrećem WooCommerce API dohvat ploča po kategorijama...
-📂 KATEGORIJA ID 4028 -> Ukupno: 1551 artikala kroz 16 stranica.
+📂 KATEGORIJA ID 4028 -> Ukupno: 1543 artikala kroz 16 stranica.
    ⚡ Stranica 1/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 2/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 3/16 obrađena za 1.3s (+100 dostupnih).
@@ -24,31 +24,31 @@ Vrijeme pokretanja (UTC): 28.12.2026. 08:57:59
    ⚡ Stranica 13/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 14/16 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 15/16 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 16/16 obrađena za 1.0s (+51 dostupnih).
-📂 KATEGORIJA ID 9994 -> Ukupno: 989 artikala kroz 10 stranica.
-   ⚡ Stranica 1/10 obrađena za 1.4s (+100 dostupnih).
+   ⚡ Stranica 16/16 obrađena za 1.0s (+43 dostupnih).
+📂 KATEGORIJA ID 9994 -> Ukupno: 983 artikala kroz 10 stranica.
+   ⚡ Stranica 1/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 2/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 3/10 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 3/10 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 4/10 obrađena za 1.3s (+99 dostupnih).
    ⚡ Stranica 5/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 6/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 7/10 obrađena za 1.3s (+100 dostupnih).
+   ⚡ Stranica 7/10 obrađena za 1.2s (+100 dostupnih).
    ⚡ Stranica 8/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 9/10 obrađena za 1.2s (+100 dostupnih).
-   ⚡ Stranica 10/10 obrađena za 1.2s (+89 dostupnih).
-📂 KATEGORIJA ID 9996 -> Ukupno: 984 artikala kroz 10 stranica.
+   ⚡ Stranica 10/10 obrađena za 1.1s (+83 dostupnih).
+📂 KATEGORIJA ID 9996 -> Ukupno: 978 artikala kroz 10 stranica.
    ⚡ Stranica 1/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 2/10 obrađena za 1.4s (+100 dostupnih).
+   ⚡ Stranica 2/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 3/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 4/10 obrađena za 1.3s (+100 dostupnih).
    ⚡ Stranica 5/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 6/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 7/10 obrađena za 1.4s (+100 dostupnih).
-   ⚡ Stranica 8/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 9/10 obrađena za 1.3s (+100 dostupnih).
-   ⚡ Stranica 10/10 obrađena za 1.2s (+84 dostupnih).
+   ⚡ Stranica 6/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 7/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 8/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 9/10 obrađena za 1.2s (+100 dostupnih).
+   ⚡ Stranica 10/10 obrađena za 1.2s (+78 dostupnih).
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 84.0s! U bazi je 2280 dostupnih Maldoror ploča (Sa slikom: 2280).
+🧹 Sinkronizacija završena! Uklonjeno 12 rasprodanih artikala.
+🎉 GOTOVO za 82.7s! U bazi je 2268 dostupnih Maldoror ploča (Sa slikom: 2268).
 ----------------------------------------
-Vrijeme završetka (UTC): 28.12.2026. 08:59:24 | Kod izlaza: 0
+Vrijeme završetka (UTC): 29.12.2026. 08:53:40 | Kod izlaza: 0
