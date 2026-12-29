@@ -7,6 +7,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 
 try:
+    import cloudscraper
+except Exception:
+    cloudscraper = None
+
+try:
     from curl_cffi import requests as cffi_requests
 except Exception:
     cffi_requests = None
@@ -19,19 +24,46 @@ RSD_TO_EUR = 117.15
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "sr-RS,sr;q=0.9,hr;q=0.8,en;q=0.7",
 }
 
+ACTIVE_BACKEND = "requests"
 
-def kreiraj_sesiju():
-    if cffi_requests is not None:
-        return cffi_requests.Session(impersonate="chrome120")
+
+def napravi_klijent(backend):
+    if backend == "curl_cffi" and cffi_requests is not None:
+        return cffi_requests.Session(impersonate="chrome124")
+    if backend == "cloudscraper" and cloudscraper is not None:
+        return cloudscraper.create_scraper()
     s = requests.Session()
     s.headers.update(HEADERS)
     return s
 
 
+def odaberi_backend():
+    global ACTIVE_BACKEND
+    for b in ["requests", "cloudscraper", "curl_cffi"]:
+        if b == "cloudscraper" and cloudscraper is None:
+            continue
+        if b == "curl_cffi" and cffi_requests is None:
+            continue
+        try:
+            s = napravi_klijent(b)
+            r = s.get(API_URL, params={"category": CATEGORY_ID, "per_page": 100, "page": 1}, headers=HEADERS, timeout=25)
+            ct = (r.headers.get("Content-Type") or "").lower()
+            if r.status_code == 200 and "json" in ct:
+                ACTIVE_BACKEND = b
+                print(f"✅ Aktivan backend: {b} (HTTP 200, Total={r.headers.get('X-WP-Total', '?')})", flush=True)
+                return r.json(), int(r.headers.get("X-WP-TotalPages", 0) or 0)
+            snippet = re.sub(r"\s+", " ", (r.text or "")[:140])
+            print(f"   ⚠️ Backend {b}: HTTP {r.status_code} | CT={ct} | {snippet}", flush=True)
+        except Exception as e:
+            print(f"   ⚠️ Backend {b} greška: {e}", flush=True)
+    return None, 0
+
+
 def dohvati_stranicu(page):
-    sesija = kreiraj_sesiju()
+    sesija = napravi_klijent(ACTIVE_BACKEND)
     for i in range(4):
         try:
             r = sesija.get(
@@ -80,15 +112,14 @@ def scrape():
                     sve[row[2]] = row
 
     print("🚀 Pokrećem scraper: Anti Shop Beograd (WC Store API, RSD -> EUR)...", flush=True)
-    _, first_items, total_pages = dohvati_stranicu(1)
+    first_items, total_pages = odaberi_backend()
     if not isinstance(first_items, list) or not first_items:
-        print("❌ Prva stranica nije dostupna, prekidam bez brisanja stare baze.", flush=True)
+        print("❌ Prva stranica nije dostupna ni s jednim backendom, prekidam bez brisanja stare baze.", flush=True)
         return
 
     print(f"📊 Otkriveno ukupno {total_pages} stranica (100/str).", flush=True)
 
     def obradi_stavke(items):
-        cnt = 0
         for p in items:
             if not p.get("is_in_stock", True):
                 continue
@@ -115,8 +146,6 @@ def scrape():
 
             sve[link] = [naslov, f"{eur:.2f}", link, slika, "Novo", "Novo", tip]
             aktivni.add(link)
-            cnt += 1
-        return cnt
 
     obradi_stavke(first_items)
 
