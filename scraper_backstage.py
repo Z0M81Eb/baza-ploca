@@ -4,7 +4,8 @@ import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import cloudscraper
+import requests
+from requests.adapters import HTTPAdapter
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -13,13 +14,13 @@ SITE_URL = "https://backstagerecords-zagreb.com"
 CSV_FILENAME = "backstage_ploce.csv"
 API_PRODUCTS_URL = f"{SITE_URL}/wp-json/wc/store/v1/products"
 API_CATEGORIES_URL = f"{SITE_URL}/wp-json/wc/store/v1/products/categories"
-BROJ_NITI = 4
+BROJ_NITI = 3
 
 
 def kreiraj_sesiju():
-    s = cloudscraper.create_scraper(
-        browser={"browser": "chrome", "platform": "windows", "desktop": True}
-    )
+    s = requests.Session()
+    adapter = HTTPAdapter(pool_connections=8, pool_maxsize=8)
+    s.mount("https://", adapter)
     s.headers.update({
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "application/json, text/plain, */*",
@@ -29,20 +30,24 @@ def kreiraj_sesiju():
     return s
 
 
-def sigurni_get(sesija, url, params=None, max_pokusaja=5, timeout=25):
+def sigurni_get(sesija, url, params=None, max_pokusaja=5, timeout=40):
+    last_err = ""
     for pokusaj in range(1, max_pokusaja + 1):
         try:
             r = sesija.get(url, params=params, timeout=timeout)
             if r.status_code in (200, 400):
                 return r
+            last_err = f"HTTP {r.status_code}"
             if r.status_code == 429:
                 ra = r.headers.get("Retry-After", "")
                 wait = int(float(ra)) if ra and ra.replace(".", "", 1).isdigit() else min(15 * pokusaj, 60)
                 time.sleep(wait)
                 continue
             time.sleep(3 * pokusaj)
-        except Exception:
+        except Exception as e:
+            last_err = str(e)
             time.sleep(3 * pokusaj)
+    print(f"   ⚠️ Backstage API dohvat neuspio ({url}): {last_err}", flush=True)
     return None
 
 
@@ -146,7 +151,7 @@ def scrape_backstage():
     sesija = kreiraj_sesiju()
     kategorija_id = otkrij_id_kategorije_vinila(sesija)
 
-    base_params = {"per_page": 100}
+    base_params = {"per_page": 50}
     if kategorija_id:
         base_params["category"] = str(kategorija_id)
 
