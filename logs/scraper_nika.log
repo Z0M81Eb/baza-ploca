@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_nika.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:13:43
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:24
 ----------------------------------------
 🚀 Pokrećem scraper: Nika Records Ljubljana (HTML LP/LP2/LP3/LPS na zalihi, EUR)...
    ⚠️ Backend requests: HTTP 200 | has_cards=False | len=2844 | <!doctype html> <html lang="sl"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="robots" content=
@@ -7,4 +7,4 @@ Vrijeme pokretanja (UTC): 29.12.2026. 11:13:43
    ⚠️ Backend curl_cffi: HTTP 200 | has_cards=False | len=2844 | <!doctype html> <html lang="sl"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <meta name="robots" content=
 ❌ Nika.si nije dostupna s ovog runnera, zadržavam postojeću bazu.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:13:47 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:28 | Kod izlaza: 0

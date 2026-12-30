@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_cdshop_vz.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:04:03
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:30
 ----------------------------------------
 🚀 Pokrećem scraper: CD Shop Varaždin (WC Store API)...
    ⚡ Kat 103 | Str. 1: učitano 100, dostupnih LP: 93
@@ -16,6 +16,6 @@ Vrijeme pokretanja (UTC): 29.12.2026. 11:04:03
    ⚡ Kat 103 | Str. 12: učitano 100, dostupnih LP: 95
    ⚡ Kat 103 | Str. 13: učitano 23, dostupnih LP: 19
 🧹 Očišćeno 0 rasprodanih artikala.
-🎉 CD Shop Varaždin GOTOVO za 25.4s! Pohranjeno 1137 ploča.
+🎉 CD Shop Varaždin GOTOVO za 27.2s! Pohranjeno 1137 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:04:29 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:46:58 | Kod izlaza: 0

@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_freebird.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:28
 ----------------------------------------
 📦 Učitano 12593 postojećih zapisa.
 🔎 Automatski otkrivam aktivne vinil kategorije na Free Birdu...
@@ -13,7 +13,7 @@ Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
 
 📂 Kategorija: '12" SINGLE' (Maxi 12")
    📊 Stranica: 5 | Str. 1: +108
-   ⚡ '12" SINGLE': 5/5 str. | Aktivnih: 467
+   ⚡ '12" SINGLE': 5/5 str. | Aktivnih: 470
 
 📂 Kategorija: '12" SINGLE + 7"' (Singl 7")
    📊 Stranica: 1 | Str. 1: +9
@@ -34,25 +34,25 @@ Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
    📊 Stranica: 1 | Str. 1: +9
 
 📂 Kategorija: 'LP' (LP)
-   📊 Stranica: 97 | Str. 1: +108
-   ⚡ 'LP': 25/97 str. | Aktivnih: 2975
-   ⚡ 'LP': 50/97 str. | Aktivnih: 5471
-   ⚡ 'LP': 75/97 str. | Aktivnih: 7970
-   ⚡ 'LP': 97/97 str. | Aktivnih: 10100
+   📊 Stranica: 98 | Str. 1: +108
+   ⚡ 'LP': 25/98 str. | Aktivnih: 2975
+   ⚡ 'LP': 50/98 str. | Aktivnih: 5475
+   ⚡ 'LP': 75/98 str. | Aktivnih: 7971
+   ⚡ 'LP': 98/98 str. | Aktivnih: 10208
 
 📂 Kategorija: '12"' (LP)
    📊 Stranica: 1 | Str. 1: +10
 
 📂 Kategorija: '10"' (LP)
    📊 Stranica: 2 | Str. 1: +108
-   ⚡ '10"': 2/2 str. | Aktivnih: 10231
+   ⚡ '10"': 2/2 str. | Aktivnih: 10339
 
 📂 Kategorija: '8"' (LP)
    📊 Stranica: 1 | Str. 1: +9
 
 📂 Kategorija: '7"' (Singl 7")
    📊 Stranica: 24 | Str. 1: +105
-   ⚡ '7"': 24/24 str. | Aktivnih: 12556
+   ⚡ '7"': 24/24 str. | Aktivnih: 12663
 
 📂 Kategorija: '6"' (LP)
    📊 Stranica: 1 | Str. 1: +20
@@ -61,9 +61,9 @@ Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
    📊 Stranica: 1 | Str. 1: +13
 
 📂 Kategorija: 'MINI LP' (LP)
-   📊 Stranica: 1 | Str. 1: +28
+   📊 Stranica: 1 | Str. 1: +29
 
-🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih ploča.
-🎉 Free Bird GOTOVO za 277.1s! U bazi je 12593 ploča.
+🧹 Sinkronizacija završena! Uklonjeno 14 rasprodanih ploča.
+🎉 Free Bird GOTOVO za 222.3s! U bazi je 12701 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:13:21 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:50:10 | Kod izlaza: 0

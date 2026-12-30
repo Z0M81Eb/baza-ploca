@@ -1,15 +1,15 @@
 === IZVJEŠTAJ RADA: scraper_antishop.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:13:43
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:32
 ----------------------------------------
 🚀 Pokrećem scraper: Anti Shop Beograd (WC Store API, RSD -> EUR)...
-✅ Aktivan backend: requests (HTTP 200, Total=6331)
+✅ Aktivan backend: requests (HTTP 200, Total=6329)
 📊 Otkriveno ukupno 64 stranica (100/str).
-   ⚡ Obrađeno 15/64 str. | Aktivnih LP: 1218
-   ⚡ Obrađeno 30/64 str. | Aktivnih LP: 2172
-   ⚡ Obrađeno 45/64 str. | Aktivnih LP: 3067
-   ⚡ Obrađeno 60/64 str. | Aktivnih LP: 4026
-   ⚡ Obrađeno 64/64 str. | Aktivnih LP: 4255
-🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Anti Shop GOTOVO za 35.5s! Pohranjeno 4255 ploča (EUR).
+   ⚡ Obrađeno 15/64 str. | Aktivnih LP: 1204
+   ⚡ Obrađeno 30/64 str. | Aktivnih LP: 2160
+   ⚡ Obrađeno 45/64 str. | Aktivnih LP: 3042
+   ⚡ Obrađeno 60/64 str. | Aktivnih LP: 3997
+   ⚡ Obrađeno 64/64 str. | Aktivnih LP: 4224
+🧹 Očišćeno 34 rasprodanih artikala.
+🎉 Anti Shop GOTOVO za 28.0s! Pohranjeno 4224 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:14:19 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:00 | Kod izlaza: 0

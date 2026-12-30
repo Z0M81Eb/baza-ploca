@@ -1,15 +1,15 @@
 === IZVJEŠTAJ RADA: scraper_lumer.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:44
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:03
 ----------------------------------------
 🚀 POKREĆEM LUMER SHOP SCRAPER (Brzi kategorizirani WC Store API)...
-📦 Učitano 10 postojećih ploča.
+📦 Učitano 22 postojećih ploča.
   ✅ Pronađena kategorija: Music (ID: 309, count: 411)
    ⚡ Kat 309 | Str. 1 -> dostupnih LP: 12
    ⚡ Kat 309 | Str. 2 -> dostupnih LP: 7
    ⚡ Kat 309 | Str. 3 -> dostupnih LP: 1
    ⚡ Kat 309 | Str. 4 -> dostupnih LP: 2
    ⚡ Kat 309 | Str. 5 -> dostupnih LP: 0
-🧹 Obrisano 2 rasprodanih artikala.
-🎉 Lumer Shop GOTOVO za 13.1s! Ukupno: 22 ploča.
+🧹 Obrisano 0 rasprodanih artikala.
+🎉 Lumer Shop GOTOVO za 11.5s! Ukupno: 22 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:08:57 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:15 | Kod izlaza: 0

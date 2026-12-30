@@ -1,10 +1,10 @@
 === IZVJEŠTAJ RADA: scraper_rockmark.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:42
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:36
 ----------------------------------------
 📦 Učitano 31 postojećih zapisa iz rockmark_ploce.csv.
 🚀 Pokrećem API dohvat Rockmark kataloga (Kat. ID: 777)...
 📂 API JAVLJA: 57 artikala kroz 1 str.
-🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Rockmark GOTOVO za 2.2s! Ukupno 31 ploča.
+🧹 Očišćeno 1 rasprodanih artikala.
+🎉 Rockmark GOTOVO za 2.3s! Ukupno 30 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:08:44 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:39 | Kod izlaza: 0

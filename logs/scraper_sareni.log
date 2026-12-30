@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_sareni.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:45
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:48
 ----------------------------------------
 📦 Učitano 162 postojećih zapisa iz sareni_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Šarenom Dućanu...
@@ -13,6 +13,6 @@ Vrijeme pokretanja (UTC): 29.12.2026. 12:08:45
 📂 KATEGORIJA: Ploče 3 (EX YU i HR izdanja) -> 88 artikala kroz 1 str.
 📂 KATEGORIJA: Ploče 4 (BLUES / JAZZ) -> 271 artikala kroz 3 str.
 🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Šareni Dućan GOTOVO za 6.8s! Ukupno 162 ploča.
+🎉 Šareni Dućan GOTOVO za 7.3s! Ukupno 162 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:08:52 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:55 | Kod izlaza: 0

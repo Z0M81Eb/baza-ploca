@@ -1,12 +1,10 @@
 === IZVJEŠTAJ RADA: scraper_bignose.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:04:03
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:32
 ----------------------------------------
 🚀 Pokrećem scraper: Big Nose Shop Ljubljana (WC Store API)...
    ⚡ Big Nose | Str. 1: učitano 100, dostupnih LP: 64
    ⚡ Big Nose | Str. 2: učitano 100, dostupnih LP: 59
    ⚡ Big Nose | Str. 3: učitano 100, dostupnih LP: 59
-   ⚠️ Greška (1/4): Failed to perform, curl: (28) Operation timed out after 25002 milliseconds with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
-   ⚠️ Greška (2/4): Failed to perform, curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
    ⚡ Big Nose | Str. 4: učitano 100, dostupnih LP: 64
    ⚡ Big Nose | Str. 5: učitano 100, dostupnih LP: 70
    ⚡ Big Nose | Str. 6: učitano 100, dostupnih LP: 66
@@ -22,6 +20,6 @@ Vrijeme pokretanja (UTC): 29.12.2026. 11:04:03
    ⚡ Big Nose | Str. 16: učitano 100, dostupnih LP: 13
    ⚡ Big Nose | Str. 17: učitano 7, dostupnih LP: 0
 🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Big Nose GOTOVO za 175.1s! Pohranjeno 709 ploča.
+🎉 Big Nose GOTOVO za 120.6s! Pohranjeno 709 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:06:58 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:48:32 | Kod izlaza: 0

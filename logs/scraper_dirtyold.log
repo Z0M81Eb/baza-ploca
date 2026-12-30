@@ -1,18 +1,18 @@
 === IZVJEŠTAJ RADA: scraper_dirtyold.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:30
 ----------------------------------------
-📦 Učitano 7588 postojećih zapisa iz dirtyold_ploce.csv.
-✅ Pronađena kategorija: Vinil ploče (ID: 420, count: 7645)
+📦 Učitano 7574 postojećih zapisa iz dirtyold_ploce.csv.
+✅ Pronađena kategorija: Vinil ploče (ID: 420, count: 7683)
 🚀 Pokrećem paralelni WC Store API dohvat za Dirty Old Shop (Kat. ID: 420)...
-📊 API javlja: 7582 dostupnih vinila kroz 76 stranica.
-   ⚡ Obrađeno 15/76 str. | Ukupno aktivnih: 1499
-   ⚡ Obrađeno 30/76 str. | Ukupno aktivnih: 2994
-   ⚡ Obrađeno 45/76 str. | Ukupno aktivnih: 4493
-   ⚡ Obrađeno 60/76 str. | Ukupno aktivnih: 5993
-   ⚡ Obrađeno 75/76 str. | Ukupno aktivnih: 7492
-   ⚡ Obrađeno 76/76 str. | Ukupno aktivnih: 7574
+📊 API javlja: 7622 dostupnih vinila kroz 77 stranica.
+   ⚡ Obrađeno 15/77 str. | Ukupno aktivnih: 1498
+   ⚡ Obrađeno 30/77 str. | Ukupno aktivnih: 2993
+   ⚡ Obrađeno 45/77 str. | Ukupno aktivnih: 4492
+   ⚡ Obrađeno 60/77 str. | Ukupno aktivnih: 5992
+   ⚡ Obrađeno 75/77 str. | Ukupno aktivnih: 7413
+   ⚡ Obrađeno 77/77 str. | Ukupno aktivnih: 7613
 
-🧹 Sinkronizacija završena! Uklonjeno 14 rasprodanih artikala.
-🎉 Dirty Old Shop GOTOVO za 73.7s! U bazi je 7574 ploča (Sa slikom: 7574).
+🧹 Sinkronizacija završena! Uklonjeno 16 rasprodanih artikala.
+🎉 Dirty Old Shop GOTOVO za 74.0s! U bazi je 7613 ploča (Sa slikom: 7613).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:09:57 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:44 | Kod izlaza: 0

@@ -1,12 +1,12 @@
 === IZVJEŠTAJ RADA: scraper_jugoton.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:04:16
+Vrijeme pokretanja (UTC): 30.12.2026. 08:46:26
 ----------------------------------------
 🚀 Pokrećem scraper: Jugoton Beograd (WC Store API, RSD -> EUR)...
-   ⚡ Kat 441 | Str. 1: učitano 100, dostupnih LP: 96
+   ⚡ Kat 441 | Str. 1: učitano 100, dostupnih LP: 95
    ⚡ Kat 441 | Str. 2: učitano 100, dostupnih LP: 90
    ⚡ Kat 441 | Str. 3: učitano 34, dostupnih LP: 32
    ⚡ Kat 684 | Str. 1: učitano 30, dostupnih LP: 27
    ⚡ Kat 668 | Str. 1: učitano 22, dostupnih LP: 22
-🎉 Jugoton Beograd GOTOVO za 10.1s! Pohranjeno 218 ploča (EUR).
+🎉 Jugoton Beograd GOTOVO za 12.2s! Pohranjeno 217 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:04:27 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:46:39 | Kod izlaza: 0

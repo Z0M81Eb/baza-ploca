@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_sarajevodisk.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 11:04:05
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:44
 ----------------------------------------
 🚀 Pokrećem scraper: Sarajevo Disk (Shopify JSON, BAM -> EUR)...
    ⚡ Str. 1: pročitano 250, dostupnih LP: 240
@@ -15,13 +15,13 @@ Vrijeme pokretanja (UTC): 29.12.2026. 11:04:05
    ⚡ Str. 11: pročitano 250, dostupnih LP: 185
    ⚡ Str. 12: pročitano 250, dostupnih LP: 146
    ⚡ Str. 13: pročitano 250, dostupnih LP: 165
-   ⚡ Str. 14: pročitano 250, dostupnih LP: 154
+   ⚡ Str. 14: pročitano 250, dostupnih LP: 153
    ⚡ Str. 15: pročitano 250, dostupnih LP: 172
    ⚡ Str. 16: pročitano 250, dostupnih LP: 173
    ⚡ Str. 17: pročitano 250, dostupnih LP: 148
    ⚡ Str. 18: pročitano 250, dostupnih LP: 150
    ⚡ Str. 19: pročitano 126, dostupnih LP: 71
-🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Sarajevo Disk GOTOVO za 35.7s! Pohranjeno 3489 ploča (EUR).
+🧹 Očišćeno 1 rasprodanih artikala.
+🎉 Sarajevo Disk GOTOVO za 37.3s! Pohranjeno 3488 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 11:04:41 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:48:22 | Kod izlaza: 0

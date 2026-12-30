@@ -1,17 +1,17 @@
 === IZVJEŠTAJ RADA: scraper_maldoror.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 12:08:43
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:01
 ----------------------------------------
-📦 Učitano 2268 postojećih zapisa iz maldoror_ploce.csv.
+📦 Učitano 2245 postojećih zapisa iz maldoror_ploce.csv.
 🔎 Pretražujem API za kategorije gramofonskih ploča na Maldororu...
   ✅ Pronađena vinil kategorija: GRAMOFONSKE PLOČE (ID: 4028)
   ✅ Pronađena vinil kategorija: METAL PLOČE (ID: 9994)
   ✅ Pronađena vinil kategorija: POP ROCK PLOČE (ID: 9996)
 🚀 Pokrećem paralelni WooCommerce API dohvat (Maldoror)...
 📂 KATEGORIJA ID 4028 -> 1540 artikala kroz 16 str.
-📂 KATEGORIJA ID 9994 -> 981 artikala kroz 10 str.
-📂 KATEGORIJA ID 9996 -> 976 artikala kroz 10 str.
+📂 KATEGORIJA ID 9994 -> 979 artikala kroz 10 str.
+📂 KATEGORIJA ID 9996 -> 975 artikala kroz 10 str.
 
-🧹 Sinkronizacija završena! Uklonjeno 23 rasprodanih artikala.
-🎉 Maldoror GOTOVO za 25.6s! U bazi je 2245 ploča (Sa slikom: 2245).
+🧹 Sinkronizacija završena! Uklonjeno 3 rasprodanih artikala.
+🎉 Maldoror GOTOVO za 23.9s! U bazi je 2242 ploča (Sa slikom: 2242).
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 12:09:09 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:25 | Kod izlaza: 0

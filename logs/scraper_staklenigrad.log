@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_staklenigrad.py ===
-Vrijeme pokretanja (UTC): 29.12.2026. 08:52:47
+Vrijeme pokretanja (UTC): 30.12.2026. 08:47:52
 ----------------------------------------
 📦 Učitano 25 postojećih zapisa iz scraper_staklenigrad.csv.
 ⚡ Pokrećem WooCommerce Store API dohvat za Antikvarijat Stakleni Grad...
@@ -7,6 +7,6 @@ Vrijeme pokretanja (UTC): 29.12.2026. 08:52:47
 📊 API javlja: 25 artikala kroz 1 stranica.
 🔎 Provjeravam ocjene stanja za 25 ploča...
 🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih artikala.
-🎉 GOTOVO za 5.3s! U bazi je 25 ploča u datoteci scraper_staklenigrad.csv.
+🎉 GOTOVO za 5.8s! U bazi je 25 ploča u datoteci scraper_staklenigrad.csv.
 ----------------------------------------
-Vrijeme završetka (UTC): 29.12.2026. 08:52:53 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 08:47:58 | Kod izlaza: 0
