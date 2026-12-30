@@ -1,9 +1,18 @@
 import csv
-import os
 import re
 import time
 import requests
 from bs4 import BeautifulSoup
+
+try:
+    from curl_cffi import requests as cffi_requests
+except Exception:
+    cffi_requests = None
+
+try:
+    import cloudscraper
+except Exception:
+    cloudscraper = None
 
 BASE_URL = "https://tarantula.ba"
 CAT_URL = "https://tarantula.ba/index.php?controller=category&id_category=34&page={page}"
@@ -12,13 +21,36 @@ BAM_TO_EUR = 1.95583
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept-Language": "hr,bs;q=0.9,en;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "hr-HR,hr;q=0.9,bs;q=0.8,en;q=0.7",
 }
 
 NON_VINYL_RE = re.compile(
     r"\b(CD|DVD|BLU[\-\s]?RAY|KASETA|CASSETTE|MC|MAJICA|T[\-\s]?SHIRT|KNJIGA|STRIP|POSTER|FIGURE|FIGURA)\b",
     re.IGNORECASE,
 )
+
+
+def make_backends():
+    backends = []
+    if cffi_requests is not None:
+        try:
+            s_cffi = cffi_requests.Session(impersonate="chrome")
+            s_cffi.headers.update(HEADERS)
+            backends.append(("curl_cffi", s_cffi))
+        except Exception:
+            pass
+    if cloudscraper is not None:
+        try:
+            s_cs = cloudscraper.create_scraper(browser={"browser": "chrome", "platform": "windows", "mobile": False})
+            s_cs.headers.update(HEADERS)
+            backends.append(("cloudscraper", s_cs))
+        except Exception:
+            pass
+    s_req = requests.Session()
+    s_req.headers.update(HEADERS)
+    backends.append(("requests", s_req))
+    return backends
 
 
 def parse_price_eur(raw_text):
@@ -39,10 +71,7 @@ def parse_price_eur(raw_text):
         return None
     if val <= 0:
         return None
-    if "EUR" in txt.upper() or "€" in txt:
-        eur = val
-    else:
-        eur = val / BAM_TO_EUR
+    eur = val if ("EUR" in txt.upper() or "€" in txt) else (val / BAM_TO_EUR)
     return f"{eur:.2f}"
 
 
@@ -55,10 +84,27 @@ def detect_format(title):
     return "LP"
 
 
+def fetch_page(backends, url):
+    last_info = ""
+    for bname, sess in backends:
+        for attempt in range(2):
+            try:
+                r = sess.get(url, timeout=25)
+                if r.status_code == 200 and ("js-product-miniature" in r.text or "product_name" in r.text):
+                    return r.text, bname
+                t_m = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.I | re.S)
+                t_str = re.sub(r"\s+", " ", t_m.group(1)).strip() if t_m else ""
+                last_info = f"{bname} HTTP={r.status_code} len={len(r.text)} title='{t_str[:60]}'"
+            except Exception as e:
+                last_info = f"{bname} ERR={e}"
+            time.sleep(1.5)
+    print(f"[WARN] Nema kartica na {url} ({last_info})")
+    return None, None
+
+
 def main():
     t0 = time.time()
-    s = requests.Session()
-    s.headers.update(HEADERS)
+    backends = make_backends()
 
     rows = []
     seen_ids = set()
@@ -68,24 +114,14 @@ def main():
 
     for page in range(1, 50):
         url = CAT_URL.format(page=page)
-        resp = None
-        for attempt in range(3):
-            try:
-                r = s.get(url, timeout=25)
-                if r.status_code == 200:
-                    resp = r
-                    break
-            except Exception:
-                pass
-            time.sleep(1.5 * (attempt + 1))
-
-        if resp is None:
-            print(f"[ERR] Neuspješno dohvaćanje stranice {page}")
-            greske += 1
+        html, used_backend = fetch_page(backends, url)
+        if html is None:
+            if page == 1:
+                greske += 1
             break
 
-        soup = BeautifulSoup(resp.text, "html.parser")
-        cards = soup.select("#js-product-list article.js-product-miniature")
+        soup = BeautifulSoup(html, "html.parser")
+        cards = soup.select("#js-product-list article.js-product-miniature, article.js-product-miniature")
         if not cards:
             break
 
@@ -108,7 +144,6 @@ def main():
             seen_ids.add(uid)
             new_on_page += 1
 
-            # Provjera zalihe: na PrestaShopu rasprodani proizvodi imaju disabled gumb, nemaju add-to-cart ili imaju out-of-stock flag
             add_btn = card.select_one("button.add-to-cart, button[data-button-action='add-to-cart']")
             flags_txt = " ".join(f.get_text(" ", strip=True).lower() for f in card.select(".product-flag li, .product-flags li"))
             if (
@@ -121,7 +156,6 @@ def main():
                 skipped_oos += 1
                 continue
 
-            # Anti-CD / non-vinyl zaštita (osim ako jasno ima LP/VINYL u nazivu)
             if NON_VINYL_RE.search(title) and not re.search(r"\b(LP|2LP|3LP|VINYL|VINIL)\b", title, re.IGNORECASE):
                 skipped_nonvinyl += 1
                 continue
@@ -153,16 +187,12 @@ def main():
                 "Format": fmt,
             })
 
-        print(f"Stranica {page}: {len(cards)} kartica, novih={new_on_page}, ukupno_ok={len(rows)}")
+        print(f"Stranica {page} ({used_backend}): {len(cards)} kartica, novih={new_on_page}, ukupno_ok={len(rows)}")
 
-        # Provjeri postoji li link na sljedeću stranicu
         next_link = soup.select_one("a.next.js-search-link:not(.disabled), nav.pagination a[rel='next']")
         if not next_link or new_on_page == 0:
             break
         time.sleep(0.5)
-
-    if greske > 0 and len(rows) == 0:
-        raise SystemExit("Prekid zbog grešaka bez dohvaćenih ploča (anti-wipe zaštita).")
 
     if rows and greske == 0:
         fieldnames = ["SKU", "Naziv", "Cijena", "URL", "Slika", "Stanje_Ploce", "Stanje_Medija", "Stanje_Omota", "Format"]
