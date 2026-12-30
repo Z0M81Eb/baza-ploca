@@ -142,6 +142,29 @@ def normaliziraj_link(href):
     puni = urljoin(SITE_URL, html.unescape(str(href)).strip())
     return puni.split("?")[0]
 
+def izvuci_oznake(el, naslov):
+    oznake = []
+    tekst = el.get_text(" ", strip=True)
+    comb = f"{naslov} {tekst}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(sealed|factory\s+sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", tekst, re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    meta_parts = []
+    m_god = re.search(r"Godina:\s*(\d{4})", tekst, re.I)
+    if m_god:
+        meta_parts.append(m_god.group(1))
+    m_kat = re.search(r"Katalo[šs]ki(?:\s+broj)?:\s*([^\n]{2,35}?)(?=\s*(?:Format:|Godina:|Žanr:|Stil:|Stanje:|Kupi|$))", tekst, re.I)
+    if m_kat:
+        kv = m_kat.group(1).strip(" -–|,;.")
+        if kv:
+            meta_parts.append(kv.replace("|", "/"))
+    if meta_parts:
+        oznake.append(" · ".join(meta_parts))
+    return "|".join(oznake)
+
+
 def parsiraj_stranicu(html_tekst):
     soup = BeautifulSoup(html_tekst, "lxml")
     stavke = []
@@ -164,8 +187,9 @@ def parsiraj_stranicu(html_tekst):
         slika_url = izvuci_najbolju_sliku(k.select_one("img"))
         stanje_medija, stanje_omota = izvuci_stanje(k)
         tip_artikla = odredi_tip_artikla(naslov)
+        oznake = izvuci_oznake(k, naslov)
 
-        red = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla]
+        red = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla, oznake]
         stavke.append((link, red))
 
     return stavke, len(kartice)
@@ -194,6 +218,7 @@ def scrape_woodstock():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    row = (row + [""])[:8]
                     norm_k = normaliziraj_link(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
@@ -258,8 +283,8 @@ def scrape_woodstock():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         print(f"🎉 GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} Woodstock ploča.", flush=True)
 
 if __name__ == "__main__":

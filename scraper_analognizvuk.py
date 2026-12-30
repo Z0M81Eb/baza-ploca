@@ -239,14 +239,30 @@ def izvuci_ocjene_iz_teksta(sirovi_html_ili_tekst):
     return medij, omot
 
 
-def izvuci_stanje_i_sliku_iz_htmla(product_url):
+def izvuci_oznake_analogni(naslov, opis_tekst=""):
+    oznake = []
+    comb = f"{naslov} {opis_tekst or ''}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|tvorni[čc]ki\s+zapak|zape[čc]a[ćc]en[oa]?)\b", opis_tekst or "", re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    # Analogni Zvuk u naslovu često ima "(Label, 1973.)"
+    m_meta = re.search(r"\(([^()]{2,45},\s*(?:19[5-9]\d|20[0-2]\d)\.?)\)", naslov)
+    if m_meta:
+        oznake.append(m_meta.group(1).strip(" .").replace("|", "/"))
+    return "|".join(oznake)
+
+
+def izvuci_stanje_i_sliku_iz_htmla(product_url, naslov=""):
     img_url = ""
     medij = ""
     omot = ""
+    oznake = izvuci_oznake_analogni(naslov, "")
 
     r = dohvati_url(product_url, timeout=20, max_pokusaja=3)
     if not r or r.status_code != 200:
-        return img_url, "VG+", "VG+"
+        return img_url, "VG+", "VG+", oznake
 
     try:
         soup = BeautifulSoup(r.text, "lxml")
@@ -257,7 +273,9 @@ def izvuci_stanje_i_sliku_iz_htmla(product_url):
 
         opis_panel = soup.select_one(".woocommerce-Tabs-panel--description, .product-short-description, .summary")
         if opis_panel:
-            medij, omot = izvuci_ocjene_iz_teksta(opis_panel.get_text(" ", strip=True))
+            opis_txt = opis_panel.get_text(" ", strip=True)
+            medij, omot = izvuci_ocjene_iz_teksta(opis_txt)
+            oznake = izvuci_oznake_analogni(naslov, opis_txt)
 
         if not medij or not omot:
             m2, o2 = izvuci_ocjene_iz_teksta(soup.get_text(" ", strip=True))
@@ -273,7 +291,7 @@ def izvuci_stanje_i_sliku_iz_htmla(product_url):
     if not omot:
         omot = medij if medij == "Novo" else "VG+"
 
-    return img_url, medij, omot
+    return img_url, medij, omot, oznake
 
 
 def parsiraj_stranicu_kataloga(html_tekst):
@@ -339,9 +357,9 @@ def obradi_stranicu_kataloga(page):
 
 def dopuni_ocjenu_stavke(stavka):
     link, naslov, cijena, img_url, tip_artikla = stavka
-    deep_img, medij, omot = izvuci_stanje_i_sliku_iz_htmla(link)
+    deep_img, medij, omot, oznake = izvuci_stanje_i_sliku_iz_htmla(link, naslov)
     final_img = img_url or deep_img
-    return link, [naslov, cijena, link, final_img, medij, omot, tip_artikla]
+    return link, [naslov, cijena, link, final_img, medij, omot, tip_artikla, oznake]
 
 
 def scrape_analogni():
@@ -356,6 +374,7 @@ def scrape_analogni():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    row = (row + [""])[:8]
                     norm_k = normaliziraj_link_proizvoda(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
@@ -395,7 +414,8 @@ def scrape_analogni():
             vidjeni_linkovi.add(link)
             stari = sve_ploce.get(link)
             if stari and len(stari) >= 7 and stari[4] and stari[5] and (img_url or stari[3]):
-                sve_ploce[link] = [naslov, cijena, link, img_url or stari[3], stari[4], stari[5], tip_artikla]
+                stare_oz = stari[7] if len(stari) >= 8 and stari[7] else izvuci_oznake_analogni(naslov, "")
+                sve_ploce[link] = [naslov, cijena, link, img_url or stari[3], stari[4], stari[5], tip_artikla, stare_oz]
             else:
                 za_dubinsku_provjeru.append((link, naslov, cijena, img_url, tip_artikla))
 
@@ -416,8 +436,8 @@ def scrape_analogni():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         print(f"🎉 Gotovo za {time.time() - t_start:.1f}s! Ukupno u CSV-u: {len(sve_ploce)} ploča s čistim ocjenama.", flush=True)
 
 

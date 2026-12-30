@@ -190,13 +190,27 @@ def izvuci_cijenu_iz_elementa(price_el):
             pass
     return "0.00"
 
+def izvuci_oznake_ezop(tekst, naslov, godina="", drzava="", catno=""):
+    oznake = []
+    comb = f"{naslov} {tekst or ''}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", tekst or "", re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    meta_parts = [x.strip().replace("|", "/") for x in (godina, drzava, catno) if x and x.strip()]
+    if meta_parts:
+        oznake.append(" · ".join(meta_parts))
+    return "|".join(oznake)
+
+
 def provjeri_izaberi_proizvod(stavka):
     """Otvara pojedinačnu stranicu samo za NOVE 'Izaberi' artikle kojih još nema u CSV-u."""
     link, naslov, cijena, slika_url, tip_artikla = stavka
     r = sigurni_get(link, timeout=25)
     if not r or r.status_code != 200:
         # Ako je stranica trenutno nedostupna, zadrži artikl s oznakom Rabljeno
-        return (link, [naslov, cijena, link, slika_url, "Rabljeno", "Rabljeno", tip_artikla])
+        return (link, [naslov, cijena, link, slika_url, "Rabljeno", "Rabljeno", tip_artikla, ""])
 
     sp = BeautifulSoup(r.text, "lxml")
     blok = sp.select_one(".price-cart-block") or sp
@@ -219,6 +233,7 @@ def provjeri_izaberi_proizvod(stavka):
         elif "stanje:" in t_low and not s_medij:
             s_medij = pretvori_ocjenu(t.split(":", 1)[1])
 
+    ez_god, ez_drz, ez_cat = "", "", ""
     for p_info in blok.select(".single-product-cf p.info"):
         t = p_info.get_text(" ", strip=True)
         t_low = t.lower()
@@ -228,6 +243,14 @@ def provjeri_izaberi_proizvod(stavka):
             s_medij = pretvori_ocjenu(t.split(":", 1)[1])
         elif "stanje:" in t_low and not s_medij:
             s_medij = pretvori_ocjenu(t.split(":", 1)[1])
+        elif "godina:" in t_low and not ez_god:
+            m_g = re.search(r"(\d{4})", t)
+            if m_g:
+                ez_god = m_g.group(1)
+        elif "država:" in t_low and not ez_drz:
+            ez_drz = t.split(":", 1)[1].strip()[:24]
+        elif "broj labela:" in t_low and not ez_cat:
+            ez_cat = t.split(":", 1)[1].strip()[:32]
 
     if cho_link and cho_link.get("href"):
         href_dec = unquote(cho_link["href"])
@@ -259,7 +282,8 @@ def provjeri_izaberi_proizvod(stavka):
         if gal:
             slika_url = izvuci_sliku_iz_ezop_kartice(gal)
 
-    return (link, [naslov, cijena, link, slika_url, s_medij, s_omot, tip_artikla])
+    oznake = izvuci_oznake_ezop(sp.get_text(" ", strip=True), naslov, ez_god, ez_drz, ez_cat)
+    return (link, [naslov, cijena, link, slika_url, s_medij, s_omot, tip_artikla, oznake])
 
 def parsiraj_ezop_stranicu(soup, sve_ploce):
     direktne_stavke = []
@@ -275,6 +299,7 @@ def parsiraj_ezop_stranicu(soup, sve_ploce):
         medij_vrsta = ""
         s_omot = ""
         s_medij = ""
+        k_god, k_drz, k_cat = "", "", ""
 
         for li in k.select("ul.arhiva-cf li"):
             t = li.get_text(" ", strip=True)
@@ -288,6 +313,14 @@ def parsiraj_ezop_stranicu(soup, sve_ploce):
             elif "stanje:" in t_low:
                 s_medij = pretvori_ocjenu(t.split(":", 1)[1])
                 s_omot = s_medij
+            elif "godina:" in t_low and not k_god:
+                m_g = re.search(r"(\d{4})", t)
+                if m_g:
+                    k_god = m_g.group(1)
+            elif "država:" in t_low and not k_drz:
+                k_drz = t.split(":", 1)[1].strip()[:24]
+            elif "broj labela:" in t_low and not k_cat:
+                k_cat = t.split(":", 1)[1].strip()[:32]
 
         medij_low = medij_vrsta.lower()
         if any(z in medij_low for z in ["cd", "kazet", "kaset", "dvd", "vhs", "knjig", "strip"]):
@@ -365,13 +398,17 @@ def parsiraj_ezop_stranicu(soup, sve_ploce):
                 s_medij = "Rabljeno"
                 s_omot = "Rabljeno"
 
-            direktne_stavke.append((link, [naslov, cijena, link, slika_url, s_medij, s_omot, tip_artikla]))
+            k_oznake = izvuci_oznake_ezop(k.get_text(" ", strip=True), naslov, k_god, k_drz, k_cat)
+            if not k_oznake and link in sve_ploce and len(sve_ploce[link]) >= 8:
+                k_oznake = sve_ploce[link][7]
+            direktne_stavke.append((link, [naslov, cijena, link, slika_url, s_medij, s_omot, tip_artikla, k_oznake]))
         else:
             # Ako je 'Izaberi' artikl već u našoj bazi s provjerenim stanjem, ne otvaramo ponovno stranicu
             if link in sve_ploce and len(sve_ploce[link]) >= 7 and sve_ploce[link][6] in ['LP', 'Singl 7"'] and sve_ploce[link][4]:
                 stari_medij = sve_ploce[link][4]
                 stari_omot = sve_ploce[link][5] or stari_medij
-                direktne_stavke.append((link, [naslov, cijena, link, slika_url, stari_medij, stari_omot, tip_artikla]))
+                stare_oznake = sve_ploce[link][7] if len(sve_ploce[link]) >= 8 else ""
+                direktne_stavke.append((link, [naslov, cijena, link, slika_url, stari_medij, stari_omot, tip_artikla, stare_oznake]))
             else:
                 novi_izaberi.append((link, naslov, cijena, slika_url, tip_artikla))
 
@@ -398,6 +435,7 @@ def scrape_ezop_html():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    row = (row + [""])[:8]
                     norm_k = normaliziraj_link_proizvoda(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
@@ -504,8 +542,8 @@ def scrape_ezop_html():
     if sve_ploce:
         with open(CSV_FILENAME, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
-            writer.writerow(['Naslov', 'Cijena', 'URL_Proizvoda', 'URL_Slike', 'Stanje_Medija', 'Stanje_Omota', 'Tip_Artikla'])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(['Naslov', 'Cijena', 'URL_Proizvoda', 'URL_Slike', 'Stanje_Medija', 'Stanje_Omota', 'Tip_Artikla', 'Oznake'])
+            writer.writerows((r + [''])[:8] for r in sve_ploce.values())
         ukupno_slika = sum(1 for v in sve_ploce.values() if len(v) >= 4 and v[3])
         ukupno_min = (time.time() - t_start) / 60.0
         print(f"🎉 GOTOVO za {ukupno_min:.1f} min! U bazi je {len(sve_ploce)} dostupnih Ezop vinila (Sa slikom: {ukupno_slika}).", flush=True)

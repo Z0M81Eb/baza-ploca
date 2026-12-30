@@ -170,6 +170,7 @@ def parsiraj_stranicu(page_num):
         stanje_medija = "Rabljeno"
         stanje_omota = "Rabljeno"
         raw_tip = "LP"
+        oznake_list = []
 
         sve_vrijednosti = container.find_all("div", class_=lambda c: c and "text-right" in c)
         for div in sve_vrijednosti:
@@ -177,6 +178,9 @@ def parsiraj_stranicu(page_num):
             if tekst in ["LP", '7"', '12"', "2LP", "3LP", "CD", "MC", "DVD", '10"']:
                 raw_tip = tekst
             elif "/" in tekst or tekst in ["M", "NM", "M-", "EX", "EX+", "EX-", "E", "VG+", "VG", "VG-", "G", "G+", "F", "P", "SS", "SEALED"]:
+                if tekst in ("SS", "SEALED") or tekst.startswith("SS/") or "SEALED" in tekst:
+                    if "sealed" not in oznake_list:
+                        oznake_list.append("sealed")
                 if "/" in tekst:
                     dijelovi = tekst.split("/")
                     stanje_medija = normaliziraj_ocjenu(dijelovi[0])
@@ -185,11 +189,15 @@ def parsiraj_stranicu(page_num):
                     stanje_medija = normaliziraj_ocjenu(tekst)
                     stanje_omota = stanje_medija
 
+        if not re.search(r"\b(knjiga|hardback|paperback|book)\b", title, re.I):
+            if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", title, re.I):
+                oznake_list.append("1st_press")
+
         tip_artikla = normaliziraj_tip(raw_tip, title)
         if tip_artikla == "NEVINIL":
             continue
 
-        stavke.append((full_url, [title, price, full_url, image_url, stanje_medija, stanje_omota, tip_artikla]))
+        stavke.append((full_url, [title, price, full_url, image_url, stanje_medija, stanje_omota, tip_artikla, "|".join(oznake_list)]))
 
     return page_num, "OK", stavke
 
@@ -209,7 +217,7 @@ def scrape_karma():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
-                    sve_ploce[row[2]] = row
+                    sve_ploce[row[2]] = (row + [""])[:8]
         print(f"📦 Učitano {len(sve_ploce)} postojećih ploča iz memorije.", flush=True)
 
     # Provjeri 1. stranicu prvo
@@ -269,8 +277,8 @@ def scrape_karma():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         print(f"🎉 Karma Vinil GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} ploča.", flush=True)
 
 

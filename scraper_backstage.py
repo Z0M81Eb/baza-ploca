@@ -95,6 +95,26 @@ def otkrij_id_kategorije_vinila(sesija):
     return None
 
 
+def izvuci_oznake_backstage(p, naslov):
+    oznake = []
+    desc = html.unescape(re.sub(r"<[^>]+>", " ", (p.get("short_description") or "") + " " + (p.get("description") or "")))
+    comb = f"{naslov} {desc}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+    is_sealed = False
+    for attr in (p.get("attributes") or []):
+        for t in (attr.get("terms") or []):
+            tv = (t.get("name") or "").strip().upper()
+            if tv in ("SEALED", "SS"):
+                is_sealed = True
+    if not is_sealed and re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", desc, re.I) and "sealed with a kiss" not in comb.lower():
+        is_sealed = True
+    if is_sealed:
+        oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def izvuci_stanje_backstage(atributi, naslov_low):
     # Jedinstvena logika Backstagea: pa_grading s raznim separatorima i tipfelerima
     stanje_medija = "Novo"
@@ -145,7 +165,7 @@ def scrape_backstage():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
-                    sve_ploce[row[2]] = row
+                    sve_ploce[row[2]] = (row + [""])[:8]
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
     sesija = kreiraj_sesiju()
@@ -193,8 +213,9 @@ def scrape_backstage():
 
             tip_artikla = odredi_tip_artikla(naslov)
             stanje_medija, stanje_omota = izvuci_stanje_backstage(p.get("attributes", []), naslov.lower())
+            oznake = izvuci_oznake_backstage(p, naslov)
 
-            sve_ploce[link] = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla]
+            sve_ploce[link] = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla, oznake]
             aktivni_linkovi.add(link)
 
     obradi_stavke(r1.json())
@@ -235,8 +256,8 @@ def scrape_backstage():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         ukupno_slika = sum(1 for v in sve_ploce.values() if len(v) >= 4 and v[3])
         print(f"🎉 Backstage Records GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} ploča (Sa slikom: {ukupno_slika}).", flush=True)
 

@@ -123,6 +123,23 @@ def normaliziraj_ocjenu(raw_g):
     return g
 
 
+def izvuci_oznake_iz_opisa(naslov, opis_tekst):
+    oznake = []
+    comb = f"{naslov} {opis_tekst or ''}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b|\b1\.\s*izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"(?:Condition(?:\s+\w+)?|Remark)\s*:\s*[^|]*\bSEALED\b|\b(factory\s+sealed|tvorni[čc]ki\s+zapak|zape[čc]a[ćc]en[oa]?)\b", opis_tekst or "", re.I):
+            if "sealed with a kiss" not in comb.lower():
+                oznake.append("sealed")
+    m_ed = re.search(r"Edition:\s*(.+?)(?=(?:Genre:|Style:|Remark:|Condition|$))", opis_tekst or "", re.I)
+    if m_ed:
+        ed = re.sub(r"\s+", " ", m_ed.group(1)).strip(" -–|,;.")
+        if ed and len(ed) <= 75:
+            oznake.append(ed.replace("|", "/"))
+    return "|".join(oznake)
+
+
 def izvuci_stanja_iz_opisa(opis_tekst):
     medij = "VG+"
     omot = "VG+"
@@ -184,9 +201,10 @@ def parsiraj_stranicu_kataloga(html_tekst, zadani_tip):
         opis_el = k.select_one("div.description")
         opis_tekst = html.unescape(opis_el.get_text(" ", strip=True)) if opis_el else ""
         stanje_medija, stanje_omota = izvuci_stanja_iz_opisa(opis_tekst)
+        oznake = izvuci_oznake_iz_opisa(naslov, opis_tekst)
 
         vidjeni.add(link)
-        red = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, zadani_tip]
+        red = [naslov, cijena, link, slika_url, stanje_medija, stanje_omota, zadani_tip, oznake]
         stavke.append((link, red))
 
     max_str = 1
@@ -219,6 +237,7 @@ def scrape_freebird():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    row = (row + [""])[:8]
                     sve_ploce[normaliziraj_link_proizvoda(row[2])] = row
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa.", flush=True)
 
@@ -265,8 +284,8 @@ def scrape_freebird():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         print(f"🎉 Free Bird GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} ploča.", flush=True)
 
 
