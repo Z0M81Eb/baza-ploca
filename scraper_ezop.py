@@ -3,8 +3,6 @@ from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import urllib3
-import socket
-import subprocess
 import threading
 import csv
 import os
@@ -19,80 +17,49 @@ SITE_URL = "https://ezop-antikvarijat.hr"
 DOMAIN = "ezop-antikvarijat.hr"
 CSV_FILENAME = "ezop_ploce.csv"
 
-ORIGIN_IP = "116.202.174.206"
-BROJ_NITI = 6  # Optimalan broj paralelnih konekcija bez izazivanja HTTP 522
-
-_ORIG_GETADDRINFO = socket.getaddrinfo
-def _patched_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-    if host in (DOMAIN, f"www.{DOMAIN}"):
-        return _ORIG_GETADDRINFO(ORIGIN_IP, port, socket.AF_INET, type, proto, flags)
-    return _ORIG_GETADDRINFO(host, port, family, type, proto, flags)
-
-socket.getaddrinfo = _patched_getaddrinfo
+BROJ_NITI = 4  # Siguran broj paralelnih konekcija preko standardnog DNS/HTTPS-a
 
 _thread_local = threading.local()
-_tor_lock = threading.Lock()
-tor_aktivan = False
 
-def kreiraj_sesiju(koristi_tor=False):
+def kreiraj_sesiju():
     s = std_requests.Session()
-    s.verify = False
     adapter = HTTPAdapter(pool_connections=BROJ_NITI + 4, pool_maxsize=BROJ_NITI + 4)
     s.mount("https://", adapter)
     s.mount("http://", adapter)
     s.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json,*/*;q=0.8",
         "Accept-Language": "hr-HR,hr;q=0.9,en-US;q=0.8,en;q=0.7",
         "Referer": "https://ezop-antikvarijat.hr/",
         "Connection": "keep-alive"
     })
-    if koristi_tor:
-        s.proxies = {
-            "http": "socks5://127.0.0.1:9050",
-            "https": "socks5://127.0.0.1:9050"
-        }
     return s
 
 def dohvati_sesiju():
-    global tor_aktivan
     s = getattr(_thread_local, "session", None)
-    sesija_tor = getattr(_thread_local, "koristi_tor", False)
-    if s is None or sesija_tor != tor_aktivan:
-        s = kreiraj_sesiju(koristi_tor=tor_aktivan)
+    if s is None:
+        s = kreiraj_sesiju()
         _thread_local.session = s
-        _thread_local.koristi_tor = tor_aktivan
     return s
 
-def podigni_tor():
-    global tor_aktivan
-    with _tor_lock:
-        if tor_aktivan:
-            return
-        print("\n⚠️ Palim Tor tunel prema Origin IP-u...", flush=True)
-        subprocess.run(["sudo", "apt-get", "update", "-qq"], check=False, timeout=45)
-        subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "tor"], check=False, timeout=60)
-        subprocess.run(["sudo", "service", "tor", "restart"], check=False, timeout=15)
-        time.sleep(5)
-        tor_aktivan = True
-
-def sigurni_get(url, timeout=30):
-    for pokusaj in range(1, 4):
+def sigurni_get(url, timeout=35):
+    last_err = ""
+    for pokusaj in range(1, 5):
         try:
             s = dohvati_sesiju()
             r = s.get(url, timeout=timeout)
             if r.status_code in [200, 404]:
                 return r
-            if r.status_code in [522, 403, 503]:
-                if pokusaj == 2 and not tor_aktivan:
-                    podigni_tor()
-                else:
-                    time.sleep(1.5 * pokusaj)
-        except Exception:
-            if pokusaj == 2 and not tor_aktivan:
-                podigni_tor()
+            last_err = f"HTTP {r.status_code}"
+            if r.status_code == 429:
+                time.sleep(5 * pokusaj)
             else:
-                time.sleep(1.5 * pokusaj)
+                time.sleep(2 * pokusaj)
+        except Exception as e:
+            last_err = str(e)
+            time.sleep(2 * pokusaj)
+            _thread_local.session = kreiraj_sesiju()
+    print(f"   ⚠️ Neuspješan dohvat {url}: {last_err}", flush=True)
     return None
 
 def normaliziraj_link_proizvoda(href):
@@ -436,9 +403,7 @@ def scrape_ezop_html():
                     sve_ploce[norm_k] = row
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz CSV-a.", flush=True)
 
-    print(f"⚡ Zagrijavam direktnu konekciju prema Ezop serveru ({ORIGIN_IP})...", flush=True)
-    sigurni_get("https://ezop-antikvarijat.hr/wp-json/wc/store/products/315415", timeout=15)
-
+    print("⚡ Spajam se standardnim HTTPS-om na Ezop Antikvarijat...", flush=True)
     base_url = "https://ezop-antikvarijat.hr/kategorija/glazba/"
     print("📄 Dohvaćam 1. stranicu i ukupan broj stranica arhive...", flush=True)
 
