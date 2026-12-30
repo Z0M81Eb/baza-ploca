@@ -48,13 +48,20 @@ def dohvati_html(url, pokusaji=4):
 
 
 def parsiraj_cijenu_rsd(txt):
-    s = re.sub(r"[^0-9.,]", "", str(txt or ""))
-    if not s:
+    # Izvuci ISKLJUČIVO PRVI valjani broj cijene (sprječava spajanje akcijske i stare precrtane cijene!)
+    m = re.search(r"\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?", str(txt or ""))
+    if not m:
         return 0.0
+    s = re.sub(r"\s+", "", m.group(0))
     if "," in s and "." in s:
-        s = s.replace(".", "").replace(",", ".")
-    elif "." in s and re.search(r"\.\d{3}$", s):
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "." in s and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):
         s = s.replace(".", "")
+    elif "," in s and re.fullmatch(r"\d{1,3}(?:,\d{3})+", s):
+        s = s.replace(",", "")
     elif "," in s:
         s = s.replace(",", ".")
     try:
@@ -88,9 +95,15 @@ def parsiraj_stranicu(html_txt):
         link = urljoin(SITE_URL, link_el["href"].strip())
 
         price_el = box.select_one(".priceG p")
-        rsd = parsiraj_cijenu_rsd(price_el.get_text(" ", strip=True) if price_el else "")
+        if price_el:
+            # Ukloni staru/precrtanu cijenu (<span class="sale">6.899 RSD</span>) prije čitanja trenutne cijene
+            for old_el in price_el.select(".sale, del, s, .old-price"):
+                old_el.decompose()
+            rsd = parsiraj_cijenu_rsd(price_el.get_text(" ", strip=True))
+        else:
+            rsd = 0.0
         eur = rsd / RSD_TO_EUR
-        if eur <= 0.5:
+        if eur <= 0.5 or eur > 3500:
             continue
 
         img_el = box.select_one('img[itemprop="image"]') or box.select_one("img")
@@ -118,6 +131,11 @@ def scrape():
             next(r, None)
             for row in r:
                 if len(row) >= 7:
+                    try:
+                        if float(row[1]) > 3500:
+                            continue
+                    except Exception:
+                        pass
                     sve[row[2]] = row
 
     print("🚀 Pokrećem scraper: Metropolis Music Beograd (HTML LP katalog, RSD -> EUR)...", flush=True)
