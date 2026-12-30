@@ -27,7 +27,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 CACHE_FILE = os.path.join("logs", "metadata_cache.json")
 DEFAULT_SHOPS = "woodstock,karma,freebird"
 MAX_PER_SHOP = int(os.environ.get("MAX_PER_SHOP", "350") or 350)
-MAX_DISCOGS_CHECKS = int(os.environ.get("MAX_DISCOGS_CHECKS", "120") or 120)
+MAX_DISCOGS_CHECKS = int(os.environ.get("MAX_DISCOGS_CHECKS", "300") or 300)
 DISCOGS_TOKEN = (os.environ.get("DISCOGS_TOKEN") or "").strip()
 WORKERS = int(os.environ.get("META_WORKERS", "3") or 3)
 
@@ -79,7 +79,7 @@ def fetch_html(url, timeout=22):
 
 def is_reissue_or_repress(text):
     return bool(re.search(
-        r"\b(reissue|repress|reizdanje|re-?issue|re-?press|remaster(?:ed)?|anniversary|rp|rm|180\s*g|200\s*g|colored|coloured)\b",
+        r"\b(reissue|repress|reizdanje|re-?issue|re-?press|remaster(?:ed)?|anniversary|rp|rm|re|180\s*g|200\s*g|colored|coloured)\b",
         text or "",
         re.I,
     ))

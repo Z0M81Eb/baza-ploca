@@ -16,7 +16,7 @@ on:
       max_discogs_checks:
         description: 'Maksimalan broj Discogs API provjera za 1st Press'
         required: true
-        default: '120'
+        default: '300'
 
 concurrency:
   group: master-scraper
@@ -46,7 +46,7 @@ jobs:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
           TARGET_SHOPS: ${{ github.event.inputs.target_shops || 'woodstock,karma,freebird' }}
           MAX_PER_SHOP: ${{ github.event.inputs.max_per_shop || '350' }}
-          MAX_DISCOGS_CHECKS: ${{ github.event.inputs.max_discogs_checks || '120' }}
+          MAX_DISCOGS_CHECKS: ${{ github.event.inputs.max_discogs_checks || '300' }}
         run: |
           mkdir -p logs
           python -u metadata_bot.py 2>&1 | tee logs/metadata_bot.log
