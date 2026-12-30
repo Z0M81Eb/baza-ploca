@@ -85,6 +85,18 @@ def otkrij_id_kategorije_ploca(session):
     return 690
 
 
+def izvuci_oznake_wc(naslov, short_desc="", desc=""):
+    oznake = []
+    clean = html.unescape(re.sub(r"<[^>]+>", " ", f"{short_desc or ''} {desc or ''}"))
+    comb = f"{naslov} {clean}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", clean, re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def izvuci_detaljno_stanje(product_url):
     """
     Ulazi na stranicu pojedinačne ploče kako bi pronašao ocjene.
@@ -143,6 +155,7 @@ def scrape_stakleni_grad():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    row = (row + [""])[:8]
                     norm_k = normaliziraj_link(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
@@ -200,8 +213,9 @@ def scrape_stakleni_grad():
             slike = p.get("images", [])
             slika_url = ocisti_url_slike(slike[0].get("src", "")) if slike else ""
             tip_artikla = 'Singl 7"' if any(k in naslov.lower() for k in ['7"', "singl"]) else "LP"
+            oznake = izvuci_oznake_wc(naslov, p.get("short_description", ""), p.get("description", ""))
 
-            kandidati.append((link, naslov, cijena, slika_url, tip_artikla))
+            kandidati.append((link, naslov, cijena, slika_url, tip_artikla, oznake))
 
         if page >= ukupno_stranica:
             uspjesno_skenirano = True
@@ -214,23 +228,24 @@ def scrape_stakleni_grad():
 
     print(f"🔎 Provjeravam ocjene stanja za {len(kandidati)} ploča...", flush=True)
     za_dohvat_ocjena = []
-    for link, naslov, cijena, slika_url, tip_artikla in kandidati:
+    for link, naslov, cijena, slika_url, tip_artikla, oznake in kandidati:
         aktivni_linkovi.add(link)
         if link in sve_ploce and sve_ploce[link][4] and sve_ploce[link][5]:
             medij = "NM" if "near mint" in sve_ploce[link][4].lower() else sve_ploce[link][4]
             omot = "NM" if "near mint" in sve_ploce[link][5].lower() else sve_ploce[link][5]
-            sve_ploce[link] = [naslov, cijena, link, slika_url or sve_ploce[link][3], medij, omot, tip_artikla]
+            stare_oz = sve_ploce[link][7] if len(sve_ploce[link]) >= 8 else ""
+            sve_ploce[link] = [naslov, cijena, link, slika_url or sve_ploce[link][3], medij, omot, tip_artikla, oznake or stare_oz]
         else:
-            za_dohvat_ocjena.append((link, naslov, cijena, slika_url, tip_artikla))
+            za_dohvat_ocjena.append((link, naslov, cijena, slika_url, tip_artikla, oznake))
 
     if za_dohvat_ocjena:
         print(f"   📄 Otvaram stranice za {len(za_dohvat_ocjena)} novih ploča radi ocjena...", flush=True)
         with ThreadPoolExecutor(max_workers=BROJ_NITI) as executor:
             future_map = {executor.submit(izvuci_detaljno_stanje, item[0]): item for item in za_dohvat_ocjena}
             for future in as_completed(future_map):
-                link, naslov, cijena, slika_url, tip_artikla = future_map[future]
+                link, naslov, cijena, slika_url, tip_artikla, oznake = future_map[future]
                 medij, omot = future.result()
-                sve_ploce[link] = [naslov, cijena, link, slika_url, medij, omot, tip_artikla]
+                sve_ploce[link] = [naslov, cijena, link, slika_url, medij, omot, tip_artikla, oznake]
 
     if uspjesno_skenirano and len(aktivni_linkovi) >= 5:
         pocetni = len(sve_ploce)
@@ -240,8 +255,8 @@ def scrape_stakleni_grad():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
 
         print(f"🎉 GOTOVO za {time.time() - t_start:.1f}s! U bazi je {len(sve_ploce)} ploča u datoteci {CSV_FILENAME}.", flush=True)
 

@@ -23,6 +23,18 @@ def detect_format(title):
     return "LP"
 
 
+def extract_oznake(title, short_desc="", desc=""):
+    oznake = []
+    clean = html.unescape(re.sub(r"<[^>]+>", " ", f"{short_desc or ''} {desc or ''}"))
+    comb = f"{title} {clean}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", title, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b|\bprva\s+izdaja\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|zape[čc]aten[oa]?)\b", clean, re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def main():
     t0 = time.time()
     s = requests.Session()
@@ -94,6 +106,7 @@ def main():
                 "Tip_Artikla": detect_format(title),
                 "Stanje_Medija": stanje,
                 "Stanje_Omota": stanje,
+                "Oznake": extract_oznake(title, it.get("short_description", ""), it.get("description", "")),
             })
 
         print(f"JBP stranica {page}: {len(items)} stavki, ukupno_ok={len(rows)}")
@@ -102,7 +115,7 @@ def main():
         time.sleep(0.3)
 
     if rows and greske == 0:
-        fieldnames = ["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Tip_Artikla", "Stanje_Medija", "Stanje_Omota"]
+        fieldnames = ["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Tip_Artikla", "Stanje_Medija", "Stanje_Omota", "Oznake"]
         with open(CSV_OUT, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()

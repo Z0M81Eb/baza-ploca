@@ -77,6 +77,18 @@ def odredi_tip(naslov):
     return "LP"
 
 
+def izvuci_oznake_bignose(naslov, short_desc="", desc=""):
+    oznake = []
+    clean = html.unescape(re.sub(r"<[^>]+>", " ", f"{short_desc or ''} {desc or ''}"))
+    comb = f"{naslov} {clean}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b|\bprva\s+izdaja\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|zape[čc]aten[oa]?)\b", clean, re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def scrape():
     t0 = time.time()
     sve = {}
@@ -89,7 +101,7 @@ def scrape():
             next(r, None)
             for row in r:
                 if len(row) >= 7:
-                    sve[row[2]] = row
+                    sve[row[2]] = (row + [""])[:8]
 
     sesija = kreiraj_sesiju()
     print("🚀 Pokrećem scraper: Big Nose Shop Ljubljana (WC Store API)...", flush=True)
@@ -134,8 +146,9 @@ def scrape():
                 slika = (imgs[0].get("src") or "").strip() if imgs else ""
                 stanje = odredi_stanje(naslov, cats, p.get("short_description", ""))
                 tip = odredi_tip(naslov)
+                oznake = izvuci_oznake_bignose(naslov, p.get("short_description", ""), p.get("description", ""))
 
-                sve[link] = [naslov, f"{cijena_val:.2f}", link, slika, stanje, stanje, tip]
+                sve[link] = [naslov, f"{cijena_val:.2f}", link, slika, stanje, stanje, tip, oznake]
                 aktivni.add(link)
                 dodano += 1
 
@@ -154,8 +167,8 @@ def scrape():
     if sve:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            w.writerows(sve.values())
+            w.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            w.writerows((r + [""])[:8] for r in sve.values())
         print(f"🎉 Big Nose GOTOVO za {time.time()-t0:.1f}s! Pohranjeno {len(sve)} ploča.", flush=True)
 
 

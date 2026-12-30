@@ -51,6 +51,18 @@ def ocisti_naslov(raw):
     return t.strip()
 
 
+def izvuci_oznake_midas(naslov, short_desc="", desc=""):
+    oznake = []
+    clean = html.unescape(re.sub(r"<[^>]+>", " ", f"{short_desc or ''} {desc or ''}"))
+    comb = f"{naslov} {clean}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+        if re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", clean, re.I) and "sealed with a kiss" not in comb.lower():
+            oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def scrape():
     t0 = time.time()
     sve = {}
@@ -63,7 +75,7 @@ def scrape():
             next(r, None)
             for row in r:
                 if len(row) >= 7:
-                    sve[row[2]] = row
+                    sve[row[2]] = (row + [""])[:8]
 
     sesija = kreiraj_sesiju()
     print("🚀 Pokrećem scraper: Antikvarijat Midas Rijeka (WC Store API)...", flush=True)
@@ -107,8 +119,9 @@ def scrape():
                 imgs = p.get("images") or []
                 slika = (imgs[0].get("src") or "").strip() if imgs else ""
                 tip = 'Singl 7"' if any(x in naslov.upper() for x in ['7"', "SINGL", "SINGLE"]) else "LP"
+                oznake = izvuci_oznake_midas(naslov, p.get("short_description", ""), p.get("description", ""))
 
-                sve[link] = [naslov, f"{cijena_val:.2f}", link, slika, "Rabljeno", "Rabljeno", tip]
+                sve[link] = [naslov, f"{cijena_val:.2f}", link, slika, "Rabljeno", "Rabljeno", tip, oznake]
                 aktivni.add(link)
 
             total_pages = int(resp.headers.get("X-WP-TotalPages", 0) or 0)
@@ -123,8 +136,8 @@ def scrape():
     if sve:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            w.writerows(sve.values())
+            w.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            w.writerows((r + [""])[:8] for r in sve.values())
         print(f"🎉 Antikvarijat Midas GOTOVO za {time.time()-t0:.1f}s! Pohranjeno {len(sve)} ploča.", flush=True)
 
 

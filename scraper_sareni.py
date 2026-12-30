@@ -115,6 +115,25 @@ def izvuci_autora_i_stanje(atributi):
     return autor, stanje_medija, stanje_omota
 
 
+def izvuci_oznake_sareni(naslov, opis, atributi):
+    oznake = []
+    clean_opis = re.sub(r"<[^>]+>", " ", opis or "")
+    comb = f"{naslov} {clean_opis}"
+    if not re.search(r"\b(knjiga|hardback|paperback|book)\b", naslov, re.I):
+        if re.search(r"(?:^|[^0-9a-zA-Z])(?:1st|first|1\.|orig\.?|original)[\s\-/]+press(?:ing)?\b|\bprvo\s+izdanje\b", comb, re.I):
+            oznake.append("1st_press")
+    is_sealed = False
+    for attr in (atributi or []):
+        for t in (attr.get("terms") or []):
+            if (t.get("name") or "").strip().upper() in ("SEALED", "SS"):
+                is_sealed = True
+    if not is_sealed and re.search(r"\b(factory\s+sealed|sealed|zape[čc]a[ćc]en[oa]?|tvorni[čc]ki\s+zapak)\b", clean_opis, re.I) and "sealed with a kiss" not in comb.lower():
+        is_sealed = True
+    if is_sealed:
+        oznake.append("sealed")
+    return "|".join(oznake)
+
+
 def odredi_stanje_iz_teksta(naziv, opis, kat_ime):
     if "naša izdanja" in kat_ime.lower():
         return "Novo", "Novo"
@@ -138,7 +157,7 @@ def scrape_sareni():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
-                    sve_ploce[row[2]] = row
+                    sve_ploce[row[2]] = (row + [""])[:8]
         print(f"📦 Učitano {len(sve_ploce)} postojećih zapisa iz {CSV_FILENAME}.", flush=True)
 
     sesija = kreiraj_sesiju()
@@ -205,7 +224,8 @@ def scrape_sareni():
                 else:
                     stanje_medija, stanje_omota = odredi_stanje_iz_teksta(sirovi_naslov, opis, kat_ime)
 
-                sve_ploce[link] = [puni_naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla]
+                oznake = izvuci_oznake_sareni(puni_naslov, opis, p.get("attributes", []))
+                sve_ploce[link] = [puni_naslov, cijena, link, slika_url, stanje_medija, stanje_omota, tip_artikla, oznake]
                 aktivni_linkovi.add(link)
 
             trenutna_stranica += 1
@@ -221,8 +241,8 @@ def scrape_sareni():
     if sve_ploce:
         with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla"])
-            writer.writerows(sve_ploce.values())
+            writer.writerow(["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Stanje_Medija", "Stanje_Omota", "Tip_Artikla", "Oznake"])
+            writer.writerows((r + [""])[:8] for r in sve_ploce.values())
         print(f"🎉 Šareni Dućan GOTOVO za {time.time() - t_start:.1f}s! Ukupno {len(sve_ploce)} ploča.", flush=True)
 
 
