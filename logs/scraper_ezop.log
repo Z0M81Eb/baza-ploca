@@ -1,9 +1,10 @@
 === IZVJEŠTAJ RADA: scraper_ezop.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:46:27
+Vrijeme pokretanja (UTC): 30.12.2026. 11:20:27
 ----------------------------------------
 📦 Učitano 9624 postojećih zapisa iz CSV-a.
-⚡ Zagrijavam direktnu konekciju prema Ezop serveru (116.202.174.206)...
+⚡ Spajam se standardnim HTTPS-om na Ezop Antikvarijat...
 📄 Dohvaćam 1. stranicu i ukupan broj stranica arhive...
+   ⚠️ Neuspješan dohvat https://ezop-antikvarijat.hr/kategorija/glazba/: HTTP 403
 ❌ Neuspješno dohvaćanje 1. stranice arhive. Prekidam.
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:46:28 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 11:20:48 | Kod izlaza: 0
