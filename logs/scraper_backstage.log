@@ -1,9 +1,11 @@
 === IZVJEŠTAJ RADA: scraper_backstage.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:46:31
+Vrijeme pokretanja (UTC): 30.12.2026. 11:11:23
 ----------------------------------------
 📦 Učitano 3303 postojećih zapisa iz backstage_ploce.csv.
 🔎 Tražim ID WooCommerce kategorije za gramofonske ploče (Backstage)...
+   ⚠️ Backstage API dohvat neuspio (https://backstagerecords-zagreb.com/wp-json/wc/store/v1/products/categories): HTTPSConnectionPool(host='backstagerecords-zagreb.com', port=443): Max retries exceeded with url: /wp-json/wc/store/v1/products/categories?per_page=100 (Caused by ConnectTimeoutError(<HTTPSConnection(host='backstagerecords-zagreb.com', port=443) at 0x7f2cb347ea10>, 'Connection to backstagerecords-zagreb.com timed out. (connect timeout=40)'))
 🚀 Pokrećem paralelni WooCommerce API dohvat (Backstage Records)...
+   ⚠️ Backstage API dohvat neuspio (https://backstagerecords-zagreb.com/wp-json/wc/store/v1/products): HTTPSConnectionPool(host='backstagerecords-zagreb.com', port=443): Max retries exceeded with url: /wp-json/wc/store/v1/products?per_page=50&page=1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='backstagerecords-zagreb.com', port=443) at 0x7f2cb347f730>, 'Connection to backstagerecords-zagreb.com timed out. (connect timeout=40)'))
 ❌ Prva stranica nije dostupna — zadržavam staru bazu.
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:52:11 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 11:19:34 | Kod izlaza: 0
