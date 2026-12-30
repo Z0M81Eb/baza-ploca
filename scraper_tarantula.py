@@ -71,7 +71,7 @@ def parse_price_eur(raw_text):
         return None
     if val <= 0:
         return None
-    eur = val if ("EUR" in txt.upper() or "€" in txt) else (val / BAM_TO_EUR)
+    eur = val if ("EUR" in txt.upper() or "â‚¬" in txt) else (val / BAM_TO_EUR)
     return f"{eur:.2f}"
 
 
@@ -176,15 +176,7 @@ def main():
             fmt = detect_format(title)
 
             rows.append({
-                "SKU": sku,
-                "Naziv": title,
-                "Cijena": price_eur,
-                "URL": href,
-                "Slika": img_url,
-                "Stanje_Ploce": "Novo",
-                "Stanje_Medija": "M",
-                "Stanje_Omota": "M",
-                "Format": fmt,
+                "Naslov": title, "Cijena": price_eur, "URL_Proizvoda": href, "URL_Slike": img_url, "Tip_Artikla": fmt, "Stanje_Medija": "Novo", "Stanje_Omota": "Novo",
             })
 
         print(f"Stranica {page} ({used_backend}): {len(cards)} kartica, novih={new_on_page}, ukupno_ok={len(rows)}")
@@ -195,14 +187,14 @@ def main():
         time.sleep(0.5)
 
     if rows and greske == 0:
-        fieldnames = ["SKU", "Naziv", "Cijena", "URL", "Slika", "Stanje_Ploce", "Stanje_Medija", "Stanje_Omota", "Format"]
+        fieldnames = ["Naslov", "Cijena", "URL_Proizvoda", "URL_Slike", "Tip_Artikla", "Stanje_Medija", "Stanje_Omota"]
         with open(CSV_OUT, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(rows)
-        print(f"GOTOVO: {len(rows)} ploča zapisano u {CSV_OUT} (oos={skipped_oos}, nonvinyl={skipped_nonvinyl}) za {time.time()-t0:.1f}s")
+        print(f"GOTOVO: {len(rows)} ploÄa zapisano u {CSV_OUT} (oos={skipped_oos}, nonvinyl={skipped_nonvinyl}) za {time.time()-t0:.1f}s")
     else:
-        print(f"[WARN] Preskočeno prepisivanje CSV-a (greske={greske}, rows={len(rows)})")
+        print(f"[WARN] PreskoÄeno prepisivanje CSV-a (greske={greske}, rows={len(rows)})")
 
 
 if __name__ == "__main__":
