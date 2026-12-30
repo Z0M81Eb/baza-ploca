@@ -105,6 +105,11 @@ def scrape_dirtyold():
             next(reader, None)
             for row in reader:
                 if len(row) >= 7:
+                    try:
+                        if float(row[1]) > 3500:
+                            continue
+                    except Exception:
+                        pass
                     norm_k = normaliziraj_link(row[2])
                     row[2] = norm_k
                     sve_ploce[norm_k] = row
@@ -139,7 +144,7 @@ def scrape_dirtyold():
             minor_unit = int(mu_raw) if mu_raw is not None else 2
             try:
                 val = float(raw_price) / (10 ** minor_unit)
-                if val <= 0:
+                if val <= 0 or val > 3500:
                     continue
                 cijena = f"{val:.2f}"
             except Exception:
