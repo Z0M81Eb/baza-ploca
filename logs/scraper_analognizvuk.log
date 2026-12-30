@@ -1,22 +1,25 @@
 === IZVJEŠTAJ RADA: scraper_analognizvuk.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:46:30
+Vrijeme pokretanja (UTC): 30.12.2026. 17:34:14
 ----------------------------------------
 🚀 ANALOGNI ZVUK: Pokrećem HTML katalog skeniranje + pametno keširanje ocjena...
-📦 Učitano 1337 postojećih ploča iz baze.
-✅ Stranica 1/111: pronađeno 12 dostupnih ploča.
-   ⚡ Stranice 002-011/111 (3.2s): +120 dostupnih | Ukupno: 132
-   ⚡ Stranice 012-021/111 (3.0s): +120 dostupnih | Ukupno: 252
-   ⚡ Stranice 022-031/111 (3.1s): +120 dostupnih | Ukupno: 372
-   ⚡ Stranice 032-041/111 (2.8s): +120 dostupnih | Ukupno: 492
-   ⚡ Stranice 042-051/111 (3.0s): +120 dostupnih | Ukupno: 612
-   ⚡ Stranice 052-061/111 (2.7s): +120 dostupnih | Ukupno: 732
-   ⚡ Stranice 062-071/111 (2.9s): +120 dostupnih | Ukupno: 852
-   ⚡ Stranice 072-081/111 (3.0s): +120 dostupnih | Ukupno: 972
-   ⚡ Stranice 082-091/111 (2.9s): +120 dostupnih | Ukupno: 1092
-   ⚡ Stranice 092-101/111 (2.9s): +120 dostupnih | Ukupno: 1212
-   ⚡ Stranice 102-111/111 (3.1s): +115 dostupnih | Ukupno: 1327
+📦 Učitano 1327 postojećih ploča iz baze.
+✅ Stranica 1/110: pronađeno 12 dostupnih ploča.
+   ⚡ Stranice 002-011/110 (2.7s): +120 dostupnih | Ukupno: 132
+   ⚡ Stranice 012-021/110 (2.4s): +120 dostupnih | Ukupno: 252
+   ⚡ Stranice 022-031/110 (2.5s): +120 dostupnih | Ukupno: 372
+   ⚡ Stranice 032-041/110 (2.3s): +120 dostupnih | Ukupno: 492
+   ⚡ Stranice 042-051/110 (2.5s): +120 dostupnih | Ukupno: 612
+   ⚡ Stranice 052-061/110 (2.3s): +120 dostupnih | Ukupno: 732
+   ⚡ Stranice 062-071/110 (2.4s): +120 dostupnih | Ukupno: 852
+   ⚡ Stranice 072-081/110 (2.3s): +120 dostupnih | Ukupno: 972
+   ⚡ Stranice 082-091/110 (2.4s): +120 dostupnih | Ukupno: 1092
+   ⚡ Stranice 092-101/110 (2.3s): +120 dostupnih | Ukupno: 1212
+   ⚡ Stranice 102-110/110 (2.2s): +106 dostupnih | Ukupno: 1318
+
+🔎 Izvlačim ocjene (VG+/VG/NM) za 1 novih/neocijenjenih ploča...
+   ⚡ Ocijenjeno 1/1 (Zadnja: VG+/VG+)
 
 🧹 Sinkronizacija prodanih ploča završena (Obrisano: 10).
-🎉 Gotovo za 34.1s! Ukupno u CSV-u: 1327 ploča s čistim ocjenama.
+🎉 Gotovo za 28.3s! Ukupno u CSV-u: 1318 ploča s čistim ocjenama.
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:47:04 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 17:34:43 | Kod izlaza: 0

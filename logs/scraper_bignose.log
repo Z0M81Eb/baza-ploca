@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_bignose.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:46:32
+Vrijeme pokretanja (UTC): 30.12.2026. 17:34:10
 ----------------------------------------
 🚀 Pokrećem scraper: Big Nose Shop Ljubljana (WC Store API)...
    ⚡ Big Nose | Str. 1: učitano 100, dostupnih LP: 64
@@ -20,6 +20,6 @@ Vrijeme pokretanja (UTC): 30.12.2026. 08:46:32
    ⚡ Big Nose | Str. 16: učitano 100, dostupnih LP: 13
    ⚡ Big Nose | Str. 17: učitano 7, dostupnih LP: 0
 🧹 Očišćeno 0 rasprodanih artikala.
-🎉 Big Nose GOTOVO za 120.6s! Pohranjeno 709 ploča.
+🎉 Big Nose GOTOVO za 102.3s! Pohranjeno 709 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:48:32 | Kod izlaza: 0
+Vrijeme završetka (UTC): 30.12.2026. 17:35:53 | Kod izlaza: 0
