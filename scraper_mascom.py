@@ -48,11 +48,20 @@ def dohvati_html(url, pokusaji=4):
 
 
 def parsiraj_cijenu_rsd(txt):
-    s = re.sub(r"[^0-9.,]", "", str(txt or ""))
-    if not s:
+    # Izvuci ISKLJUČIVO PRVI valjani broj cijene (sprječava spajanje akcijske i stare cijene)
+    m = re.search(r"\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?", str(txt or ""))
+    if not m:
         return 0.0
+    s = re.sub(r"\s+", "", m.group(0))
     if "," in s and "." in s:
-        s = s.replace(".", "").replace(",", ".")
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "." in s and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):
+        s = s.replace(".", "")
+    elif "," in s and re.fullmatch(r"\d{1,3}(?:,\d{3})+", s):
+        s = s.replace(",", "")
     elif "," in s:
         s = s.replace(",", ".")
     try:
@@ -88,9 +97,14 @@ def parsiraj_stranicu(html_txt):
                 continue
 
             price_el = li.select_one(".item_price")
-            rsd = parsiraj_cijenu_rsd(price_el.get_text(" ", strip=True) if price_el else "")
+            if price_el:
+                for old_el in price_el.select("del, s, .old_price, .old-price, .regular-price"):
+                    old_el.decompose()
+                rsd = parsiraj_cijenu_rsd(price_el.get_text(" ", strip=True))
+            else:
+                rsd = 0.0
             eur = rsd / RSD_TO_EUR
-            if eur <= 0.5:
+            if eur <= 0.5 or eur > 3500:
                 continue
 
             img_el = li.select_one("img")
