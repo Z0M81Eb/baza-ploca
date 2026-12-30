@@ -1,0 +1,66 @@
+name: Metadata Enrichment (1st Press, Sealed & CatNo)
+
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      target_shops:
+        description: 'Shopovi za obradu (zarezom odvojeni: woodstock,karma,freebird ili ezop ili all)'
+        required: true
+        default: 'woodstock,karma,freebird'
+      max_per_shop:
+        description: 'Maksimalan broj novih/neobrađenih ploča po shopu u jednom pokretanju'
+        required: true
+        default: '350'
+      max_discogs_checks:
+        description: 'Maksimalan broj Discogs API provjera za 1st Press'
+        required: true
+        default: '120'
+
+concurrency:
+  group: master-scraper
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  enrich_metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout repozitorija
+        uses: actions/checkout@v4
+
+      - name: Postavljanje Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalacija biblioteka
+        run: pip install requests cloudscraper beautifulsoup4 lxml
+
+      - name: Pokretanje Metadata Bota (1st Press, Sealed & Kataloški brojevi)
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          TARGET_SHOPS: ${{ github.event.inputs.target_shops || 'woodstock,karma,freebird' }}
+          MAX_PER_SHOP: ${{ github.event.inputs.max_per_shop || '350' }}
+          MAX_DISCOGS_CHECKS: ${{ github.event.inputs.max_discogs_checks || '120' }}
+        run: |
+          mkdir -p logs
+          python -u metadata_bot.py 2>&1 | tee logs/metadata_bot.log
+
+      - name: Spremanje ažuriranih CSV-ova i cachea na GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Metadata Bot"
+          git add *.csv logs/metadata_cache.json logs/metadata_bot.log 2>/dev/null || true
+
+          if ! git diff --staged --quiet; then
+            git commit -m "Metadata Bot: Dopuna 1st Press, Sealed i kataloških oznaka"
+            git pull --rebase origin main
+            git push
+          else
+            echo "Nema promjena za spremanje."
+          fi

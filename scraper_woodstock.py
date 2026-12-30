@@ -256,6 +256,8 @@ def scrape_woodstock():
                         if link not in aktivni_linkovi:
                             novih_na_ovoj_str += 1
                             novih_u_bloku += 1
+                        if len(red) >= 8 and not red[7] and link in sve_ploce and len(sve_ploce[link]) >= 8 and sve_ploce[link][7]:
+                            red[7] = sve_ploce[link][7]
                         sve_ploce[link] = red
                         aktivni_linkovi.add(link)
                         

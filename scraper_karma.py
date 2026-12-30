@@ -229,6 +229,8 @@ def scrape_karma():
     for url, red in stavke1:
         if not red[3] and url in sve_ploce and len(sve_ploce[url]) >= 4:
             red[3] = sve_ploce[url][3]
+        if len(red) >= 8 and not red[7] and url in sve_ploce and len(sve_ploce[url]) >= 8 and sve_ploce[url][7]:
+            red[7] = sve_ploce[url][7]
         sve_ploce[url] = red
         vidjeni_linkovi.add(url)
 
@@ -256,6 +258,8 @@ def scrape_karma():
                         novi_na_str += 1
                     if not red[3] and url in sve_ploce and len(sve_ploce[url]) >= 4:
                         red[3] = sve_ploce[url][3]
+                    if len(red) >= 8 and not red[7] and url in sve_ploce and len(sve_ploce[url]) >= 8 and sve_ploce[url][7]:
+                        red[7] = sve_ploce[url][7]
                     sve_ploce[url] = red
                     vidjeni_linkovi.add(url)
 

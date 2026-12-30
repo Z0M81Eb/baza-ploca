@@ -254,6 +254,8 @@ def scrape_freebird():
                 continue
 
             for link, red in stavke1:
+                if len(red) >= 8 and not red[7] and link in sve_ploce and len(sve_ploce[link]) >= 8 and sve_ploce[link][7]:
+                    red[7] = sve_ploce[link][7]
                 sve_ploce[link] = red
                 aktivni_linkovi.add(link)
 
@@ -269,6 +271,8 @@ def scrape_freebird():
                         neuspjelih_stranica += 1
                         continue
                     for link, red in stavke:
+                        if len(red) >= 8 and not red[7] and link in sve_ploce and len(sve_ploce[link]) >= 8 and sve_ploce[link][7]:
+                            red[7] = sve_ploce[link][7]
                         sve_ploce[link] = red
                         aktivni_linkovi.add(link)
                     if gotovo % 25 == 0 or gotovo == max_pages:
