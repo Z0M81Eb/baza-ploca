@@ -1,25 +1,25 @@
 === IZVJEŠTAJ RADA: scraper_multimedia.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:47:28
+Vrijeme pokretanja (UTC): 31.12.2026. 11:16:04
 ----------------------------------------
 🚀 Pokrećem scraper: Multimedia Music Beograd (HTML LP katalog, RSD -> EUR)...
 📊 Otkriveno 16 stranica (max s=2700).
-   ⚡ Str. 1/16 (s=0): dostupnih LP: 119
-   ⚡ Str. 2/16 (s=180): dostupnih LP: 90
-   ⚡ Str. 3/16 (s=360): dostupnih LP: 83
-   ⚡ Str. 4/16 (s=540): dostupnih LP: 62
-   ⚡ Str. 5/16 (s=720): dostupnih LP: 51
-   ⚡ Str. 6/16 (s=900): dostupnih LP: 51
+   ⚡ Str. 1/16 (s=0): dostupnih LP: 118
+   ⚡ Str. 2/16 (s=180): dostupnih LP: 88
+   ⚡ Str. 3/16 (s=360): dostupnih LP: 80
+   ⚡ Str. 4/16 (s=540): dostupnih LP: 61
+   ⚡ Str. 5/16 (s=720): dostupnih LP: 52
+   ⚡ Str. 6/16 (s=900): dostupnih LP: 49
    ⚡ Str. 7/16 (s=1080): dostupnih LP: 37
-   ⚡ Str. 8/16 (s=1260): dostupnih LP: 46
-   ⚡ Str. 9/16 (s=1440): dostupnih LP: 41
-   ⚡ Str. 10/16 (s=1620): dostupnih LP: 37
+   ⚡ Str. 8/16 (s=1260): dostupnih LP: 43
+   ⚡ Str. 9/16 (s=1440): dostupnih LP: 37
+   ⚡ Str. 10/16 (s=1620): dostupnih LP: 38
    ⚡ Str. 11/16 (s=1800): dostupnih LP: 37
-   ⚡ Str. 12/16 (s=1980): dostupnih LP: 26
+   ⚡ Str. 12/16 (s=1980): dostupnih LP: 25
    ⚡ Str. 13/16 (s=2160): dostupnih LP: 25
-   ⚡ Str. 14/16 (s=2340): dostupnih LP: 30
+   ⚡ Str. 14/16 (s=2340): dostupnih LP: 28
    ⚡ Str. 15/16 (s=2520): dostupnih LP: 32
-   ⚡ Str. 16/16 (s=2700): dostupnih LP: 14
-🧹 Očišćeno 14 rasprodanih artikala.
-🎉 Multimedia Music GOTOVO za 13.0s! Pohranjeno 781 ploča (EUR).
+   ⚡ Str. 16/16 (s=2700): dostupnih LP: 15
+🧹 Očišćeno 19 rasprodanih artikala.
+🎉 Multimedia Music GOTOVO za 12.0s! Pohranjeno 765 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:47:41 | Kod izlaza: 0
+Vrijeme završetka (UTC): 31.12.2026. 11:16:16 | Kod izlaza: 0

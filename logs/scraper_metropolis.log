@@ -1,14 +1,14 @@
 === IZVJEŠTAJ RADA: scraper_metropolis.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:47:21
+Vrijeme pokretanja (UTC): 31.12.2026. 11:15:52
 ----------------------------------------
 🚀 Pokrećem scraper: Metropolis Music Beograd (HTML LP katalog, RSD -> EUR)...
-📊 Otkriveno ukupno 92 stranica (max startfrom=1365).
-   ⚡ Obrađeno 20/92 str. | Aktivnih LP: 300
-   ⚡ Obrađeno 40/92 str. | Aktivnih LP: 600
-   ⚡ Obrađeno 60/92 str. | Aktivnih LP: 900
-   ⚡ Obrađeno 80/92 str. | Aktivnih LP: 1200
-   ⚡ Obrađeno 92/92 str. | Aktivnih LP: 1369
-🧹 Očišćeno 2 rasprodanih artikala.
-🎉 Metropolis Music GOTOVO za 17.0s! Pohranjeno 1369 ploča (EUR).
+📊 Otkriveno ukupno 91 stranica (max startfrom=1350).
+   ⚡ Obrađeno 20/91 str. | Aktivnih LP: 300
+   ⚡ Obrađeno 40/91 str. | Aktivnih LP: 600
+   ⚡ Obrađeno 60/91 str. | Aktivnih LP: 900
+   ⚡ Obrađeno 80/91 str. | Aktivnih LP: 1200
+   ⚡ Obrađeno 91/91 str. | Aktivnih LP: 1356
+🧹 Očišćeno 28 rasprodanih artikala.
+🎉 Metropolis Music GOTOVO za 19.2s! Pohranjeno 1356 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:47:38 | Kod izlaza: 0
+Vrijeme završetka (UTC): 31.12.2026. 11:16:11 | Kod izlaza: 0

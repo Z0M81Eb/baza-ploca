@@ -1,20 +1,20 @@
 === IZVJEŠTAJ RADA: scraper_backstage.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 17:34:13
+Vrijeme pokretanja (UTC): 31.12.2026. 11:15:13
 ----------------------------------------
-📦 Učitano 3303 postojećih zapisa iz backstage_ploce.csv.
+📦 Učitano 3238 postojećih zapisa iz backstage_ploce.csv.
 🔎 Tražim ID WooCommerce kategorije za gramofonske ploče (Backstage)...
 ✅ Pronađena kategorija: GRAMOFONSKE PLOČE (ID: 81)
 🚀 Pokrećem paralelni WooCommerce API dohvat (Backstage Records)...
-📊 API javlja: 3442 artikala kroz 69 stranica.
+📊 API javlja: 3434 artikala kroz 69 stranica.
    ⚡ Obrađeno 10/69 str. | Aktivnih: 476
-   ⚡ Obrađeno 20/69 str. | Aktivnih: 927
+   ⚡ Obrađeno 20/69 str. | Aktivnih: 925
    ⚡ Obrađeno 30/69 str. | Aktivnih: 1392
    ⚡ Obrađeno 40/69 str. | Aktivnih: 1851
    ⚡ Obrađeno 50/69 str. | Aktivnih: 2325
    ⚡ Obrađeno 60/69 str. | Aktivnih: 2813
-   ⚡ Obrađeno 69/69 str. | Aktivnih: 3238
+   ⚡ Obrađeno 69/69 str. | Aktivnih: 3230
 
-🧹 Sinkronizacija završena! Uklonjeno 65 rasprodanih artikala.
-🎉 Backstage Records GOTOVO za 280.0s! U bazi je 3238 ploča (Sa slikom: 3238).
+🧹 Sinkronizacija završena! Uklonjeno 8 rasprodanih artikala.
+🎉 Backstage Records GOTOVO za 67.6s! U bazi je 3230 ploča (Sa slikom: 3230).
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 17:38:53 | Kod izlaza: 0
+Vrijeme završetka (UTC): 31.12.2026. 11:16:21 | Kod izlaza: 0

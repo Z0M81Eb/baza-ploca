@@ -1,51 +1,50 @@
 === IZVJEŠTAJ RADA: scraper_menart.py ===
-Vrijeme pokretanja (UTC): 30.12.2026. 08:47:17
+Vrijeme pokretanja (UTC): 31.12.2026. 11:15:51
 ----------------------------------------
-📦 Učitano 5887 postojećih ploča iz memorije.
+📦 Učitano 5856 postojećih ploča iz memorije.
 
 🚀 Pokrećem HTML skeniranje Menart vinilnih arhiva...
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp/ (LP)
    ✅ Stranica 1/272: 36/36 na zalihi.
-   ⚡ Stranice 002-006/272 (1.8s): +180 na zalihi | Ukupno: 216
-   ⚡ Stranice 007-011/272 (1.8s): +180 na zalihi | Ukupno: 396
-   ⚡ Stranice 012-016/272 (1.6s): +180 na zalihi | Ukupno: 576
-   ⚡ Stranice 017-021/272 (1.8s): +180 na zalihi | Ukupno: 756
-   ⚡ Stranice 022-026/272 (1.9s): +180 na zalihi | Ukupno: 936
-   ⚡ Stranice 027-031/272 (1.8s): +180 na zalihi | Ukupno: 1116
-   ⚡ Stranice 032-036/272 (1.9s): +180 na zalihi | Ukupno: 1296
-   ⚡ Stranice 037-041/272 (1.8s): +180 na zalihi | Ukupno: 1476
-   ⚡ Stranice 042-046/272 (1.9s): +180 na zalihi | Ukupno: 1656
-   ⚡ Stranice 047-051/272 (1.6s): +180 na zalihi | Ukupno: 1836
-   ⚡ Stranice 052-056/272 (1.8s): +180 na zalihi | Ukupno: 2016
-   ⚡ Stranice 057-061/272 (1.8s): +180 na zalihi | Ukupno: 2196
-   ⚡ Stranice 062-066/272 (1.8s): +180 na zalihi | Ukupno: 2376
-   ⚡ Stranice 067-071/272 (1.5s): +180 na zalihi | Ukupno: 2556
-   ⚡ Stranice 072-076/272 (1.9s): +180 na zalihi | Ukupno: 2736
-   ⚡ Stranice 077-081/272 (1.7s): +180 na zalihi | Ukupno: 2915
-   ⚡ Stranice 082-086/272 (1.8s): +180 na zalihi | Ukupno: 3095
-   ⚡ Stranice 087-091/272 (1.8s): +180 na zalihi | Ukupno: 3275
-   ⚡ Stranice 092-096/272 (1.8s): +180 na zalihi | Ukupno: 3455
-   ⚡ Stranice 097-101/272 (1.6s): +180 na zalihi | Ukupno: 3635
-   ⚡ Stranice 102-106/272 (1.7s): +180 na zalihi | Ukupno: 3814
-   ⚡ Stranice 107-111/272 (1.4s): +180 na zalihi | Ukupno: 3994
-   ⚡ Stranice 112-116/272 (1.9s): +180 na zalihi | Ukupno: 4173
-   ⚡ Stranice 117-121/272 (1.7s): +180 na zalihi | Ukupno: 4353
-   ⚡ Stranice 122-126/272 (1.7s): +180 na zalihi | Ukupno: 4532
-   ⚡ Stranice 127-131/272 (2.2s): +180 na zalihi | Ukupno: 4712
-   ⚡ Stranice 132-136/272 (1.8s): +180 na zalihi | Ukupno: 4892
-   ⚡ Stranice 137-141/272 (2.1s): +180 na zalihi | Ukupno: 5072
-   ⚡ Stranice 142-146/272 (1.8s): +180 na zalihi | Ukupno: 5252
-   ⚡ Stranice 147-151/272 (1.5s): +180 na zalihi | Ukupno: 5431
-   ⚡ Stranice 152-156/272 (1.8s): +180 na zalihi | Ukupno: 5611
-   ⚡ Stranice 157-161/272 (1.8s): +180 na zalihi | Ukupno: 5791
-   ⚡ Stranice 162-166/272 (1.5s): +16 na zalihi | Ukupno: 5807
-   ⚡ Stranice 167-171/272 (1.6s): +0 na zalihi | Ukupno: 5807
+   ⚡ Stranice 002-006/272 (1.9s): +180 na zalihi | Ukupno: 213
+   ⚡ Stranice 007-011/272 (2.0s): +180 na zalihi | Ukupno: 393
+   ⚡ Stranice 012-016/272 (1.8s): +180 na zalihi | Ukupno: 573
+   ⚡ Stranice 017-021/272 (1.9s): +180 na zalihi | Ukupno: 753
+   ⚡ Stranice 022-026/272 (2.0s): +180 na zalihi | Ukupno: 933
+   ⚡ Stranice 027-031/272 (2.1s): +180 na zalihi | Ukupno: 1113
+   ⚡ Stranice 032-036/272 (2.0s): +180 na zalihi | Ukupno: 1293
+   ⚡ Stranice 037-041/272 (2.0s): +180 na zalihi | Ukupno: 1473
+   ⚡ Stranice 042-046/272 (1.7s): +180 na zalihi | Ukupno: 1653
+   ⚡ Stranice 047-051/272 (1.8s): +180 na zalihi | Ukupno: 1833
+   ⚡ Stranice 052-056/272 (1.9s): +180 na zalihi | Ukupno: 2013
+   ⚡ Stranice 057-061/272 (1.7s): +180 na zalihi | Ukupno: 2193
+   ⚡ Stranice 062-066/272 (2.0s): +180 na zalihi | Ukupno: 2371
+   ⚡ Stranice 067-071/272 (2.0s): +180 na zalihi | Ukupno: 2551
+   ⚡ Stranice 072-076/272 (1.9s): +180 na zalihi | Ukupno: 2731
+   ⚡ Stranice 077-081/272 (1.8s): +180 na zalihi | Ukupno: 2911
+   ⚡ Stranice 082-086/272 (1.8s): +180 na zalihi | Ukupno: 3091
+   ⚡ Stranice 087-091/272 (1.8s): +180 na zalihi | Ukupno: 3271
+   ⚡ Stranice 092-096/272 (1.8s): +180 na zalihi | Ukupno: 3449
+   ⚡ Stranice 097-101/272 (1.9s): +180 na zalihi | Ukupno: 3629
+   ⚡ Stranice 102-106/272 (1.8s): +180 na zalihi | Ukupno: 3809
+   ⚡ Stranice 107-111/272 (1.9s): +180 na zalihi | Ukupno: 3989
+   ⚡ Stranice 112-116/272 (1.9s): +180 na zalihi | Ukupno: 4169
+   ⚡ Stranice 117-121/272 (1.7s): +180 na zalihi | Ukupno: 4349
+   ⚡ Stranice 122-126/272 (1.7s): +180 na zalihi | Ukupno: 4526
+   ⚡ Stranice 127-131/272 (1.9s): +180 na zalihi | Ukupno: 4706
+   ⚡ Stranice 132-136/272 (1.7s): +180 na zalihi | Ukupno: 4886
+   ⚡ Stranice 137-141/272 (1.9s): +180 na zalihi | Ukupno: 5066
+   ⚡ Stranice 142-146/272 (1.9s): +180 na zalihi | Ukupno: 5246
+   ⚡ Stranice 147-151/272 (1.8s): +180 na zalihi | Ukupno: 5426
+   ⚡ Stranice 152-156/272 (1.8s): +180 na zalihi | Ukupno: 5606
+   ⚡ Stranice 157-161/272 (1.7s): +170 na zalihi | Ukupno: 5776
+   ⚡ Stranice 162-166/272 (1.7s): +0 na zalihi | Ukupno: 5776
    ℹ️ Dosegnut kraj dostupnih artikala u ovoj arhivi.
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp-cd/ (LP+CD)
    ✅ Stranica 1/2: 36/36 na zalihi.
-   ⚡ Stranice 002-002/2 (0.5s): +6 na zalihi | Ukupno: 5849
+   ⚡ Stranice 002-002/2 (0.7s): +6 na zalihi | Ukupno: 5818
 
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/cd-lp/ (CD+LP)
    ✅ Stranica 1/1: 3/7 na zalihi.
@@ -53,7 +52,7 @@ Vrijeme pokretanja (UTC): 30.12.2026. 08:47:17
 📂 Skeniram arhivu: https://menartshop.hr/format-glazba/lp-dvd/ (LP+DVD)
    ✅ Stranica 1/1: 4/5 na zalihi.
 
-🧹 Analiza završena. Obrisano 34 rasprodanih ploča.
-🎉 GOTOVO za 62.4s! U bazi je ukupno 5856 ploča (od toga sa slikom: 5856).
+🧹 Analiza završena. Obrisano 43 rasprodanih ploča.
+🎉 GOTOVO za 64.0s! U bazi je ukupno 5825 ploča (od toga sa slikom: 5825).
 ----------------------------------------
-Vrijeme završetka (UTC): 30.12.2026. 08:48:20 | Kod izlaza: 0
+Vrijeme završetka (UTC): 31.12.2026. 11:16:55 | Kod izlaza: 0
