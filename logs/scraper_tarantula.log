@@ -1,11 +1,7 @@
 === IZVJEŠTAJ RADA: scraper_tarantula.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:16:34
+Vrijeme pokretanja (UTC): 01.01.2027. 11:24:19
 ----------------------------------------
-Stranica 1 (curl_cffi): 24 kartica, novih=24, ukupno_ok=12
-Stranica 2 (curl_cffi): 24 kartica, novih=24, ukupno_ok=32
-Stranica 3 (curl_cffi): 24 kartica, novih=24, ukupno_ok=55
-Stranica 4 (curl_cffi): 24 kartica, novih=24, ukupno_ok=78
-[WARN] Nema kartica na https://tarantula.ba/index.php?controller=category&id_category=34&page=5 (requests HTTP=200 len=110785 title='VINYL')
-GOTOVO: 78 ploÄa zapisano u katalog_tarantula.csv (oos=18, nonvinyl=0) za 26.1s
+[WARN] Nema kartica na https://tarantula.ba/index.php?controller=category&id_category=34&page=1 (requests HTTP=200 len=12111 title='One moment, please...')
+[WARN] PreskoÄeno prepisivanje CSV-a (greske=1, rows=0)
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:17:00 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:24:32 | Kod izlaza: 0

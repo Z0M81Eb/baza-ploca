@@ -1,7 +1,9 @@
 === IZVJEŠTAJ RADA: scraper_bulevarbooks.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:08
+Vrijeme pokretanja (UTC): 01.01.2027. 11:22:41
 ----------------------------------------
 🚀 Pokrećem scraper: Bulevar Books Novi Sad (WC Store API, RSD -> EUR)...
-❌ Prva stranica nije dostupna.
+📊 Otkriveno ukupno 8 stranica (100/str).
+   ⚡ Obrađeno 8/8 str. | Aktivnih LP: 792
+🎉 Bulevar Books GOTOVO za 15.9s! Pohranjeno 792 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:09 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:22:57 | Kod izlaza: 0

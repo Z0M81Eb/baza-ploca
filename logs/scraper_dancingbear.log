@@ -1,17 +1,17 @@
 === IZVJEŠTAJ RADA: scraper_dancingbear.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:02
+Vrijeme pokretanja (UTC): 01.01.2027. 11:22:42
 ----------------------------------------
 🚀 DANCING BEAR: Pokrećem brzi paralelni Vinyl API Sweep (per_page=100, instock)...
-📦 Učitano 7259 postojećih ploča iz memorije.
+📦 Učitano 7228 postojećih ploča iz memorije.
 ✅ Pronađena kategorija: Vinyl (ID: 7, count: 11958)
-📊 API javlja: 7271 dostupnih vinila kroz 73 stranica (100/str).
+📊 API javlja: 7262 dostupnih vinila kroz 73 stranica (100/str).
    ⚡ Obrađeno 15/73 str. | Aktivnih LP: 1491
    ⚡ Obrađeno 30/73 str. | Aktivnih LP: 2984
-   ⚡ Obrađeno 45/73 str. | Aktivnih LP: 4478
-   ⚡ Obrađeno 60/73 str. | Aktivnih LP: 5967
-   ⚡ Obrađeno 73/73 str. | Aktivnih LP: 7228
+   ⚡ Obrađeno 45/73 str. | Aktivnih LP: 4476
+   ⚡ Obrađeno 60/73 str. | Aktivnih LP: 5968
+   ⚡ Obrađeno 73/73 str. | Aktivnih LP: 7219
 
-🧹 Sinkronizacija završena! Uklonjeno 35 rasprodanih ploča.
-🎉 Dancing Bear GOTOVO za 40.6s! U bazi je 7228 ploča.
+🧹 Sinkronizacija završena! Uklonjeno 9 rasprodanih ploča.
+🎉 Dancing Bear GOTOVO za 39.4s! U bazi je 7219 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:43 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:23:21 | Kod izlaza: 0

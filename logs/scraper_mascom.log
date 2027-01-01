@@ -1,5 +1,5 @@
 === IZVJEŠTAJ RADA: scraper_mascom.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:46
+Vrijeme pokretanja (UTC): 01.01.2027. 11:23:18
 ----------------------------------------
 🚀 Pokrećem scraper: Mascom Store Beograd (HTML LP katalog, RSD -> EUR)...
 📊 Otkriveno ukupno 37 stranica (max offset=3600).
@@ -7,7 +7,7 @@ Vrijeme pokretanja (UTC): 31.12.2026. 11:15:46
    ⚡ Obrađeno 20/37 str. | Aktivnih LP: 1997
    ⚡ Obrađeno 30/37 str. | Aktivnih LP: 2997
    ⚡ Obrađeno 37/37 str. | Aktivnih LP: 3673
-🧹 Očišćeno 1 rasprodanih artikala.
-🎉 Mascom Store GOTOVO za 12.7s! Pohranjeno 3673 ploča (EUR).
+🧹 Očišćeno 0 rasprodanih artikala.
+🎉 Mascom Store GOTOVO za 12.8s! Pohranjeno 3673 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:59 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:23:31 | Kod izlaza: 0

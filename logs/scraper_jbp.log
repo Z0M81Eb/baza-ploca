@@ -1,10 +1,10 @@
 === IZVJEŠTAJ RADA: scraper_jbp.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:28
+Vrijeme pokretanja (UTC): 01.01.2027. 11:23:01
 ----------------------------------------
 JBP stranica 1: 100 stavki, ukupno_ok=100
 JBP stranica 2: 100 stavki, ukupno_ok=200
 JBP stranica 3: 100 stavki, ukupno_ok=296
 JBP stranica 4: 21 stavki, ukupno_ok=317
-JBP GOTOVO: 317 ploča zapisano u katalog_jbp.csv (oos=4) za 10.8s
+JBP GOTOVO: 317 ploča zapisano u katalog_jbp.csv (oos=4) za 12.6s
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:39 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:23:14 | Kod izlaza: 0

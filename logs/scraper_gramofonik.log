@@ -1,15 +1,15 @@
 === IZVJEŠTAJ RADA: scraper_gramofonik.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:03
+Vrijeme pokretanja (UTC): 01.01.2027. 11:22:39
 ----------------------------------------
 🚀 Pokrećem scraper: Gramofonik / Prodavnica ploča Beograd (Shopify JSON, RSD -> EUR)...
-   ⚡ Str. 1: pročitano 250, dostupnih LP: 168
-   ⚡ Str. 2: pročitano 250, dostupnih LP: 173
-   ⚡ Str. 3: pročitano 250, dostupnih LP: 158
-   ⚡ Str. 4: pročitano 250, dostupnih LP: 160
+   ⚡ Str. 1: pročitano 250, dostupnih LP: 164
+   ⚡ Str. 2: pročitano 250, dostupnih LP: 167
+   ⚡ Str. 3: pročitano 250, dostupnih LP: 157
+   ⚡ Str. 4: pročitano 250, dostupnih LP: 157
    ⚡ Str. 5: pročitano 250, dostupnih LP: 199
-   ⚡ Str. 6: pročitano 250, dostupnih LP: 149
+   ⚡ Str. 6: pročitano 250, dostupnih LP: 148
    ⚡ Str. 7: pročitano 70, dostupnih LP: 60
-🧹 Očišćeno 33 rasprodanih artikala.
-🎉 Gramofonik GOTOVO za 50.6s! Pohranjeno 1067 ploča (EUR).
+🧹 Očišćeno 16 rasprodanih artikala.
+🎉 Gramofonik GOTOVO za 50.3s! Pohranjeno 1052 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:54 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:23:30 | Kod izlaza: 0

@@ -1,69 +1,23 @@
 === IZVJEŠTAJ RADA: scraper_freebird.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:01
+Vrijeme pokretanja (UTC): 01.01.2027. 11:22:49
 ----------------------------------------
-📦 Učitano 12701 postojećih zapisa.
+📦 Učitano 12704 postojećih zapisa.
 🔎 Automatski otkrivam aktivne vinil kategorije na Free Birdu...
-🚀 Pokrećem Free Bird paralelni sweep (8 niti, 17 kategorija)...
-
-📂 Kategorija: '10'"' (LP)
-   📊 Stranica: 1 | Str. 1: +9
-
-📂 Kategorija: '10''' (LP)
-   📊 Stranica: 1 | Str. 1: +9
-
-📂 Kategorija: '12" SINGLE' (Maxi 12")
-   📊 Stranica: 5 | Str. 1: +108
-   ⚡ '12" SINGLE': 5/5 str. | Aktivnih: 469
-
-📂 Kategorija: '12" SINGLE + 7"' (Singl 7")
-   📊 Stranica: 1 | Str. 1: +9
-
-📂 Kategorija: '12" VINYL' (LP)
-   📊 Stranica: 1 | Str. 1: +13
-
-📂 Kategorija: '12", MiniAlbum' (LP)
-   📊 Stranica: 1 | Str. 1: +10
-
-📂 Kategorija: 'EP' (Singl 7")
-   📊 Stranica: 1 | Str. 1: +9
-
-📂 Kategorija: 'LP & 12" SINGLE' (Maxi 12")
-   📊 Stranica: 1 | Str. 1: +9
-
-📂 Kategorija: 'LP + EP' (Singl 7")
-   📊 Stranica: 1 | Str. 1: +9
+🚀 Pokrećem Free Bird paralelni sweep (8 niti, 4 kategorija)...
 
 📂 Kategorija: 'LP' (LP)
-   📊 Stranica: 98 | Str. 1: +108
-   ⚡ 'LP': 25/98 str. | Aktivnih: 2977
-   ⚡ 'LP': 50/98 str. | Aktivnih: 5475
-   ⚡ 'LP': 75/98 str. | Aktivnih: 7971
-   ⚡ 'LP': 98/98 str. | Aktivnih: 10211
-
-📂 Kategorija: '12"' (LP)
-   📊 Stranica: 1 | Str. 1: +10
-
-📂 Kategorija: '10"' (LP)
-   📊 Stranica: 2 | Str. 1: +108
-   ⚡ '10"': 2/2 str. | Aktivnih: 10342
-
-📂 Kategorija: '8"' (LP)
-   📊 Stranica: 1 | Str. 1: +9
+   📊 Stranica: 1 | Str. 1: +0
 
 📂 Kategorija: '7"' (Singl 7")
-   📊 Stranica: 24 | Str. 1: +105
-   ⚡ '7"': 24/24 str. | Aktivnih: 12666
+   📊 Stranica: 1 | Str. 1: +0
 
-📂 Kategorija: '6"' (LP)
-   📊 Stranica: 1 | Str. 1: +20
+📂 Kategorija: '12" SINGLE' (Maxi 12")
+   📊 Stranica: 1 | Str. 1: +0
 
-📂 Kategorija: '5"' (LP)
-   📊 Stranica: 1 | Str. 1: +13
+📂 Kategorija: '10"' (LP)
+   📊 Stranica: 1 | Str. 1: +0
 
-📂 Kategorija: 'MINI LP' (LP)
-   📊 Stranica: 1 | Str. 1: +29
-
-🧹 Sinkronizacija završena! Uklonjeno 10 rasprodanih ploča.
-🎉 Free Bird GOTOVO za 407.6s! U bazi je 12704 ploča.
+⚠️ Oprez: Neuspjelih stranica: 0, aktivnih: 0. Zadržavam staru bazu bez brisanja.
+🎉 Free Bird GOTOVO za 1.8s! U bazi je 12704 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:21:49 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:22:51 | Kod izlaza: 0

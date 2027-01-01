@@ -1,8 +1,8 @@
 === IZVJEŠTAJ RADA: scraper_karma.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:36
+Vrijeme pokretanja (UTC): 01.01.2027. 11:23:08
 ----------------------------------------
 🚀 KARMA VINIL: Pokrećem paralelno skeniranje (čista ?page_number= paginacija)...
-📦 Učitano 4127 postojećih ploča iz memorije.
+📦 Učitano 4111 postojećih ploča iz memorije.
    ⚡ Obrađeno do str. 9 | Aktivnih ploča: 576
    ⚡ Obrađeno do str. 17 | Aktivnih ploča: 1088
    ⚡ Obrađeno do str. 25 | Aktivnih ploča: 1600
@@ -13,7 +13,7 @@ Vrijeme pokretanja (UTC): 31.12.2026. 11:15:36
    ⚡ Obrađeno do str. 65 | Aktivnih ploča: 4111
    ⚡ Obrađeno do str. 73 | Aktivnih ploča: 4111
 
-🧹 Sinkronizacija završena! Uklonjeno 16 rasprodanih ploča.
-🎉 Karma Vinil GOTOVO za 44.9s! U bazi je 4111 ploča.
+🧹 Sinkronizacija završena! Uklonjeno 0 rasprodanih ploča.
+🎉 Karma Vinil GOTOVO za 43.4s! U bazi je 4111 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:16:21 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:23:52 | Kod izlaza: 0

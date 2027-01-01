@@ -1,15 +1,10 @@
 === IZVJEŠTAJ RADA: scraper_antishop.py ===
-Vrijeme pokretanja (UTC): 31.12.2026. 11:15:01
+Vrijeme pokretanja (UTC): 01.01.2027. 11:22:56
 ----------------------------------------
 🚀 Pokrećem scraper: Anti Shop Beograd (WC Store API, RSD -> EUR)...
-✅ Aktivan backend: requests (HTTP 200, Total=6323)
-📊 Otkriveno ukupno 64 stranica (100/str).
-   ⚡ Obrađeno 15/64 str. | Aktivnih LP: 1196
-   ⚡ Obrađeno 30/64 str. | Aktivnih LP: 2113
-   ⚡ Obrađeno 45/64 str. | Aktivnih LP: 3006
-   ⚡ Obrađeno 60/64 str. | Aktivnih LP: 3951
-   ⚡ Obrađeno 64/64 str. | Aktivnih LP: 4175
-🧹 Očišćeno 49 rasprodanih artikala.
-🎉 Anti Shop GOTOVO za 32.1s! Pohranjeno 4175 ploča (EUR).
+   ⚠️ Backend requests: HTTP 403 | CT=application/json | { "message": "Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted" }
+   ⚠️ Backend cloudscraper: HTTP 403 | CT=text/html; charset=utf-8 | <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><m
+   ⚠️ Backend curl_cffi: HTTP 403 | CT=application/json | { "message": "Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted" }
+❌ Prva stranica nije dostupna ni s jednim backendom, prekidam bez brisanja stare baze.
 ----------------------------------------
-Vrijeme završetka (UTC): 31.12.2026. 11:15:33 | Kod izlaza: 0
+Vrijeme završetka (UTC): 01.01.2027. 11:22:57 | Kod izlaza: 0
