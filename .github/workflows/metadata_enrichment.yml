@@ -12,11 +12,11 @@ on:
       max_per_shop:
         description: 'Maksimalan broj novih/neobrađenih ploča po shopu u jednom pokretanju'
         required: true
-        default: '350'
+        default: '800'
       max_discogs_checks:
-        description: 'Maksimalan broj Discogs API provjera za 1st Press'
+        description: 'Maksimalan broj Discogs API provjera za Gold/Silver 1st Press'
         required: true
-        default: '300'
+        default: '450'
 
 concurrency:
   group: master-scraper
@@ -41,12 +41,12 @@ jobs:
       - name: Instalacija biblioteka
         run: pip install requests cloudscraper beautifulsoup4 lxml
 
-      - name: Pokretanje Metadata Bota (1st Press, Sealed & Kataloški brojevi)
+      - name: Pokretanje Metadata Bota (Gold/Silver 1st Press, Sealed & Kataloški brojevi)
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
           TARGET_SHOPS: ${{ github.event.inputs.target_shops || 'woodstock,karma,freebird' }}
-          MAX_PER_SHOP: ${{ github.event.inputs.max_per_shop || '350' }}
-          MAX_DISCOGS_CHECKS: ${{ github.event.inputs.max_discogs_checks || '300' }}
+          MAX_PER_SHOP: ${{ github.event.inputs.max_per_shop || '800' }}
+          MAX_DISCOGS_CHECKS: ${{ github.event.inputs.max_discogs_checks || '450' }}
         run: |
           mkdir -p logs
           python -u metadata_bot.py 2>&1 | tee logs/metadata_bot.log
@@ -55,10 +55,10 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Metadata Bot"
-          git add *.csv logs/metadata_cache.json logs/metadata_bot.log 2>/dev/null || true
+          git add *.csv logs/metadata_cache.json logs/master_cache.json logs/metadata_bot.log 2>/dev/null || true
 
           if ! git diff --staged --quiet; then
-            git commit -m "Metadata Bot: Dopuna 1st Press, Sealed i kataloških oznaka"
+            git commit -m "Metadata Bot v2: Gold/Silver 1st Press, Sealed i kataloške oznake"
             git pull --rebase origin main
             git push
           else
