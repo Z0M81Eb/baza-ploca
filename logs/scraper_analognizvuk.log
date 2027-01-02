@@ -1,22 +1,22 @@
 === IZVJEŠTAJ RADA: scraper_analognizvuk.py ===
-Vrijeme pokretanja (UTC): 01.01.2027. 11:22:39
+Vrijeme pokretanja (UTC): 02.01.2027. 10:34:46
 ----------------------------------------
 🚀 ANALOGNI ZVUK: Pokrećem HTML katalog skeniranje + pametno keširanje ocjena...
-📦 Učitano 1310 postojećih ploča iz baze.
+📦 Učitano 1308 postojećih ploča iz baze.
 ✅ Stranica 1/109: pronađeno 12 dostupnih ploča.
-   ⚡ Stranice 002-011/109 (4.6s): +120 dostupnih | Ukupno: 132
-   ⚡ Stranice 012-021/109 (4.2s): +120 dostupnih | Ukupno: 252
-   ⚡ Stranice 022-031/109 (4.2s): +120 dostupnih | Ukupno: 372
-   ⚡ Stranice 032-041/109 (4.3s): +120 dostupnih | Ukupno: 492
-   ⚡ Stranice 042-051/109 (4.5s): +120 dostupnih | Ukupno: 612
-   ⚡ Stranice 052-061/109 (4.5s): +120 dostupnih | Ukupno: 732
-   ⚡ Stranice 062-071/109 (4.3s): +120 dostupnih | Ukupno: 852
-   ⚡ Stranice 072-081/109 (4.0s): +120 dostupnih | Ukupno: 972
-   ⚡ Stranice 082-091/109 (4.3s): +120 dostupnih | Ukupno: 1092
-   ⚡ Stranice 092-101/109 (4.4s): +120 dostupnih | Ukupno: 1212
-   ⚡ Stranice 102-109/109 (4.1s): +96 dostupnih | Ukupno: 1308
+   ⚡ Stranice 002-011/109 (11.9s): +120 dostupnih | Ukupno: 132
+   ⚡ Stranice 012-021/109 (11.0s): +120 dostupnih | Ukupno: 252
+   ⚡ Stranice 022-031/109 (9.9s): +120 dostupnih | Ukupno: 372
+   ⚡ Stranice 032-041/109 (9.1s): +120 dostupnih | Ukupno: 492
+   ⚡ Stranice 042-051/109 (8.6s): +120 dostupnih | Ukupno: 612
+   ⚡ Stranice 052-061/109 (9.7s): +120 dostupnih | Ukupno: 732
+   ⚡ Stranice 062-071/109 (8.0s): +120 dostupnih | Ukupno: 852
+   ⚡ Stranice 072-081/109 (9.7s): +120 dostupnih | Ukupno: 972
+   ⚡ Stranice 082-091/109 (10.6s): +120 dostupnih | Ukupno: 1092
+   ⚡ Stranice 092-101/109 (11.1s): +120 dostupnih | Ukupno: 1212
+   ⚡ Stranice 102-109/109 (8.0s): +96 dostupnih | Ukupno: 1308
 
-🧹 Sinkronizacija prodanih ploča završena (Obrisano: 2).
-🎉 Gotovo za 49.8s! Ukupno u CSV-u: 1308 ploča s čistim ocjenama.
+🧹 Sinkronizacija prodanih ploča završena (Obrisano: 0).
+🎉 Gotovo za 111.6s! Ukupno u CSV-u: 1308 ploča s čistim ocjenama.
 ----------------------------------------
-Vrijeme završetka (UTC): 01.01.2027. 11:23:29 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.01.2027. 10:36:37 | Kod izlaza: 0

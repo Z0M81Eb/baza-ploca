@@ -1,7 +1,7 @@
 === IZVJEŠTAJ RADA: scraper_pdv.py ===
-Vrijeme pokretanja (UTC): 01.01.2027. 11:23:43
+Vrijeme pokretanja (UTC): 02.01.2027. 10:36:00
 ----------------------------------------
-📦 Učitano 3269 postojećih zapisa iz pdv_ploce.csv.
+📦 Učitano 3268 postojećih zapisa iz pdv_ploce.csv.
 🚀 Pokrećem Shopify API dohvat po vinil kolekcijama: ['10', '12', '2lp', '3lp', '4lp', '7', 'vinyl-lp']
    ⚡ 10 str. 1: pročitano 45, dostupnih LP: 33
    ⚡ 12 str. 1: pročitano 250, dostupnih LP: 181
@@ -27,7 +27,7 @@ Vrijeme pokretanja (UTC): 01.01.2027. 11:23:43
    ⚡ vinyl-lp str. 11: pročitano 250, dostupnih LP: 121
    ⚡ vinyl-lp str. 12: pročitano 250, dostupnih LP: 184
    ⚡ vinyl-lp str. 13: pročitano 143, dostupnih LP: 106
-🧹 Očišćeno 2 rasprodanih artikala.
-🎉 PDV GOTOVO za 24.2s! Pohranjeno 3268 ploča.
+🧹 Očišćeno 0 rasprodanih artikala.
+🎉 PDV GOTOVO za 24.5s! Pohranjeno 3268 ploča.
 ----------------------------------------
-Vrijeme završetka (UTC): 01.01.2027. 11:24:08 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.01.2027. 10:36:25 | Kod izlaza: 0

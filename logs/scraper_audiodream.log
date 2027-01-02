@@ -1,8 +1,8 @@
 === IZVJEŠTAJ RADA: scraper_audiodream.py ===
-Vrijeme pokretanja (UTC): 01.01.2027. 11:22:39
+Vrijeme pokretanja (UTC): 02.01.2027. 10:34:49
 ----------------------------------------
 Stranica 1: 100 stavki, ukupno_ok=91
 Stranica 2: 47 stavki, ukupno_ok=136
-GOTOVO: 136 ploča zapisano u katalog_audiodream.csv (oos=5, nonvinyl=0) za 4.5s
+GOTOVO: 136 ploča zapisano u katalog_audiodream.csv (oos=5, nonvinyl=0) za 6.0s
 ----------------------------------------
-Vrijeme završetka (UTC): 01.01.2027. 11:22:44 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.01.2027. 10:34:56 | Kod izlaza: 0

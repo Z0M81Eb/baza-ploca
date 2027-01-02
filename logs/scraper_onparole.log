@@ -1,8 +1,6 @@
 === IZVJEŠTAJ RADA: scraper_onparole.py ===
-Vrijeme pokretanja (UTC): 01.01.2027. 11:23:37
+Vrijeme pokretanja (UTC): 02.01.2027. 10:36:12
 ----------------------------------------
-On Parole: ukupno 105 stranica (2504 stavki)
-[ERR] Failed page 34
-ON PAROLE GOTOVO: 2479 ploÃ„Âa zapisano u katalog_onparole.csv (oos=1) za 39.5s
+NeuspjeÃ…Â¡no uÃ„Âitavanje stranice 1: Failed page 1
 ----------------------------------------
-Vrijeme završetka (UTC): 01.01.2027. 11:24:17 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.01.2027. 10:36:31 | Kod izlaza: 1

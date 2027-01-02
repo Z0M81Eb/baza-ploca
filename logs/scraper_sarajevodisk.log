@@ -1,30 +1,13 @@
 === IZVJEŠTAJ RADA: scraper_sarajevodisk.py ===
-Vrijeme pokretanja (UTC): 01.01.2027. 11:23:51
+Vrijeme pokretanja (UTC): 02.01.2027. 10:36:15
 ----------------------------------------
 🚀 Pokrećem scraper: Sarajevo Disk (Shopify JSON, BAM -> EUR)...
    ⏳ Shopify 429 rate-limit, čekam 60.0s...
    ⏳ Shopify 429 rate-limit, čekam 60.0s...
    ⏳ Shopify 429 rate-limit, čekam 60.0s...
-   ⚡ Str. 1: pročitano 250, dostupnih LP: 240
-   ⚡ Str. 2: pročitano 250, dostupnih LP: 231
-   ⚡ Str. 3: pročitano 250, dostupnih LP: 237
-   ⚡ Str. 4: pročitano 250, dostupnih LP: 237
-   ⚡ Str. 5: pročitano 250, dostupnih LP: 231
-   ⚡ Str. 6: pročitano 250, dostupnih LP: 213
-   ⚡ Str. 7: pročitano 250, dostupnih LP: 178
-   ⚡ Str. 8: pročitano 250, dostupnih LP: 200
-   ⚡ Str. 9: pročitano 250, dostupnih LP: 177
-   ⚡ Str. 10: pročitano 250, dostupnih LP: 178
-   ⚡ Str. 11: pročitano 250, dostupnih LP: 185
-   ⚡ Str. 12: pročitano 250, dostupnih LP: 146
-   ⚡ Str. 13: pročitano 250, dostupnih LP: 164
-   ⚡ Str. 14: pročitano 250, dostupnih LP: 153
-   ⚡ Str. 15: pročitano 250, dostupnih LP: 172
-   ⚡ Str. 16: pročitano 250, dostupnih LP: 173
-   ⚡ Str. 17: pročitano 250, dostupnih LP: 148
-   ⚡ Str. 18: pročitano 250, dostupnih LP: 150
-   ⚡ Str. 19: pročitano 126, dostupnih LP: 70
-🧹 Očišćeno 2 rasprodanih artikala.
-🎉 Sarajevo Disk GOTOVO za 216.8s! Pohranjeno 3483 ploča (EUR).
+   ⏳ Shopify 429 rate-limit, čekam 60.0s...
+   ⏳ Shopify 429 rate-limit, čekam 60.0s...
+   ⏳ Shopify 429 rate-limit, čekam 60.0s...
+🎉 Sarajevo Disk GOTOVO za 362.7s! Pohranjeno 3483 ploča (EUR).
 ----------------------------------------
-Vrijeme završetka (UTC): 01.01.2027. 11:27:28 | Kod izlaza: 0
+Vrijeme završetka (UTC): 02.01.2027. 10:42:18 | Kod izlaza: 0
